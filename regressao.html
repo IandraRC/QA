@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Regression, smoke &amp; sanity</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="regressao">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>Regression, Smoke &amp; Sanity Tests</h1>
+        <p>Every change can break something that used to work. These three test families protect the product while it evolves.</p>
+
+        <table>
+          <tr><th></th><th>Smoke</th><th>Sanity</th><th>Regression</th></tr>
+          <tr><td><strong>Goal</strong></td><td>Is the build stable enough to be tested at all?</td><td>Does this specific fix/change work?</td><td>Did the change break anything that worked before?</td></tr>
+          <tr><td><strong>Scope</strong></td><td>Wide and shallow (critical flows)</td><td>Narrow and deep (one area)</td><td>Wide, as large as risk requires</td></tr>
+          <tr><td><strong>When</strong></td><td>Right after each deploy/build</td><td>After a bug fix or small change</td><td>Before each release, and on every merge if automated</td></tr>
+          <tr><td><strong>Time</strong></td><td>Minutes</td><td>Minutes to an hour</td><td>Hours (manual) or minutes (automated)</td></tr>
+          <tr><td><strong>Example</strong></td><td>App opens, login works, main page loads</td><td>The corrected discount rule gives the right total</td><td>Whole checkout, plus areas that share the discount code</td></tr>
+        </table>
+
+        <h2>Related ideas</h2>
+        <ul>
+          <li><strong>Confirmation test (retest):</strong> run the exact failing test again after the fix.</li>
+          <li><strong>Impact analysis:</strong> ask devs what the change touches; choose regression tests from that.</li>
+          <li><strong>Selective regression:</strong> run only the tests linked to impacted areas when time is short.</li>
+        </ul>
+
+        <h2>Building a good regression suite</h2>
+        <ol>
+          <li>Start with business-critical flows (login, payment, core feature).</li>
+          <li>Add a test for <strong>every escaped bug</strong>, so it never returns.</li>
+          <li>Tag tests (<code>smoke</code>, <code>regression</code>, <code>critical</code>) so you can run subsets.</li>
+          <li>Automate the stable, repetitive ones; keep exploratory testing for new, changing areas.</li>
+          <li>Prune: delete tests that are obsolete, duplicated or flaky and not worth fixing.</li>
+        </ol>
+        <div class="callout"><p><strong>Warning:</strong> a flaky test (sometimes passes, sometimes fails without code changes) teaches the team to ignore red builds. Fix or remove it fast.</p></div>
+        <p>Next: <a href="automatizados.html">automated testing</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Testes de Regressão, Smoke e Sanity</h1>
+        <p>Toda mudança pode quebrar algo que funcionava. Estas três famílias de teste protegem o produto enquanto ele evolui.</p>
+
+        <table>
+          <tr><th></th><th>Smoke</th><th>Sanity</th><th>Regressão</th></tr>
+          <tr><td><strong>Objetivo</strong></td><td>A versão está estável o bastante para ser testada?</td><td>Esta correção/mudança específica funciona?</td><td>A mudança quebrou algo que funcionava?</td></tr>
+          <tr><td><strong>Escopo</strong></td><td>Amplo e raso (fluxos críticos)</td><td>Estreito e profundo (uma área)</td><td>Amplo, do tamanho que o risco exigir</td></tr>
+          <tr><td><strong>Quando</strong></td><td>Logo após cada build/deploy</td><td>Após uma correção ou mudança pequena</td><td>Antes de cada release, e a cada merge se automatizado</td></tr>
+          <tr><td><strong>Tempo</strong></td><td>Minutos</td><td>Minutos a uma hora</td><td>Horas (manual) ou minutos (automatizado)</td></tr>
+          <tr><td><strong>Exemplo</strong></td><td>App abre, login funciona, página principal carrega</td><td>A regra de desconto corrigida dá o total certo</td><td>Checkout inteiro, mais áreas que usam o mesmo código de desconto</td></tr>
+        </table>
+
+        <h2>Ideias relacionadas</h2>
+        <ul>
+          <li><strong>Teste de confirmação (reteste):</strong> rodar de novo exatamente o teste que falhou, após a correção.</li>
+          <li><strong>Análise de impacto:</strong> pergunte aos devs o que a mudança toca; escolha os testes de regressão a partir disso.</li>
+          <li><strong>Regressão seletiva:</strong> rodar só os testes ligados às áreas impactadas quando o tempo é curto.</li>
+        </ul>
+
+        <h2>Como montar uma boa suíte de regressão</h2>
+        <ol>
+          <li>Comece pelos fluxos críticos do negócio (login, pagamento, funcionalidade principal).</li>
+          <li>Adicione um teste para <strong>cada bug que escapou</strong>, para ele nunca voltar.</li>
+          <li>Etiquete os testes (<code>smoke</code>, <code>regression</code>, <code>critical</code>) para rodar subconjuntos.</li>
+          <li>Automatize os estáveis e repetitivos; deixe o teste exploratório para áreas novas e em mudança.</li>
+          <li>Faça limpeza: apague testes obsoletos, duplicados ou instáveis que não valem o conserto.</li>
+        </ol>
+        <div class="callout"><p><strong>Atenção:</strong> um teste instável (flaky) passa às vezes e falha outras sem mudança de código, e ensina o time a ignorar builds vermelhos. Conserte ou remova rápido.</p></div>
+        <p>Próximo: <a href="automatizados.html">testes automatizados</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

@@ -1,42 +1,102 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My QA Learning Journey</title>
+  <title>Agile &amp; Scrum</title>
   <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
 </head>
-<body>
-  <header>
-    <div class="logo">
-      <img src="emoji-iandra.png" alt="emoji Iandra" width="45">
-    </div>
+<body data-page="methodology">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
 
-    <nav>
-      <ul class="menu">
-        <li><a href="index.html" class="active">Home</a></li>
+      <div class="en">
+        <h1>Agile Methodology &amp; Scrum</h1>
+        <p>Agile delivers software in small increments, gathering feedback often. Instead of one big test phase at the end (waterfall), testing happens <strong>continuously</strong>, inside every iteration.</p>
 
-        <li class="dropdown">
-          <a href="#">Concepts ▾</a>
-          <ul class="submenu">
-            <li><a href="about.html">About</a></li>
-            <li><a href="methodology.html">Agile Methodology</a></li>
-          </ul>
-        </li>
+        <h2>The Agile Manifesto in one minute</h2>
+        <ul>
+          <li>Individuals and interactions over processes and tools</li>
+          <li>Working software over comprehensive documentation</li>
+          <li>Customer collaboration over contract negotiation</li>
+          <li>Responding to change over following a plan</li>
+        </ul>
 
-        <li class="dropdown">
-          <a href="#">Tests ▾</a>
-          <ul class="submenu">
-            <li><a href="funcionais.html">Functional Tests</a></li>
-            <li><a href="nao-funcionais.html">Non-Functional Tests</a></li>
-            <li><a href="regressao.html">Regression Test</a></li>
-            <li><a href="exploratorios.html">Exploratory Tests</a></li>
-            <li><a href="automatizados.html">Automated Testing</a></li>
-          </ul>
-        </li>
+        <h2>Scrum</h2>
+        <div class="grid2">
+          <div class="card"><h4>Roles</h4><p><strong>Product Owner</strong> (what/why), <strong>Scrum Master</strong> (process), <strong>Developers</strong> (build and test). QA is part of the team, not a separate gate.</p></div>
+          <div class="card"><h4>Artifacts</h4><p>Product Backlog, Sprint Backlog and the Increment. Each story has <strong>acceptance criteria</strong>, which are the QA's starting point.</p></div>
+          <div class="card"><h4>Events</h4><p>Sprint (1–4 weeks), Planning, Daily, Review, Retrospective, plus Backlog Refinement.</p></div>
+          <div class="card"><h4>Definition of Done</h4><p>A shared checklist (e.g. code reviewed, tests passed, no critical bugs, documented). QA helps define it.</p></div>
+        </div>
 
-        <li><a href="#examplos.html">Examples</a></li>
-        <li><a href="#contato.html">Contact</a></li>
-      </ul>
-    </nav>
-  </header>
+        <h2>What QA does in each Scrum event</h2>
+        <table>
+          <tr><th>Event</th><th>QA contribution</th></tr>
+          <tr><td>Refinement</td><td>Asks "what if…?" questions, finds missing rules, helps write testable acceptance criteria (three amigos: PO + Dev + QA).</td></tr>
+          <tr><td>Sprint Planning</td><td>Estimates testing effort, flags risks, plans test data and environments.</td></tr>
+          <tr><td>Daily</td><td>Reports test status and blockers (e.g. broken environment, bug blocking a story).</td></tr>
+          <tr><td>Review</td><td>Confirms stories meet the Definition of Done before the demo.</td></tr>
+          <tr><td>Retrospective</td><td>Brings quality metrics: escaped bugs, flaky tests, rework.</td></tr>
+        </table>
+
+        <h2>Kanban and other models</h2>
+        <ul>
+          <li><strong>Kanban:</strong> continuous flow, visual board, WIP limits. Testing is a column; bottlenecks show up quickly.</li>
+          <li><strong>Waterfall:</strong> sequential phases; testing comes late and changes are expensive.</li>
+          <li><strong>V-Model:</strong> every development phase has a matching test level (requirements ↔ acceptance tests, design ↔ integration tests, code ↔ unit tests).</li>
+          <li><strong>DevOps:</strong> development and operations share responsibility; testing is automated in the pipeline (see <a href="ci-cd.html">CI/CD for testers</a>).</li>
+        </ul>
+
+        <div class="callout"><p><strong>Tip:</strong> in Agile, "who tests?" is the wrong question. The whole team owns quality; QA coaches, designs strategy and covers the risky parts.</p></div>
+      </div>
+
+      <div class="pt">
+        <h1>Metodologia Ágil e Scrum</h1>
+        <p>O Ágil entrega software em pequenos incrementos, coletando feedback com frequência. Em vez de uma grande fase de testes no fim (cascata), o teste acontece de forma <strong>contínua</strong>, dentro de cada iteração.</p>
+
+        <h2>O Manifesto Ágil em um minuto</h2>
+        <ul>
+          <li>Indivíduos e interações mais que processos e ferramentas</li>
+          <li>Software funcionando mais que documentação abrangente</li>
+          <li>Colaboração com o cliente mais que negociação de contratos</li>
+          <li>Responder a mudanças mais que seguir um plano</li>
+        </ul>
+
+        <h2>Scrum</h2>
+        <div class="grid2">
+          <div class="card"><h4>Papéis</h4><p><strong>Product Owner</strong> (o quê/por quê), <strong>Scrum Master</strong> (processo), <strong>Desenvolvedores</strong> (constroem e testam). O QA faz parte do time, não é uma barreira separada.</p></div>
+          <div class="card"><h4>Artefatos</h4><p>Product Backlog, Sprint Backlog e Incremento. Cada história tem <strong>critérios de aceite</strong>, o ponto de partida do QA.</p></div>
+          <div class="card"><h4>Eventos</h4><p>Sprint (1–4 semanas), Planning, Daily, Review, Retrospectiva, além do Refinamento do Backlog.</p></div>
+          <div class="card"><h4>Definition of Done</h4><p>Checklist combinado pelo time (ex.: código revisado, testes passando, sem bugs críticos, documentado). O QA ajuda a definir.</p></div>
+        </div>
+
+        <h2>O que o QA faz em cada evento do Scrum</h2>
+        <table>
+          <tr><th>Evento</th><th>Contribuição do QA</th></tr>
+          <tr><td>Refinamento</td><td>Faz perguntas "e se…?", encontra regras faltando, ajuda a escrever critérios de aceite testáveis (três amigos: PO + Dev + QA).</td></tr>
+          <tr><td>Sprint Planning</td><td>Estima o esforço de teste, aponta riscos, planeja dados e ambientes de teste.</td></tr>
+          <tr><td>Daily</td><td>Informa o status dos testes e impedimentos (ex.: ambiente quebrado, bug bloqueando uma história).</td></tr>
+          <tr><td>Review</td><td>Confirma que as histórias cumprem a Definition of Done antes da demonstração.</td></tr>
+          <tr><td>Retrospectiva</td><td>Traz métricas de qualidade: bugs escapados, testes instáveis, retrabalho.</td></tr>
+        </table>
+
+        <h2>Kanban e outros modelos</h2>
+        <ul>
+          <li><strong>Kanban:</strong> fluxo contínuo, quadro visual, limite de WIP. O teste é uma coluna; gargalos aparecem rápido.</li>
+          <li><strong>Cascata (Waterfall):</strong> fases sequenciais; o teste vem tarde e mudanças saem caras.</li>
+          <li><strong>Modelo V:</strong> cada fase de desenvolvimento tem um nível de teste correspondente (requisitos ↔ testes de aceitação, design ↔ integração, código ↔ unitários).</li>
+          <li><strong>DevOps:</strong> desenvolvimento e operações dividem responsabilidade; os testes são automatizados no pipeline (veja <a href="ci-cd.html">CI/CD para testers</a>).</li>
+        </ul>
+
+        <div class="callout"><p><strong>Dica:</strong> no Ágil, "quem testa?" é a pergunta errada. O time inteiro é dono da qualidade; o QA orienta, desenha a estratégia e cobre as partes de maior risco.</p></div>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

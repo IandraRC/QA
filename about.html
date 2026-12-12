@@ -1,98 +1,114 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Meu Aprendizado em QA</title>
+  <title>What is QA</title>
   <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
 </head>
-<body>
-  <header>
-    <div class="logo">
-      <img src="emoji-iandra.png" alt="emoji Iandra" width="45">
-    </div>
-
-    <nav>
-      <ul class="menu">
-        <li><a href="index.html" class="active">Home</a></li>
-
-         <li class="dropdown">
-          <a href="#">Concepts ▾</a>
-          <ul class="submenu">
-            <li><a href="about.html">About</a></li>
-            <li><a href="methodology.html">Agile Methodology</a></li>
-          </ul>
-        </li>
-
-        <li class="dropdown">
-          <a href="#">Tests ▾</a>
-          <ul class="submenu">
-            <li><a href="funcionais.html">Functional Tests</a></li>
-            <li><a href="nao-funcionais.html">Non-Functional Tests</a></li>
-            <li><a href="regressao.html">Regression Test</a></li>
-            <li><a href="exploratorios.html">Exploratory Tests</a></li>
-            <li><a href="automatizados.html">Automated Testing</a></li>
-          </ul>
-        </li>
-
-        <li><a href="#examplos.html">Examples</a></li>
-        <li><a href="#contato.html">Contact</a></li>
-      </ul>
-    </nav>
-  </header>
-
+<body data-page="about">
+  <header id="site-header"></header>
   <main>
-    <section id="inicio" class="conteudo">
-    <h1>Inside the World of Quality Assurance</h1>
+    <section class="conteudo">
 
-    <p class="descricao justificado">
-      QA (Quality Assurance) is the area responsible for ensuring that a software application works correctly 
-      before it reaches the end user. Its role is to identify errors, validate functionalities, test complete flows, 
-      verify that everything meets the requirements, clearly report bugs, and prevent failures that could impact the user 
-      experience. A QA professional analyzes the system with a critical eye, creates test cases, performs manual and API testing, 
-      checks integrations, and helps the team deliver a reliable, stable, and secure product.
-    </p>
+      <div class="en">
+        <h1>Inside the World of Quality Assurance</h1>
+        <p class="justificado">
+          QA (Quality Assurance) is the area responsible for making sure a software product works correctly before it reaches the end user.
+          It identifies errors, validates features, tests complete flows, checks that requirements are met, reports bugs clearly and
+          prevents failures that could hurt the user experience. A QA professional looks at the system with a critical eye, writes test cases,
+          runs manual and API tests, checks integrations and helps the team deliver something reliable, stable and secure.
+        </p>
 
-    <section class="stlc">
-    <h3>Difference Between QA, Tester, SDET and Automation</h3>
-    <p class="descricao justificado">
-     • <strong>QA:</strong> Ensures the overall quality of the development process by setting testing standards and preventing failures.<br>
-      • <strong>Tester:</strong> Executes manual or automated tests to find defects and confirm that the system works correctly.<br>
-      • <strong>SDET:</strong> Develops automation scripts and tools, combining programming and testing skills.<br>
-      • <strong>Automation QA:</strong> Focuses on automating repetitive test cases to speed up validation and minimize manual work.
-    </p>
+        <h3>QA vs QC vs Testing</h3>
+        <table>
+          <tr><th>Term</th><th>Focus</th><th>Question it answers</th></tr>
+          <tr><td><strong>Quality Assurance (QA)</strong></td><td>The <em>process</em>: standards, reviews, prevention</td><td>"Are we building it the right way?"</td></tr>
+          <tr><td><strong>Quality Control (QC)</strong></td><td>The <em>product</em>: inspecting the result</td><td>"Does what we built meet the requirements?"</td></tr>
+          <tr><td><strong>Testing</strong></td><td>The activity of running the software to find defects</td><td>"Where does it fail?"</td></tr>
+        </table>
 
- 
-  <h3>Software Testing Life Cycle (STLC)</h3>
-  <p>
-    The Software Testing Life Cycle (STLC) defines all the stages the testing process follows during software development,
-    ensuring structured validation and consistent quality across the project.
-  </p>
+        <h3>QA, Tester, SDET and Automation: what's the difference?</h3>
+        <ul>
+          <li><strong>QA:</strong> ensures the overall quality of the development process by setting testing standards and preventing failures.</li>
+          <li><strong>Tester:</strong> executes manual or automated tests to find defects and confirm the system works.</li>
+          <li><strong>SDET (Software Development Engineer in Test):</strong> builds automation frameworks and tools, mixing programming and testing skills.</li>
+          <li><strong>Automation QA:</strong> automates repetitive test cases to speed up validation and reduce manual work.</li>
+        </ul>
+        <p>In practice the titles overlap a lot between companies. See <a href="roles.html">QA jobs &amp; career paths</a> for the full map.</p>
 
- <h4><span class="step-title">1. Requirement Analysis:</span> The QA studies system requirements (documents, user stories, prototypes) to understand what needs to be tested.</h4>
-<p class="inline"><span class="arrow">➡️</span> <strong>Goal:</strong> Identify critical points and possible risks early in the process.</p>
+        <h3>Software Testing Life Cycle (STLC)</h3>
+        <p>The STLC defines the stages the testing process goes through during software development.</p>
+        <h4><span class="step-title">1. Requirement Analysis:</span> QA studies requirements (documents, user stories, prototypes) to understand what must be tested.</h4>
+        <p class="inline"><span class="arrow">➡️</span> <strong>Goal:</strong> identify critical points and risks early.</p>
+        <h4><span class="step-title">2. Test Planning:</span> defines strategy, tools, test types (manual, automated, regression), resources and schedule.</h4>
+        <p class="inline"><span class="arrow">➡️</span> <strong>Result:</strong> a documented <em>Test Plan</em>.</p>
+        <h4><span class="step-title">3. Test Case Design:</span> writes detailed test cases with steps, inputs and expected results.</h4>
+        <p class="inline"><span class="arrow">➡️</span> <strong>Example:</strong> "Login with invalid credentials → an error message is displayed."</p>
+        <h4><span class="step-title">4. Test Environment Setup:</span> prepares servers, databases, app versions and test users.</h4>
+        <p class="inline"><span class="arrow">➡️</span> <strong>Goal:</strong> be able to test under realistic conditions.</p>
+        <h4><span class="step-title">5. Test Execution:</span> runs the tests (manual or automated) and logs defects in tools such as Jira, TestRail or Azure DevOps.</h4>
+        <p class="inline"><span class="arrow">➡️</span> <strong>Goal:</strong> validate that the system works as expected.</p>
+        <h4><span class="step-title">6. Defect Tracking and Retesting:</span> each issue is reported, tracked and retested after the fix.</h4>
+        <p class="inline"><span class="arrow">➡️</span> <strong>QA ensures:</strong> the bug is really resolved before closing it.</p>
+        <h4><span class="step-title">7. Test Closure:</span> the final report summarizes results, metrics and lessons learned.</h4>
+        <p class="inline"><span class="arrow">➡️</span> <strong>Goal:</strong> evaluate product quality and testing effectiveness.</p>
 
-<h4><span class="step-title">2. Test Planning:</span> Defines the test strategy, tools, types of tests (manual, automated, regression), resources, and schedules.</h4>
-<p class="inline"><span class="arrow">➡️</span> <strong>Result:</strong> A documented <em>Test Plan</em> describing everything that will be executed.</p>
+        <h3>SDLC: where testing fits</h3>
+        <p>The Software Development Life Cycle (requirements → design → implementation → testing → deployment → maintenance) is the bigger picture. In modern teams testing is not a phase at the end: <strong>shift-left</strong> means QA joins from the requirements stage, reviewing stories and acceptance criteria before any code exists.</p>
+      </div>
 
-<h4><span class="step-title">3. Test Case Design:</span> QA writes detailed test cases describing steps, inputs, and expected results for each functionality.</h4>
-<p class="inline"><span class="arrow">➡️</span> <strong>Example:</strong> “Login with invalid credentials → should display an error message.”</p>
+      <div class="pt">
+        <h1>Por dentro do mundo da Garantia de Qualidade</h1>
+        <p class="justificado">
+          QA (Quality Assurance) é a área responsável por garantir que um software funcione corretamente antes de chegar ao usuário final.
+          Ela identifica erros, valida funcionalidades, testa fluxos completos, confere se os requisitos são atendidos, reporta bugs com clareza e
+          previne falhas que poderiam prejudicar a experiência do usuário. O profissional de QA olha o sistema com senso crítico, escreve casos de teste,
+          faz testes manuais e de API, verifica integrações e ajuda o time a entregar um produto confiável, estável e seguro.
+        </p>
 
-<h4><span class="step-title">4. Test Environment Setup:</span> Configures servers, databases, app versions, and test users to prepare the environment.</h4>
-<p class="inline"><span class="arrow">➡️</span> <strong>Goal:</strong> Ensure the system can be tested under real conditions.</p>
+        <h3>QA vs QC vs Teste</h3>
+        <table>
+          <tr><th>Termo</th><th>Foco</th><th>Pergunta que responde</th></tr>
+          <tr><td><strong>Quality Assurance (QA)</strong></td><td>O <em>processo</em>: padrões, revisões, prevenção</td><td>"Estamos construindo do jeito certo?"</td></tr>
+          <tr><td><strong>Quality Control (QC)</strong></td><td>O <em>produto</em>: inspecionar o resultado</td><td>"O que construímos atende aos requisitos?"</td></tr>
+          <tr><td><strong>Teste</strong></td><td>A atividade de executar o software para encontrar defeitos</td><td>"Onde ele falha?"</td></tr>
+        </table>
 
-<h4><span class="step-title">5. Test Execution:</span> Test cases are executed manually or via automation, and defects found are recorded in tools like Jira, TestRail, or Azure DevOps.</h4>
-<p class="inline"><span class="arrow">➡️</span> <strong>Goal:</strong> Validate that the system works as expected.</p>
+        <h3>QA, Tester, SDET e Automação: qual a diferença?</h3>
+        <ul>
+          <li><strong>QA:</strong> garante a qualidade geral do processo de desenvolvimento, definindo padrões de teste e prevenindo falhas.</li>
+          <li><strong>Tester:</strong> executa testes manuais ou automatizados para encontrar defeitos e confirmar que o sistema funciona.</li>
+          <li><strong>SDET (Software Development Engineer in Test):</strong> desenvolve frameworks e ferramentas de automação, unindo programação e teste.</li>
+          <li><strong>QA de Automação:</strong> automatiza casos de teste repetitivos para acelerar a validação e reduzir o trabalho manual.</li>
+        </ul>
+        <p>Na prática os cargos se misturam bastante entre empresas. Veja o mapa completo em <a href="roles.html">Vagas e trilhas de carreira em QA</a>.</p>
 
-<h4><span class="step-title">6. Defect Tracking and Retesting:</span> Each identified issue is reported, tracked, and retested after being fixed.</h4>
-<p class="inline"><span class="arrow">➡️</span> <strong>QA ensures:</strong> The bug is fully resolved before closure.</p>
+        <h3>Ciclo de Vida do Teste de Software (STLC)</h3>
+        <p>O STLC define as etapas pelas quais o processo de teste passa durante o desenvolvimento.</p>
+        <h4><span class="step-title">1. Análise de Requisitos:</span> o QA estuda requisitos (documentos, histórias de usuário, protótipos) para entender o que precisa ser testado.</h4>
+        <p class="inline"><span class="arrow">➡️</span> <strong>Objetivo:</strong> identificar pontos críticos e riscos cedo.</p>
+        <h4><span class="step-title">2. Planejamento de Testes:</span> define estratégia, ferramentas, tipos de teste (manual, automatizado, regressão), recursos e cronograma.</h4>
+        <p class="inline"><span class="arrow">➡️</span> <strong>Resultado:</strong> um <em>Plano de Testes</em> documentado.</p>
+        <h4><span class="step-title">3. Projeto dos Casos de Teste:</span> escreve casos de teste detalhados com passos, entradas e resultados esperados.</h4>
+        <p class="inline"><span class="arrow">➡️</span> <strong>Exemplo:</strong> "Login com credenciais inválidas → exibe mensagem de erro."</p>
+        <h4><span class="step-title">4. Preparação do Ambiente:</span> configura servidores, bancos de dados, versões do app e usuários de teste.</h4>
+        <p class="inline"><span class="arrow">➡️</span> <strong>Objetivo:</strong> poder testar em condições realistas.</p>
+        <h4><span class="step-title">5. Execução dos Testes:</span> roda os testes (manuais ou automatizados) e registra defeitos em ferramentas como Jira, TestRail ou Azure DevOps.</h4>
+        <p class="inline"><span class="arrow">➡️</span> <strong>Objetivo:</strong> validar que o sistema funciona como esperado.</p>
+        <h4><span class="step-title">6. Acompanhamento de Defeitos e Reteste:</span> cada problema é reportado, acompanhado e retestado após a correção.</h4>
+        <p class="inline"><span class="arrow">➡️</span> <strong>O QA garante:</strong> que o bug foi realmente resolvido antes de fechar.</p>
+        <h4><span class="step-title">7. Encerramento:</span> o relatório final resume resultados, métricas e lições aprendidas.</h4>
+        <p class="inline"><span class="arrow">➡️</span> <strong>Objetivo:</strong> avaliar a qualidade do produto e a eficácia dos testes.</p>
 
-<h4><span class="step-title">7. Test Closure:</span> After test execution and fixes, QA prepares the final report summarizing results, metrics, and lessons learned.</h4>
-<p class="inline"><span class="arrow">➡️</span> <strong>Goal:</strong> Evaluate overall product quality and testing effectiveness.</p>
-</section>
+        <h3>SDLC: onde o teste se encaixa</h3>
+        <p>O Ciclo de Vida de Desenvolvimento de Software (requisitos → design → implementação → teste → implantação → manutenção) é o quadro geral. Nos times modernos o teste não é uma fase no fim: <strong>shift-left</strong> significa que o QA entra já na fase de requisitos, revisando histórias e critérios de aceite antes de existir código.</p>
+      </div>
 
-
-</section>
-</main>
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
 </body>
 </html>

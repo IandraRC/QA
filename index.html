@@ -5,55 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My QA Learning Journey</title>
   <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
 </head>
-<body>
-  <header>
-    <div class="logo">
-      <img src="emoji-iandra.png" alt="emoji Iandra" width="45">
-    </div>
-
-    <nav>
-      <ul class="menu">
-        <li><a href="index.html" class="active">Home</a></li>
-
-        <li class="dropdown">
-          <a href="#">Concepts ▾</a>
-          <ul class="submenu">
-            <li><a href="about.html">About</a></li>
-            <li><a href="methodology.html">Agile Methodology</a></li>
-          </ul>
-        </li>
-
-        <li class="dropdown">
-          <a href="#">Tests ▾</a>
-          <ul class="submenu">
-            <li><a href="funcionais.html">Functional Tests</a></li>
-            <li><a href="nao-funcionais.html">Non-Functional Tests</a></li>
-            <li><a href="regressao.html">Regression Test</a></li>
-            <li><a href="exploratorios.html">Exploratory Tests</a></li>
-            <li><a href="automatizados.html">Automated Testing</a></li>
-          </ul>
-        </li>
-
-        <li><a href="#examplos.html">Examples</a></li>
-        <li><a href="#contato.html">Contact</a></li>
-      </ul>
-    </nav>
-  </header>
-
-<main>
-  <section id="inicio" class="intro">
-    <h1>Welcome to My QA Learning Journey</h1>
-
-    <p class="descricao justificado">
-      This website brings together my learnings in <strong>Quality Assurance</strong> — including concepts, studies, test types, real examples, and best practices applied in everyday work. It serves as a way to document my progress and share knowledge with others who are also looking to grow and explore the QA field.
-    </p>
-
-    <div class="imagem-intro">
-      <img src="qa-banner.png" alt="Quality Assurance illustration">
-    </div>
-  </section>
-</main>
-
+<body data-page="home">
+  <header id="site-header"></header>
+  <main>
+    <section id="inicio" class="intro">
+      <div class="en">
+        <h1>Welcome to My QA Learning Journey</h1>
+        <p class="descricao justificado">
+          This website brings together my learnings in <strong>Quality Assurance</strong>: concepts, test types, test design, tools,
+          specializations, career paths and practice material. It documents my progress and is a study guide for anyone who wants to
+          grow in the QA field. Use the roadmap below, tick the pages you have studied, and switch language at any time (PT / EN).
+        </p>
+      </div>
+      <div class="pt">
+        <h1>Bem-vindo à Minha Jornada de Aprendizado em QA</h1>
+        <p class="descricao justificado">
+          Este site reúne o que aprendi sobre <strong>Quality Assurance</strong>: conceitos, tipos de teste, projeto de testes, ferramentas,
+          especializações, carreira e material de prática. Ele documenta meu progresso e serve de guia de estudos para quem quer
+          crescer na área de QA. Use o roteiro abaixo, marque as páginas que já estudou e troque o idioma quando quiser (PT / EN).
+        </p>
+      </div>
+      <div class="imagem-intro">
+        <img src="qa-banner.png" alt="Quality Assurance illustration">
+      </div>
+    </section>
+    <section id="roadmap" class="roadmap"></section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
 </body>
 </html>

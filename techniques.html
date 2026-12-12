@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test design techniques</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="techniques">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>Test Design Techniques</h1>
+        <p>You can never test everything (7 fields with 10 values each = 10 million combinations). Techniques help you choose <strong>few tests with high chance of finding bugs</strong>.</p>
+
+        <h2>1. Equivalence Partitioning (EP)</h2>
+        <p>Split inputs into groups the system treats the same; test one value per group.</p>
+        <p><strong>Example:</strong> age for a discount: 0–11 child, 12–59 adult, 60+ senior, negative/non-numeric invalid. Tests: 5, 30, 70, -3, "abc".</p>
+
+        <h2>2. Boundary Value Analysis (BVA)</h2>
+        <p>Bugs love the edges (<code>&lt;</code> vs <code>&lt;=</code>). Test the boundary and its neighbors.</p>
+        <table>
+          <tr><th>Rule: valid 18 to 65</th><th>Tests</th></tr>
+          <tr><td>Lower edge</td><td>17 (invalid), <strong>18</strong>, 19</td></tr>
+          <tr><td>Upper edge</td><td>64, <strong>65</strong>, 66 (invalid)</td></tr>
+        </table>
+
+        <h2>3. Decision Table</h2>
+        <p>For rules with several conditions. Example: free shipping if (total ≥ 100) AND (member).</p>
+        <table>
+          <tr><th>Total ≥ 100</th><th>Member</th><th>Free shipping?</th></tr>
+          <tr><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>Yes</td><td>No</td><td>No</td></tr>
+          <tr><td>No</td><td>Yes</td><td>No</td></tr>
+          <tr><td>No</td><td>No</td><td>No</td></tr>
+        </table>
+
+        <h2>4. State Transition</h2>
+        <p>For things that change state. Example: account <em>Active → Blocked</em> after 3 wrong passwords; <em>Blocked → Active</em> after reset. Test valid transitions, invalid ones (e.g. log in while blocked) and the count (2 wrong attempts must not block).</p>
+
+        <h2>5. Pairwise (all-pairs)</h2>
+        <p>Tests every <em>pair</em> of values across parameters instead of every combination, because most bugs involve one or two factors. Tools: PICT, AllPairs. Example: 3 browsers × 3 OS × 3 languages = 27 combinations, but about 9 cover all pairs.</p>
+
+        <h2>6. Use case / user-story based</h2>
+        <p>Walk main flow, alternative flows and exception flows described in the use case or acceptance criteria (Given/When/Then).</p>
+
+        <h2>7. Experience-based</h2>
+        <ul>
+          <li><strong>Error guessing:</strong> "where do developers usually slip?" (empty, null, spaces, special characters, very long text, accents, emoji, time zones, leap years, 00:00).</li>
+          <li><strong>Exploratory testing:</strong> see <a href="exploratorios.html">its page</a>.</li>
+          <li><strong>Checklists</strong> built from past bugs.</li>
+        </ul>
+
+        <h2>Quick cheat-sheet</h2>
+        <table>
+          <tr><th>Situation</th><th>Technique</th></tr>
+          <tr><td>Input ranges</td><td>EP + BVA</td></tr>
+          <tr><td>Combined business rules</td><td>Decision table</td></tr>
+          <tr><td>Workflows / statuses</td><td>State transition</td></tr>
+          <tr><td>Many configuration options</td><td>Pairwise</td></tr>
+          <tr><td>Little time, little documentation</td><td>Exploratory + error guessing</td></tr>
+        </table>
+      </div>
+
+      <div class="pt">
+        <h1>Técnicas de Projeto de Testes</h1>
+        <p>Você nunca consegue testar tudo (7 campos com 10 valores cada = 10 milhões de combinações). As técnicas ajudam a escolher <strong>poucos testes com alta chance de achar bugs</strong>.</p>
+
+        <h2>1. Partição de Equivalência (EP)</h2>
+        <p>Divida as entradas em grupos que o sistema trata do mesmo jeito; teste um valor por grupo.</p>
+        <p><strong>Exemplo:</strong> idade para desconto: 0–11 criança, 12–59 adulto, 60+ idoso, negativo/não numérico inválido. Testes: 5, 30, 70, -3, "abc".</p>
+
+        <h2>2. Análise de Valor Limite (BVA)</h2>
+        <p>Bugs adoram as bordas (<code>&lt;</code> vs <code>&lt;=</code>). Teste o limite e seus vizinhos.</p>
+        <table>
+          <tr><th>Regra: válido de 18 a 65</th><th>Testes</th></tr>
+          <tr><td>Borda inferior</td><td>17 (inválido), <strong>18</strong>, 19</td></tr>
+          <tr><td>Borda superior</td><td>64, <strong>65</strong>, 66 (inválido)</td></tr>
+        </table>
+
+        <h2>3. Tabela de Decisão</h2>
+        <p>Para regras com várias condições. Exemplo: frete grátis se (total ≥ 100) E (cliente assinante).</p>
+        <table>
+          <tr><th>Total ≥ 100</th><th>Assinante</th><th>Frete grátis?</th></tr>
+          <tr><td>Sim</td><td>Sim</td><td>Sim</td></tr>
+          <tr><td>Sim</td><td>Não</td><td>Não</td></tr>
+          <tr><td>Não</td><td>Sim</td><td>Não</td></tr>
+          <tr><td>Não</td><td>Não</td><td>Não</td></tr>
+        </table>
+
+        <h2>4. Transição de Estado</h2>
+        <p>Para coisas que mudam de estado. Exemplo: conta <em>Ativa → Bloqueada</em> após 3 senhas erradas; <em>Bloqueada → Ativa</em> após redefinir. Teste transições válidas, inválidas (ex.: logar estando bloqueada) e a contagem (2 erros não podem bloquear).</p>
+
+        <h2>5. Pairwise (todos os pares)</h2>
+        <p>Testa todos os <em>pares</em> de valores entre os parâmetros em vez de todas as combinações, porque a maioria dos bugs envolve um ou dois fatores. Ferramentas: PICT, AllPairs. Exemplo: 3 navegadores × 3 SO × 3 idiomas = 27 combinações, mas cerca de 9 cobrem todos os pares.</p>
+
+        <h2>6. Baseada em caso de uso / história de usuário</h2>
+        <p>Percorra o fluxo principal, os alternativos e os de exceção descritos no caso de uso ou nos critérios de aceite (Dado/Quando/Então).</p>
+
+        <h2>7. Baseadas em experiência</h2>
+        <ul>
+          <li><strong>Error guessing (adivinhar erros):</strong> "onde os devs costumam escorregar?" (vazio, nulo, espaços, caracteres especiais, texto muito longo, acentos, emoji, fusos horários, ano bissexto, 00:00).</li>
+          <li><strong>Teste exploratório:</strong> veja <a href="exploratorios.html">a página dele</a>.</li>
+          <li><strong>Checklists</strong> criadas a partir de bugs passados.</li>
+        </ul>
+
+        <h2>Cola rápida</h2>
+        <table>
+          <tr><th>Situação</th><th>Técnica</th></tr>
+          <tr><td>Faixas de entrada</td><td>EP + BVA</td></tr>
+          <tr><td>Regras de negócio combinadas</td><td>Tabela de decisão</td></tr>
+          <tr><td>Fluxos / status</td><td>Transição de estado</td></tr>
+          <tr><td>Muitas opções de configuração</td><td>Pairwise</td></tr>
+          <tr><td>Pouco tempo e pouca documentação</td><td>Exploratório + error guessing</td></tr>
+        </table>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

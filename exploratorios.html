@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exploratory tests</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="exploratorios">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>Exploratory Testing</h1>
+        <p>In exploratory testing, <strong>learning, test design and execution happen at the same time</strong>. You do not follow a script: you investigate the product, use what you discover to decide the next step, and take notes as you go. It finds the bugs nobody thought to write a test case for.</p>
+
+        <h2>Scripted vs exploratory</h2>
+        <table>
+          <tr><th></th><th>Scripted</th><th>Exploratory</th></tr>
+          <tr><td>Plan</td><td>Test cases written first</td><td>A short <em>charter</em> (mission) written first</td></tr>
+          <tr><td>Strength</td><td>Repeatable, easy to audit/automate</td><td>Finds unexpected problems, adapts quickly</td></tr>
+          <tr><td>Risk</td><td>Only finds what was imagined</td><td>Hard to repeat if notes are poor</td></tr>
+        </table>
+
+        <h2>Session-based testing (SBTM)</h2>
+        <ol>
+          <li><strong>Charter:</strong> "Explore the <em>checkout</em> with <em>expired and invalid coupons</em> to discover <em>pricing errors</em>."</li>
+          <li><strong>Timebox:</strong> 45–90 uninterrupted minutes.</li>
+          <li><strong>Notes:</strong> what you tried, what you saw, bugs, questions, ideas for later.</li>
+          <li><strong>Debrief:</strong> share findings with the team; decide what to automate or fix.</li>
+        </ol>
+        <p>Charter template (Elisabeth Hendrickson): <code>Explore [area] with [resource/technique] to discover [information]</code>.</p>
+
+        <h2>Heuristics to get ideas</h2>
+        <ul>
+          <li><strong>SFDIPOT</strong> (San Francisco Depot): Structure, Function, Data, Interfaces, Platform, Operations, Time.</li>
+          <li><strong>CRUD:</strong> create, read, update, delete every kind of data.</li>
+          <li><strong>Goldilocks:</strong> too little, too much, just right (data sizes, quantities).</li>
+          <li><strong>Interruptions:</strong> go back, refresh, close the tab, lose connection, double-click, open in two tabs.</li>
+          <li><strong>Tours:</strong> money tour (what pays the bills), feature tour, bad-neighborhood tour (where bugs lived before).</li>
+          <li><strong>Personas:</strong> hurried user, first-time user, malicious user, user with a screen reader.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Good notes = credibility.</strong> Write steps and data so another person can reproduce what you found. Screen recording helps a lot.</p></div>
+      </div>
+
+      <div class="pt">
+        <h1>Testes Exploratórios</h1>
+        <p>No teste exploratório, <strong>aprendizado, projeto do teste e execução acontecem ao mesmo tempo</strong>. Você não segue um roteiro: investiga o produto, usa o que descobre para decidir o próximo passo e vai anotando. É assim que se encontram os bugs em que ninguém pensou ao escrever os casos de teste.</p>
+
+        <h2>Com roteiro vs exploratório</h2>
+        <table>
+          <tr><th></th><th>Com roteiro (scripted)</th><th>Exploratório</th></tr>
+          <tr><td>Plano</td><td>Casos de teste escritos antes</td><td>Uma <em>carta</em> (missão) curta escrita antes</td></tr>
+          <tr><td>Ponto forte</td><td>Repetível, fácil de auditar/automatizar</td><td>Encontra problemas inesperados, adapta-se rápido</td></tr>
+          <tr><td>Risco</td><td>Só encontra o que foi imaginado</td><td>Difícil de repetir se as anotações forem ruins</td></tr>
+        </table>
+
+        <h2>Teste baseado em sessões (SBTM)</h2>
+        <ol>
+          <li><strong>Carta (charter):</strong> "Explorar o <em>checkout</em> com <em>cupons vencidos e inválidos</em> para descobrir <em>erros de preço</em>."</li>
+          <li><strong>Tempo fixo:</strong> 45–90 minutos sem interrupção.</li>
+          <li><strong>Anotações:</strong> o que tentou, o que viu, bugs, dúvidas, ideias para depois.</li>
+          <li><strong>Debrief:</strong> compartilhe os achados com o time; decida o que automatizar ou corrigir.</li>
+        </ol>
+        <p>Modelo de carta (Elisabeth Hendrickson): <code>Explorar [área] com [recurso/técnica] para descobrir [informação]</code>.</p>
+
+        <h2>Heurísticas para ter ideias</h2>
+        <ul>
+          <li><strong>SFDIPOT</strong>: Estrutura, Função, Dados, Interfaces, Plataforma, Operações, Tempo.</li>
+          <li><strong>CRUD:</strong> criar, ler, atualizar e excluir cada tipo de dado.</li>
+          <li><strong>Cachinhos Dourados:</strong> pouco demais, muito demais, na medida (tamanho de dados, quantidades).</li>
+          <li><strong>Interrupções:</strong> voltar, atualizar, fechar a aba, perder conexão, clicar duas vezes, abrir em duas abas.</li>
+          <li><strong>Tours:</strong> tour do dinheiro (o que paga as contas), tour de funcionalidades, tour do "bairro ruim" (onde já houve bugs).</li>
+          <li><strong>Personas:</strong> usuário apressado, usuário de primeira viagem, usuário malicioso, usuário com leitor de tela.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Boas anotações = credibilidade.</strong> Escreva passos e dados para que outra pessoa reproduza o que você achou. Gravar a tela ajuda muito.</p></div>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

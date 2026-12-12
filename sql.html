@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SQL for QA</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="sql">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>SQL for QA</h1>
+        <p>QAs use SQL to <strong>check that data was saved correctly</strong>, prepare test data, investigate bugs and validate reports. Mostly you only need <code>SELECT</code>. Be careful with <code>UPDATE</code>/<code>DELETE</code>: use a test environment and always a <code>WHERE</code>.</p>
+
+        <h2>Sample tables</h2>
+<pre><code>users(id, name, email, created_at, active)
+orders(id, user_id, total, status, created_at)
+order_items(id, order_id, product, qty, price)</code></pre>
+
+        <h2>Essentials</h2>
+<pre><code>-- filter and sort
+SELECT id, name, email FROM users WHERE active = 1 ORDER BY created_at DESC LIMIT 10;
+
+-- count and group
+SELECT status, COUNT(*) AS qty, SUM(total) AS revenue
+FROM orders GROUP BY status;
+
+-- JOIN: orders with the customer's name
+SELECT o.id, u.name, o.total
+FROM orders o
+JOIN users u ON u.id = o.user_id
+WHERE o.status = 'PAID';</code></pre>
+
+        <h2>QA-style checks</h2>
+<pre><code>-- 1. Did the signup save exactly one row?
+SELECT COUNT(*) FROM users WHERE email = 'ana@example.com';   -- expect 1
+
+-- 2. Duplicates that should not exist
+SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*) &gt; 1;
+
+-- 3. Orphans: orders pointing to a missing user (LEFT JOIN + NULL)
+SELECT o.id FROM orders o LEFT JOIN users u ON u.id = o.user_id WHERE u.id IS NULL;
+
+-- 4. Does the total match its items?
+SELECT o.id, o.total, SUM(i.qty * i.price) AS calc
+FROM orders o JOIN order_items i ON i.order_id = o.id
+GROUP BY o.id, o.total
+HAVING o.total &lt;&gt; SUM(i.qty * i.price);
+
+-- 5. Required fields empty?
+SELECT id FROM users WHERE name IS NULL OR TRIM(name) = '';</code></pre>
+
+        <h2>Concepts worth knowing</h2>
+        <ul>
+          <li><strong>Primary key / foreign key:</strong> uniquely identifies a row / links tables.</li>
+          <li><strong>Constraints:</strong> NOT NULL, UNIQUE, CHECK. Test that the app respects them (and that the DB rejects bad data).</li>
+          <li><strong>Transactions (ACID):</strong> a failed payment must roll back everything.</li>
+          <li><strong>Indexes:</strong> why one query takes 5 s and another 5 ms.</li>
+          <li><strong>NoSQL (MongoDB, Redis):</strong> same mindset, different syntax.</li>
+        </ul>
+        <p>Practice free: SQLBolt, SQLZoo, W3Schools SQL, Mode SQL tutorial, HackerRank SQL.</p>
+      </div>
+
+      <div class="pt">
+        <h1>SQL para QA</h1>
+        <p>QAs usam SQL para <strong>conferir se os dados foram salvos corretamente</strong>, preparar dados de teste, investigar bugs e validar relatórios. Na maior parte do tempo basta o <code>SELECT</code>. Cuidado com <code>UPDATE</code>/<code>DELETE</code>: use ambiente de teste e sempre um <code>WHERE</code>.</p>
+
+        <h2>Tabelas de exemplo</h2>
+<pre><code>users(id, name, email, created_at, active)
+orders(id, user_id, total, status, created_at)
+order_items(id, order_id, product, qty, price)</code></pre>
+
+        <h2>Essencial</h2>
+<pre><code>-- filtrar e ordenar
+SELECT id, name, email FROM users WHERE active = 1 ORDER BY created_at DESC LIMIT 10;
+
+-- contar e agrupar
+SELECT status, COUNT(*) AS qtd, SUM(total) AS receita
+FROM orders GROUP BY status;
+
+-- JOIN: pedidos com o nome do cliente
+SELECT o.id, u.name, o.total
+FROM orders o
+JOIN users u ON u.id = o.user_id
+WHERE o.status = 'PAID';</code></pre>
+
+        <h2>Verificações no estilo QA</h2>
+<pre><code>-- 1. O cadastro salvou exatamente uma linha?
+SELECT COUNT(*) FROM users WHERE email = 'ana@example.com';   -- esperado 1
+
+-- 2. Duplicatas que não deveriam existir
+SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*) &gt; 1;
+
+-- 3. Órfãos: pedidos apontando para usuário inexistente (LEFT JOIN + NULL)
+SELECT o.id FROM orders o LEFT JOIN users u ON u.id = o.user_id WHERE u.id IS NULL;
+
+-- 4. O total bate com os itens?
+SELECT o.id, o.total, SUM(i.qty * i.price) AS calculado
+FROM orders o JOIN order_items i ON i.order_id = o.id
+GROUP BY o.id, o.total
+HAVING o.total &lt;&gt; SUM(i.qty * i.price);
+
+-- 5. Campos obrigatórios vazios?
+SELECT id FROM users WHERE name IS NULL OR TRIM(name) = '';</code></pre>
+
+        <h2>Conceitos que vale conhecer</h2>
+        <ul>
+          <li><strong>Chave primária / estrangeira:</strong> identifica uma linha de forma única / liga tabelas.</li>
+          <li><strong>Constraints:</strong> NOT NULL, UNIQUE, CHECK. Teste se o app as respeita (e se o banco rejeita dados ruins).</li>
+          <li><strong>Transações (ACID):</strong> um pagamento que falha deve desfazer tudo.</li>
+          <li><strong>Índices:</strong> por que uma consulta leva 5 s e outra 5 ms.</li>
+          <li><strong>NoSQL (MongoDB, Redis):</strong> mesma mentalidade, sintaxe diferente.</li>
+        </ul>
+        <p>Pratique de graça: SQLBolt, SQLZoo, W3Schools SQL, tutorial de SQL do Mode, HackerRank SQL.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

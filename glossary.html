@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glossary</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="glossary">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>QA Glossary</h1>
+        <p>Terms you will hear in meetings and interviews.</p>
+        <table>
+          <tr><th>Term</th><th>Meaning</th></tr>
+          <tr><td>Acceptance criteria</td><td>Conditions a story must meet to be accepted.</td></tr>
+          <tr><td>Test case / suite</td><td>One scenario with steps and expected result / a group of test cases.</td></tr>
+          <tr><td>Test data</td><td>Inputs and records prepared for testing.</td></tr>
+          <tr><td>Defect, bug, failure</td><td>Defect = flaw in the code/doc; failure = the visible wrong behavior it causes.</td></tr>
+          <tr><td>Verification vs Validation</td><td>"Are we building it right?" vs "Are we building the right thing?"</td></tr>
+          <tr><td>Black / white / grey box</td><td>Testing without / with / with partial knowledge of the code.</td></tr>
+          <tr><td>Smoke / sanity / regression</td><td>See <a href="regressao.html">regression page</a>.</td></tr>
+          <tr><td>Flaky test</td><td>A test that passes or fails randomly without changes.</td></tr>
+          <tr><td>Test coverage</td><td>How much of requirements or code the tests touch. High coverage ≠ good tests.</td></tr>
+          <tr><td>Shift-left / shift-right</td><td>Test earlier in the cycle / also test and monitor in production.</td></tr>
+          <tr><td>Mock / stub / fake</td><td>Stand-ins for real dependencies during tests.</td></tr>
+          <tr><td>Test environment</td><td>Dev, QA, staging (pre-production), production.</td></tr>
+          <tr><td>Hotfix</td><td>Urgent fix released outside the normal schedule.</td></tr>
+          <tr><td>Release candidate</td><td>A build that could go to production if no blocker is found.</td></tr>
+          <tr><td>Go / no-go</td><td>Decision to release or not, based on quality data.</td></tr>
+          <tr><td>Escaped defect</td><td>A bug found in production instead of in testing.</td></tr>
+          <tr><td>DoD / DoR</td><td>Definition of Done / Definition of Ready.</td></tr>
+          <tr><td>UAT</td><td>User Acceptance Testing, done by the business or customer.</td></tr>
+          <tr><td>CI / CD</td><td>Continuous Integration / Continuous Delivery (or Deployment).</td></tr>
+          <tr><td>Page Object</td><td>Design pattern that wraps each page's elements/actions in a class.</td></tr>
+          <tr><td>Gherkin</td><td>Given / When / Then syntax for readable scenarios (BDD).</td></tr>
+          <tr><td>Traceability matrix</td><td>Table linking requirements to test cases and defects.</td></tr>
+          <tr><td>MTTR / MTBF</td><td>Mean time to repair / between failures.</td></tr>
+          <tr><td>SLA / SLO / SLI</td><td>Agreed service level / target / measured indicator.</td></tr>
+          <tr><td>ISTQB</td><td>International body with the most recognized testing certifications.</td></tr>
+        </table>
+      </div>
+
+      <div class="pt">
+        <h1>Glossário de QA</h1>
+        <p>Termos que você vai ouvir em reuniões e entrevistas.</p>
+        <table>
+          <tr><th>Termo</th><th>Significado</th></tr>
+          <tr><td>Critérios de aceite</td><td>Condições que uma história precisa cumprir para ser aceita.</td></tr>
+          <tr><td>Caso de teste / suíte</td><td>Um cenário com passos e resultado esperado / um grupo de casos de teste.</td></tr>
+          <tr><td>Dados de teste</td><td>Entradas e registros preparados para os testes.</td></tr>
+          <tr><td>Defeito, bug, falha</td><td>Defeito = erro no código/documento; falha = comportamento errado visível que ele causa.</td></tr>
+          <tr><td>Verificação vs Validação</td><td>"Estamos construindo certo?" vs "Estamos construindo a coisa certa?"</td></tr>
+          <tr><td>Caixa preta / branca / cinza</td><td>Testar sem / com / com parte do conhecimento do código.</td></tr>
+          <tr><td>Smoke / sanity / regressão</td><td>Veja a <a href="regressao.html">página de regressão</a>.</td></tr>
+          <tr><td>Teste flaky (instável)</td><td>Teste que passa ou falha aleatoriamente sem mudanças.</td></tr>
+          <tr><td>Cobertura de teste</td><td>Quanto dos requisitos ou do código os testes tocam. Cobertura alta ≠ bons testes.</td></tr>
+          <tr><td>Shift-left / shift-right</td><td>Testar mais cedo no ciclo / testar e monitorar também em produção.</td></tr>
+          <tr><td>Mock / stub / fake</td><td>Substitutos de dependências reais durante os testes.</td></tr>
+          <tr><td>Ambiente de teste</td><td>Dev, QA, homologação (staging), produção.</td></tr>
+          <tr><td>Hotfix</td><td>Correção urgente lançada fora do calendário normal.</td></tr>
+          <tr><td>Release candidate</td><td>Versão que pode ir para produção se nenhum bloqueio for encontrado.</td></tr>
+          <tr><td>Go / no-go</td><td>Decisão de liberar ou não a versão, com base em dados de qualidade.</td></tr>
+          <tr><td>Defeito escapado</td><td>Bug encontrado em produção em vez de nos testes.</td></tr>
+          <tr><td>DoD / DoR</td><td>Definition of Done (pronto) / Definition of Ready (pronto para começar).</td></tr>
+          <tr><td>UAT</td><td>Teste de Aceitação do Usuário, feito pelo negócio ou cliente.</td></tr>
+          <tr><td>CI / CD</td><td>Integração Contínua / Entrega (ou Implantação) Contínua.</td></tr>
+          <tr><td>Page Object</td><td>Padrão de projeto que encapsula elementos/ações de cada página em uma classe.</td></tr>
+          <tr><td>Gherkin</td><td>Sintaxe Dado / Quando / Então para cenários legíveis (BDD).</td></tr>
+          <tr><td>Matriz de rastreabilidade</td><td>Tabela que liga requisitos a casos de teste e defeitos.</td></tr>
+          <tr><td>MTTR / MTBF</td><td>Tempo médio de reparo / entre falhas.</td></tr>
+          <tr><td>SLA / SLO / SLI</td><td>Nível de serviço acordado / meta / indicador medido.</td></tr>
+          <tr><td>ISTQB</td><td>Entidade internacional com as certificações de teste mais reconhecidas.</td></tr>
+        </table>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

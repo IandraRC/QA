@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Functional tests</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="funcionais">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>Functional Tests</h1>
+        <p>Functional testing checks <strong>what the system does</strong> against the requirements: given an input, is the output or behavior the expected one? It does not care how the code is written (black-box).</p>
+
+        <h2>Main kinds</h2>
+        <table>
+          <tr><th>Kind</th><th>What it checks</th><th>Example</th></tr>
+          <tr><td>Unit</td><td>One function/class in isolation (usually written by devs)</td><td><code>calculateDiscount(100, 10) === 90</code></td></tr>
+          <tr><td>Integration</td><td>Modules/services working together</td><td>Checkout service really debits stock in the inventory service</td></tr>
+          <tr><td>System</td><td>The full application end to end</td><td>Search → add to cart → pay → receive confirmation e-mail</td></tr>
+          <tr><td>Acceptance (UAT)</td><td>The business accepts the result</td><td>Finance team confirms the monthly report is right</td></tr>
+          <tr><td>API</td><td>Contracts, status codes, payloads</td><td><code>POST /login</code> with a wrong password returns 401</td></tr>
+          <tr><td>UI / E2E</td><td>Real user flows in the interface</td><td>User signs up, confirms e-mail and logs in</td></tr>
+        </table>
+
+        <h2>How to test a feature (step by step)</h2>
+        <ol>
+          <li>Read the requirement/user story and its acceptance criteria.</li>
+          <li>List the <strong>happy path</strong> (everything goes right).</li>
+          <li>List <strong>negative scenarios</strong> (invalid data, empty fields, no permission).</li>
+          <li>List <strong>boundaries</strong> (minimum, maximum, just outside). See <a href="techniques.html">test design techniques</a>.</li>
+          <li>Check messages, status, saved data and side effects (e-mails, logs, other screens).</li>
+          <li>Report defects clearly (see <a href="bug-report.html">bug reports</a>).</li>
+        </ol>
+
+        <h2>Example: password field (8 to 20 characters)</h2>
+        <table>
+          <tr><th>#</th><th>Input</th><th>Expected</th></tr>
+          <tr><td>1</td><td>12 valid characters</td><td>Accepted</td></tr>
+          <tr><td>2</td><td>7 characters</td><td>Error: "minimum 8 characters"</td></tr>
+          <tr><td>3</td><td>8 characters</td><td>Accepted (lower boundary)</td></tr>
+          <tr><td>4</td><td>20 characters</td><td>Accepted (upper boundary)</td></tr>
+          <tr><td>5</td><td>21 characters</td><td>Error or field blocks typing</td></tr>
+          <tr><td>6</td><td>Empty</td><td>Error: required field</td></tr>
+          <tr><td>7</td><td>Only spaces</td><td>Error</td></tr>
+        </table>
+
+        <div class="callout"><p><strong>Remember:</strong> passing every functional test does not mean the product is good. Speed, security, usability and accessibility live in <a href="nao-funcionais.html">non-functional tests</a>.</p></div>
+      </div>
+
+      <div class="pt">
+        <h1>Testes Funcionais</h1>
+        <p>O teste funcional verifica <strong>o que o sistema faz</strong> em relação aos requisitos: dada uma entrada, a saída ou o comportamento é o esperado? Não importa como o código foi escrito (caixa-preta).</p>
+
+        <h2>Principais tipos</h2>
+        <table>
+          <tr><th>Tipo</th><th>O que verifica</th><th>Exemplo</th></tr>
+          <tr><td>Unitário</td><td>Uma função/classe isolada (geralmente feito por devs)</td><td><code>calcularDesconto(100, 10) === 90</code></td></tr>
+          <tr><td>Integração</td><td>Módulos/serviços funcionando juntos</td><td>O checkout realmente baixa o estoque no serviço de estoque</td></tr>
+          <tr><td>Sistema</td><td>A aplicação completa de ponta a ponta</td><td>Buscar → adicionar ao carrinho → pagar → receber e-mail de confirmação</td></tr>
+          <tr><td>Aceitação (UAT)</td><td>O negócio aceita o resultado</td><td>O financeiro confirma que o relatório mensal está correto</td></tr>
+          <tr><td>API</td><td>Contratos, status codes, payloads</td><td><code>POST /login</code> com senha errada retorna 401</td></tr>
+          <tr><td>UI / E2E</td><td>Fluxos reais do usuário na interface</td><td>Usuário se cadastra, confirma o e-mail e faz login</td></tr>
+        </table>
+
+        <h2>Como testar uma funcionalidade (passo a passo)</h2>
+        <ol>
+          <li>Leia o requisito/história de usuário e seus critérios de aceite.</li>
+          <li>Liste o <strong>caminho feliz</strong> (tudo dá certo).</li>
+          <li>Liste os <strong>cenários negativos</strong> (dados inválidos, campos vazios, sem permissão).</li>
+          <li>Liste os <strong>limites</strong> (mínimo, máximo, logo fora). Veja <a href="techniques.html">técnicas de teste</a>.</li>
+          <li>Confira mensagens, status, dados salvos e efeitos colaterais (e-mails, logs, outras telas).</li>
+          <li>Reporte os defeitos com clareza (veja <a href="bug-report.html">relatos de bug</a>).</li>
+        </ol>
+
+        <h2>Exemplo: campo de senha (8 a 20 caracteres)</h2>
+        <table>
+          <tr><th>#</th><th>Entrada</th><th>Esperado</th></tr>
+          <tr><td>1</td><td>12 caracteres válidos</td><td>Aceita</td></tr>
+          <tr><td>2</td><td>7 caracteres</td><td>Erro: "mínimo de 8 caracteres"</td></tr>
+          <tr><td>3</td><td>8 caracteres</td><td>Aceita (limite inferior)</td></tr>
+          <tr><td>4</td><td>20 caracteres</td><td>Aceita (limite superior)</td></tr>
+          <tr><td>5</td><td>21 caracteres</td><td>Erro ou o campo bloqueia a digitação</td></tr>
+          <tr><td>6</td><td>Vazio</td><td>Erro: campo obrigatório</td></tr>
+          <tr><td>7</td><td>Só espaços</td><td>Erro</td></tr>
+        </table>
+
+        <div class="callout"><p><strong>Lembre:</strong> passar em todos os testes funcionais não significa que o produto é bom. Velocidade, segurança, usabilidade e acessibilidade ficam nos <a href="nao-funcionais.html">testes não funcionais</a>.</p></div>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

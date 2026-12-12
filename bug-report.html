@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bug reports</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="bug-report">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>Writing Good Bug Reports</h1>
+        <p>A bug report is a message to a busy developer. A good one lets them reproduce the problem in one minute and decide what to do without asking you anything.</p>
+
+        <h2>Template</h2>
+<pre><code>Title:        [Area] short, specific symptom
+Environment:  App version/build, browser/device + OS, environment (QA/staging), user/role
+Preconditions: data or state needed
+Steps to reproduce:
+  1. ...
+  2. ...
+Expected result: ...
+Actual result:   ...
+Evidence:     screenshot / video / console log / network request / HAR file
+Frequency:    always / intermittent (3 of 5 tries)
+Severity / Priority: ...</code></pre>
+
+        <h2>Bad vs good</h2>
+        <table>
+          <tr><th>Bad</th><th>Good</th></tr>
+          <tr><td>"Checkout is broken"</td><td>"[Checkout] Total shows R$ 0,00 after applying coupon BEMVINDO10 on a cart with 2 items"</td></tr>
+          <tr><td>"It doesn't work on my phone"</td><td>"[Login] 'Sign in' button unresponsive on Android 14 / Chrome 126 / build 2.4.1"</td></tr>
+        </table>
+
+        <h2>Severity vs Priority</h2>
+        <table>
+          <tr><th></th><th>Severity</th><th>Priority</th></tr>
+          <tr><td>Meaning</td><td>How bad is the <em>impact</em> on the system/user</td><td>How soon the business wants it <em>fixed</em></td></tr>
+          <tr><td>Who sets</td><td>QA (technical impact)</td><td>Product owner / business</td></tr>
+        </table>
+        <ul>
+          <li><strong>High severity, low priority:</strong> crash in a rarely used admin screen.</li>
+          <li><strong>Low severity, high priority:</strong> typo in the company name on the home page.</li>
+        </ul>
+        <p>Common severity scale: <strong>Blocker</strong> (cannot continue), <strong>Critical</strong> (core function fails, data loss, security), <strong>Major</strong> (important function wrong, workaround exists), <strong>Minor</strong> (small functional/UI issue), <strong>Trivial</strong> (cosmetic).</p>
+
+        <h2>Bug lifecycle</h2>
+        <p><code>New → Assigned → In progress → Fixed → In retest → Closed</code>, with side exits: <em>Reopened</em> (still fails), <em>Rejected / Not a bug</em>, <em>Duplicate</em>, <em>Deferred</em>, <em>Cannot reproduce</em>.</p>
+
+        <h2>Habits of good QAs</h2>
+        <ul>
+          <li>Search for duplicates before opening a new bug.</li>
+          <li>One bug per report. Do not mix three problems.</li>
+          <li>Find the <strong>smallest</strong> reproduction (minimum steps, minimum data).</li>
+          <li>Describe facts, not blame. "Expected X but got Y", never "the dev forgot".</li>
+          <li>Attach evidence: console errors, failing request and response, logs.</li>
+          <li>Retest after the fix, and around it (the fix may have broken something else).</li>
+        </ul>
+        <p>Tools: Jira, Azure DevOps, GitHub Issues, Linear, Bugzilla.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Escrevendo Bons Relatos de Bug</h1>
+        <p>Um relato de bug é uma mensagem para um desenvolvedor ocupado. Um bom relato permite reproduzir o problema em um minuto e decidir o que fazer sem precisar perguntar nada a você.</p>
+
+        <h2>Modelo</h2>
+<pre><code>Título:        [Área] sintoma curto e específico
+Ambiente:      versão/build do app, navegador/dispositivo + SO, ambiente (QA/homologação), usuário/perfil
+Pré-condições: dados ou estado necessários
+Passos para reproduzir:
+  1. ...
+  2. ...
+Resultado esperado: ...
+Resultado atual:    ...
+Evidências:    print / vídeo / log do console / requisição de rede / arquivo HAR
+Frequência:    sempre / intermitente (3 de 5 tentativas)
+Severidade / Prioridade: ...</code></pre>
+
+        <h2>Ruim vs bom</h2>
+        <table>
+          <tr><th>Ruim</th><th>Bom</th></tr>
+          <tr><td>"O checkout está quebrado"</td><td>"[Checkout] Total mostra R$ 0,00 ao aplicar o cupom BEMVINDO10 em carrinho com 2 itens"</td></tr>
+          <tr><td>"Não funciona no meu celular"</td><td>"[Login] Botão 'Entrar' não responde no Android 14 / Chrome 126 / build 2.4.1"</td></tr>
+        </table>
+
+        <h2>Severidade vs Prioridade</h2>
+        <table>
+          <tr><th></th><th>Severidade</th><th>Prioridade</th></tr>
+          <tr><td>Significado</td><td>Quão grave é o <em>impacto</em> no sistema/usuário</td><td>Com que urgência o negócio quer a <em>correção</em></td></tr>
+          <tr><td>Quem define</td><td>QA (impacto técnico)</td><td>Product owner / negócio</td></tr>
+        </table>
+        <ul>
+          <li><strong>Severidade alta, prioridade baixa:</strong> falha em uma tela administrativa raramente usada.</li>
+          <li><strong>Severidade baixa, prioridade alta:</strong> erro de digitação no nome da empresa na página inicial.</li>
+        </ul>
+        <p>Escala comum de severidade: <strong>Bloqueante</strong> (não dá para continuar), <strong>Crítica</strong> (função central falha, perda de dados, segurança), <strong>Maior</strong> (função importante errada, existe contorno), <strong>Menor</strong> (problema funcional/visual pequeno), <strong>Trivial</strong> (cosmético).</p>
+
+        <h2>Ciclo de vida do bug</h2>
+        <p><code>Novo → Atribuído → Em andamento → Corrigido → Em reteste → Fechado</code>, com saídas laterais: <em>Reaberto</em> (ainda falha), <em>Rejeitado / Não é bug</em>, <em>Duplicado</em>, <em>Adiado</em>, <em>Não reproduzível</em>.</p>
+
+        <h2>Hábitos de bons QAs</h2>
+        <ul>
+          <li>Procure duplicatas antes de abrir um bug novo.</li>
+          <li>Um bug por relato. Não misture três problemas.</li>
+          <li>Ache a reprodução <strong>mínima</strong> (menos passos, menos dados).</li>
+          <li>Descreva fatos, não culpe. "Esperado X, mas ocorreu Y", nunca "o dev esqueceu".</li>
+          <li>Anexe evidências: erros do console, requisição e resposta que falharam, logs.</li>
+          <li>Reteste após a correção, e ao redor dela (a correção pode ter quebrado outra coisa).</li>
+        </ul>
+        <p>Ferramentas: Jira, Azure DevOps, GitHub Issues, Linear, Bugzilla.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

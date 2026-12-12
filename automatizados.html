@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Automated testing</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="automatizados">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>Automated Testing</h1>
+        <p>Test automation uses code to run checks and compare actual results with expected ones. It does not replace human testing: it frees people from repetitive checks so they can explore, think and find new risks.</p>
+
+        <h2>What to automate (and what not)</h2>
+        <div class="grid2">
+          <div class="card"><h4>Good candidates</h4><ul><li>Regression and smoke checks</li><li>Stable, business-critical flows</li><li>Data-driven tests (many inputs, same steps)</li><li>API checks (fast and reliable)</li><li>Tests that run on every commit</li></ul></div>
+          <div class="card"><h4>Poor candidates</h4><ul><li>Features that change every week</li><li>One-off checks</li><li>Visual/usability judgement</li><li>Exploratory work</li><li>Anything you cannot make deterministic</li></ul></div>
+        </div>
+
+        <h2>The test pyramid</h2>
+        <p>Many <strong>unit</strong> tests (fast, cheap) at the base; some <strong>API/integration</strong> tests in the middle; few <strong>UI end-to-end</strong> tests at the top (slow, fragile, costly). An upside-down pyramid ("ice-cream cone") is slow and flaky.</p>
+
+        <h2>Tools by layer</h2>
+        <table>
+          <tr><th>Layer</th><th>Tools</th></tr>
+          <tr><td>Unit</td><td>JUnit/TestNG (Java), pytest (Python), Jest/Vitest (JS), NUnit/xUnit (.NET)</td></tr>
+          <tr><td>API</td><td>Postman/Newman, REST Assured, Karate, pytest + requests, Supertest</td></tr>
+          <tr><td>Web UI</td><td>Playwright, Cypress, Selenium WebDriver</td></tr>
+          <tr><td>Mobile</td><td>Appium, Espresso (Android), XCUITest (iOS), Detox, Maestro</td></tr>
+          <tr><td>BDD</td><td>Cucumber, Behave, SpecFlow</td></tr>
+          <tr><td>Performance</td><td>k6, JMeter, Gatling, Locust</td></tr>
+          <tr><td>Visual</td><td>Percy, Applitools, Playwright screenshots</td></tr>
+        </table>
+
+        <h2>A tiny example (Playwright, JavaScript)</h2>
+<pre><code>import { test, expect } from '@playwright/test';
+
+test('login with wrong password shows an error', async ({ page }) =&gt; {
+  await page.goto('https://example.com/login');
+  await page.getByLabel('E-mail').fill('ana@example.com');
+  await page.getByLabel('Password').fill('wrong-password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByText('Invalid credentials')).toBeVisible();
+});</code></pre>
+
+        <h2>Good practices</h2>
+        <ul>
+          <li><strong>Independent tests:</strong> each one creates its own data and can run alone, in any order.</li>
+          <li><strong>Page Object / component helpers:</strong> keep selectors in one place.</li>
+          <li><strong>Stable locators:</strong> prefer roles, labels and <code>data-testid</code> over long CSS/XPath.</li>
+          <li><strong>No fixed sleeps:</strong> wait for conditions (auto-waiting), not for time.</li>
+          <li><strong>Run in CI</strong> on every pull request and keep the suite fast. See <a href="ci-cd.html">CI/CD for testers</a>.</li>
+          <li><strong>Treat test code like product code:</strong> review it, name it well, refactor it.</li>
+        </ul>
+        <p>Next steps: <a href="web-automation.html">web automation</a>, <a href="api-testing.html">API testing</a>, <a href="bdd.html">BDD</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Testes Automatizados</h1>
+        <p>A automação de testes usa código para executar verificações e comparar o resultado real com o esperado. Ela não substitui o teste humano: libera as pessoas das verificações repetitivas para que explorem, pensem e encontrem novos riscos.</p>
+
+        <h2>O que automatizar (e o que não)</h2>
+        <div class="grid2">
+          <div class="card"><h4>Bons candidatos</h4><ul><li>Regressão e smoke</li><li>Fluxos estáveis e críticos para o negócio</li><li>Testes orientados a dados (muitas entradas, mesmos passos)</li><li>Verificações de API (rápidas e confiáveis)</li><li>Testes que rodam a cada commit</li></ul></div>
+          <div class="card"><h4>Maus candidatos</h4><ul><li>Funcionalidades que mudam toda semana</li><li>Verificações únicas</li><li>Julgamento visual/de usabilidade</li><li>Trabalho exploratório</li><li>Qualquer coisa que não dá para tornar determinística</li></ul></div>
+        </div>
+
+        <h2>A pirâmide de testes</h2>
+        <p>Muitos testes <strong>unitários</strong> (rápidos, baratos) na base; alguns de <strong>API/integração</strong> no meio; poucos de <strong>UI ponta a ponta</strong> no topo (lentos, frágeis, caros). Uma pirâmide invertida ("casquinha de sorvete") é lenta e instável.</p>
+
+        <h2>Ferramentas por camada</h2>
+        <table>
+          <tr><th>Camada</th><th>Ferramentas</th></tr>
+          <tr><td>Unitário</td><td>JUnit/TestNG (Java), pytest (Python), Jest/Vitest (JS), NUnit/xUnit (.NET)</td></tr>
+          <tr><td>API</td><td>Postman/Newman, REST Assured, Karate, pytest + requests, Supertest</td></tr>
+          <tr><td>UI Web</td><td>Playwright, Cypress, Selenium WebDriver</td></tr>
+          <tr><td>Mobile</td><td>Appium, Espresso (Android), XCUITest (iOS), Detox, Maestro</td></tr>
+          <tr><td>BDD</td><td>Cucumber, Behave, SpecFlow</td></tr>
+          <tr><td>Performance</td><td>k6, JMeter, Gatling, Locust</td></tr>
+          <tr><td>Visual</td><td>Percy, Applitools, screenshots do Playwright</td></tr>
+        </table>
+
+        <h2>Um exemplo pequeno (Playwright, JavaScript)</h2>
+<pre><code>import { test, expect } from '@playwright/test';
+
+test('login com senha errada mostra erro', async ({ page }) =&gt; {
+  await page.goto('https://example.com/login');
+  await page.getByLabel('E-mail').fill('ana@example.com');
+  await page.getByLabel('Senha').fill('senha-errada');
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.getByText('Credenciais inválidas')).toBeVisible();
+});</code></pre>
+
+        <h2>Boas práticas</h2>
+        <ul>
+          <li><strong>Testes independentes:</strong> cada um cria seus próprios dados e roda sozinho, em qualquer ordem.</li>
+          <li><strong>Page Object / helpers de componente:</strong> mantenha os seletores em um lugar só.</li>
+          <li><strong>Localizadores estáveis:</strong> prefira roles, labels e <code>data-testid</code> a CSS/XPath longos.</li>
+          <li><strong>Sem sleeps fixos:</strong> espere por condições (auto-wait), não por tempo.</li>
+          <li><strong>Rode no CI</strong> a cada pull request e mantenha a suíte rápida. Veja <a href="ci-cd.html">CI/CD para testers</a>.</li>
+          <li><strong>Trate o código de teste como código de produto:</strong> revise, dê bons nomes, refatore.</li>
+        </ul>
+        <p>Próximos passos: <a href="web-automation.html">automação web</a>, <a href="api-testing.html">testes de API</a>, <a href="bdd.html">BDD</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

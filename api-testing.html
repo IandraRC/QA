@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API testing</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="api-testing">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>API Testing (HTTP / REST)</h1>
+        <p>An API lets programs talk to each other. Testing it directly is faster and more stable than going through the UI, and it finds bugs earlier. Most web and mobile apps are just a front end for an API.</p>
+
+        <h2>HTTP in 2 minutes</h2>
+        <table>
+          <tr><th>Method</th><th>Use</th><th>Example</th></tr>
+          <tr><td>GET</td><td>Read</td><td><code>GET /users/42</code></td></tr>
+          <tr><td>POST</td><td>Create</td><td><code>POST /users</code> with JSON body</td></tr>
+          <tr><td>PUT / PATCH</td><td>Replace / partially update</td><td><code>PATCH /users/42</code></td></tr>
+          <tr><td>DELETE</td><td>Remove</td><td><code>DELETE /users/42</code></td></tr>
+        </table>
+        <table>
+          <tr><th>Status</th><th>Meaning</th></tr>
+          <tr><td>200 / 201 / 204</td><td>OK / Created / No content</td></tr>
+          <tr><td>400</td><td>Bad request (invalid data)</td></tr>
+          <tr><td>401 / 403</td><td>Not authenticated / authenticated but not allowed</td></tr>
+          <tr><td>404 / 409 / 422</td><td>Not found / conflict / validation failed</td></tr>
+          <tr><td>429</td><td>Too many requests (rate limit)</td></tr>
+          <tr><td>500 / 502 / 503</td><td>Server errors, always a bug or an outage</td></tr>
+        </table>
+
+        <h2>What to check in every response</h2>
+        <ol>
+          <li><strong>Status code</strong> is the right one.</li>
+          <li><strong>Body/schema:</strong> fields, types, required/optional, no sensitive data leaking.</li>
+          <li><strong>Data:</strong> values are correct and persisted (check with a GET or in the database).</li>
+          <li><strong>Headers:</strong> <code>Content-Type</code>, caching, CORS, security headers.</li>
+          <li><strong>Time:</strong> response time within the agreed limit.</li>
+          <li><strong>Errors:</strong> clear message, no stack trace exposed.</li>
+        </ol>
+
+        <h2>Scenarios for an endpoint (<code>POST /users</code>)</h2>
+        <ul>
+          <li>Valid payload → 201 and returned id.</li>
+          <li>Missing/empty required field → 400 or 422 with a field-level message.</li>
+          <li>Wrong types (number as string), huge values, special characters.</li>
+          <li>Duplicate e-mail → 409.</li>
+          <li>No token / expired token → 401. Token of another role → 403.</li>
+          <li>Access to another user's data (IDOR): <code>GET /users/43</code> with user 42's token must fail.</li>
+          <li>Idempotency: sending the same request twice does not create two records (when it should not).</li>
+        </ul>
+
+        <h2>Postman example</h2>
+<pre><code>// Tests tab in Postman
+pm.test("status is 201", () =&gt; pm.response.to.have.status(201));
+pm.test("returns id", () =&gt; pm.expect(pm.response.json().id).to.be.a("number"));
+pm.test("fast enough", () =&gt; pm.expect(pm.response.responseTime).to.be.below(800));</code></pre>
+
+        <h2>Same idea with curl and code</h2>
+<pre><code>curl -i -X POST https://api.example.com/users \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Ana","email":"ana@example.com"}'</code></pre>
+<pre><code># pytest + requests
+import requests
+def test_create_user():
+    r = requests.post("https://api.example.com/users", json={"name": "Ana", "email": "ana@example.com"})
+    assert r.status_code == 201
+    assert r.json()["email"] == "ana@example.com"</code></pre>
+
+        <h2>Tools</h2>
+        <p>Postman, Insomnia, Bruno, curl, REST Assured (Java), Karate, pytest + requests, Supertest (Node), Swagger/OpenAPI for documentation and contract checks, Pact for contract testing, mock servers (WireMock, MockServer).</p>
+      </div>
+
+      <div class="pt">
+        <h1>Testes de API (HTTP / REST)</h1>
+        <p>Uma API permite que programas conversem entre si. Testá-la diretamente é mais rápido e estável do que passar pela interface, e encontra bugs mais cedo. A maioria dos apps web e mobile é só um front-end para uma API.</p>
+
+        <h2>HTTP em 2 minutos</h2>
+        <table>
+          <tr><th>Método</th><th>Uso</th><th>Exemplo</th></tr>
+          <tr><td>GET</td><td>Ler</td><td><code>GET /users/42</code></td></tr>
+          <tr><td>POST</td><td>Criar</td><td><code>POST /users</code> com corpo JSON</td></tr>
+          <tr><td>PUT / PATCH</td><td>Substituir / atualizar parcialmente</td><td><code>PATCH /users/42</code></td></tr>
+          <tr><td>DELETE</td><td>Remover</td><td><code>DELETE /users/42</code></td></tr>
+        </table>
+        <table>
+          <tr><th>Status</th><th>Significado</th></tr>
+          <tr><td>200 / 201 / 204</td><td>OK / Criado / Sem conteúdo</td></tr>
+          <tr><td>400</td><td>Requisição inválida (dados incorretos)</td></tr>
+          <tr><td>401 / 403</td><td>Não autenticado / autenticado mas sem permissão</td></tr>
+          <tr><td>404 / 409 / 422</td><td>Não encontrado / conflito / validação falhou</td></tr>
+          <tr><td>429</td><td>Muitas requisições (limite de taxa)</td></tr>
+          <tr><td>500 / 502 / 503</td><td>Erros do servidor, sempre um bug ou uma queda</td></tr>
+        </table>
+
+        <h2>O que conferir em toda resposta</h2>
+        <ol>
+          <li><strong>Status code</strong> correto.</li>
+          <li><strong>Corpo/schema:</strong> campos, tipos, obrigatórios/opcionais, sem vazar dados sensíveis.</li>
+          <li><strong>Dados:</strong> valores corretos e persistidos (confira com um GET ou no banco).</li>
+          <li><strong>Headers:</strong> <code>Content-Type</code>, cache, CORS, headers de segurança.</li>
+          <li><strong>Tempo:</strong> tempo de resposta dentro do limite combinado.</li>
+          <li><strong>Erros:</strong> mensagem clara, sem expor stack trace.</li>
+        </ol>
+
+        <h2>Cenários para um endpoint (<code>POST /users</code>)</h2>
+        <ul>
+          <li>Payload válido → 201 e id retornado.</li>
+          <li>Campo obrigatório ausente/vazio → 400 ou 422 com mensagem por campo.</li>
+          <li>Tipos errados (número como texto), valores enormes, caracteres especiais.</li>
+          <li>E-mail duplicado → 409.</li>
+          <li>Sem token / token expirado → 401. Token de outro perfil → 403.</li>
+          <li>Acesso a dados de outro usuário (IDOR): <code>GET /users/43</code> com o token do usuário 42 deve falhar.</li>
+          <li>Idempotência: enviar a mesma requisição duas vezes não cria dois registros (quando não deve).</li>
+        </ul>
+
+        <h2>Exemplo no Postman</h2>
+<pre><code>// Aba Tests do Postman
+pm.test("status é 201", () =&gt; pm.response.to.have.status(201));
+pm.test("retorna id", () =&gt; pm.expect(pm.response.json().id).to.be.a("number"));
+pm.test("rápido o bastante", () =&gt; pm.expect(pm.response.responseTime).to.be.below(800));</code></pre>
+
+        <h2>A mesma ideia com curl e código</h2>
+<pre><code>curl -i -X POST https://api.example.com/users \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Ana","email":"ana@example.com"}'</code></pre>
+<pre><code># pytest + requests
+import requests
+def test_create_user():
+    r = requests.post("https://api.example.com/users", json={"name": "Ana", "email": "ana@example.com"})
+    assert r.status_code == 201
+    assert r.json()["email"] == "ana@example.com"</code></pre>
+
+        <h2>Ferramentas</h2>
+        <p>Postman, Insomnia, Bruno, curl, REST Assured (Java), Karate, pytest + requests, Supertest (Node), Swagger/OpenAPI para documentação e checagem de contrato, Pact para testes de contrato, servidores simulados (WireMock, MockServer).</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>
