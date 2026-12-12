@@ -11,8 +11,174 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>Game QA</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>QA de games</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>Game QA</h1>
+        <p>Game testing uses the same foundations as any QA work (see <a href="principles.html">principles</a> and <a href="techniques.html">techniques</a>), but the product is interactive, real-time, content-heavy and meant to be fun. Players do the unexpected, hardware varies widely, and a bug can be as small as a wrong sound or as big as a save file that corrupts 40 hours of progress.</p>
+
+        <h2>How game testing differs</h2>
+        <table>
+          <tr><th>Area</th><th>What you check</th></tr>
+          <tr><td><strong>Functionality</strong></td><td>Mechanics, UI, menus, saves, achievements, progression, in-game economy, controls.</td></tr>
+          <tr><td><strong>Compatibility</strong></td><td>Different consoles, PC hardware and drivers, controllers, resolutions, OS versions, input devices.</td></tr>
+          <tr><td><strong>Compliance / certification</strong></td><td>Platform holders (Sony, Microsoft, Nintendo, Steam, stores) require the game to pass their rules before release: Sony's TRC (Technical Requirements Checklist), Microsoft's XR (Xbox Requirements, older name TCR) and Nintendo's equivalent guidelines. Examples: correct handling of controller disconnect, suspend/resume, account sign-out, error messages and trophy/achievement rules.</td></tr>
+          <tr><td><strong>Localization</strong></td><td>Text fit, missing translations, wrong fonts, voice/subtitle sync, age ratings and cultural issues (see <a href="localization.html">localization</a>).</td></tr>
+          <tr><td><strong>Balance / "fun"</strong></td><td>Is a weapon overpowered, a level too hard, a reward too stingy? Subjective feedback that designers use.</td></tr>
+          <tr><td><strong>Performance</strong></td><td>Frames per second (FPS), frame time (ms per frame, stutter shows here), memory use, load times, temperature on consoles/mobile (see <a href="performance.html">performance</a>).</td></tr>
+          <tr><td><strong>Multiplayer / network</strong></td><td>Latency, packet loss, desynchronisation (players see different states), matchmaking, disconnects, cheating and exploits.</td></tr>
+          <tr><td><strong>Playtesting</strong></td><td>Real players try the game and give feedback on clarity, difficulty and enjoyment.</td></tr>
+          <tr><td><strong>Soak</strong></td><td>Leave the game running for hours (idle, or looping a level) to find memory leaks and crashes.</td></tr>
+        </table>
+
+        <h2>Bug types specific to games</h2>
+        <ul>
+          <li><strong>Clipping:</strong> objects or characters pass through each other or through walls.</li>
+          <li><strong>Collision:</strong> invisible walls, falling through the floor, getting stuck in geometry.</li>
+          <li><strong>Softlock:</strong> the game is still running but the player cannot progress or do anything useful (e.g. a key item is lost, a door never opens). A <strong>hardlock</strong> or crash freezes the game completely.</li>
+          <li><strong>Progression blocker:</strong> quest or objective cannot be completed, which stops the story.</li>
+          <li><strong>Exploit:</strong> an unintended trick that gives unfair advantage (item duplication, skipping a boss, infinite currency).</li>
+          <li><strong>Visual glitches:</strong> flickering, missing textures, stretched models, animation bugs, wrong lighting.</li>
+          <li><strong>Audio:</strong> missing, looping or overlapping sounds, wrong volume, music not changing.</li>
+          <li><strong>Save/load:</strong> lost or corrupted saves, wrong state after loading.</li>
+        </ul>
+
+        <h2>Writing game bug reports</h2>
+        <p>Follow the <a href="bug-report.html">bug report</a> basics and add game specifics: <strong>build number</strong> (builds change daily), <strong>platform</strong> and hardware, <strong>reproduction rate</strong> (e.g. 3 out of 5 attempts), a <strong>video or screenshot</strong> (OBS is common for capture), the <strong>save file</strong> if useful, precise steps, and the <strong>location</strong> (level name, map coordinates, checkpoint). Game bugs are often intermittent, so say what you tried.</p>
+
+        <h3>Sample bug report</h3>
+        <table>
+          <tr><th>Field</th><th>Value</th></tr>
+          <tr><td>Title</td><td>Softlock in Level 3 "Old Mill": the exit door stays closed after pulling the lever twice</td></tr>
+          <tr><td>Build / platform</td><td>Build 0.8.412, PC (Windows 11, GPU with 8 GB VRAM), keyboard and mouse</td></tr>
+          <tr><td>Severity / reproducibility</td><td>Critical (progression blocker) / 4 out of 5 attempts</td></tr>
+          <tr><td>Location</td><td>Old Mill, second floor, lever near coordinates X 120, Y 45 (debug overlay on)</td></tr>
+          <tr><td>Steps</td><td>1. Start Level 3 from checkpoint A. 2. Go to the second floor. 3. Pull the lever. 4. Pull the lever again within 2 seconds.</td></tr>
+          <tr><td>Expected</td><td>The exit door opens and stays open.</td></tr>
+          <tr><td>Actual</td><td>Door animation stops half-way; the lever no longer responds; the player cannot leave the level except by reloading the checkpoint.</td></tr>
+          <tr><td>Attachments</td><td>Video (30 s), save file, log from the build</td></tr>
+        </table>
+
+        <h2>Test approaches</h2>
+        <ul>
+          <li><strong>Smoke test on every build:</strong> does it launch, load the main menu, start a game, save and quit? (see <a href="regressao.html">regression and smoke</a>).</li>
+          <li><strong>Regression:</strong> re-check fixed bugs and areas touched by the change.</li>
+          <li><strong>Exploratory:</strong> "what if the player does the unexpected?" Spam buttons, jump during a cutscene, pause at the worst moment, unplug the controller, go out of bounds, use items in strange order (see <a href="exploratorios.html">exploratory testing</a>).</li>
+          <li><strong>Test plans per feature</strong> and a <strong>risk heat map</strong> of the game (new, complex and online systems get more attention; see <a href="risk-based.html">risk-based testing</a>).</li>
+          <li><strong>Test every path:</strong> all difficulties, characters, endings and platforms where feasible.</li>
+        </ul>
+
+        <h2>Tools</h2>
+        <p><strong>Jira</strong> for bugs and <strong>TestRail</strong> for test cases (see <a href="test-management.html">test management</a>); engine tools such as the <strong>Unity Profiler</strong> and <strong>Unreal Insights</strong> / Unreal's stat commands for performance; <strong>console commands and debug menus</strong> (teleport, god mode, unlock levels, show FPS) to reach situations fast; <strong>OBS</strong> to record video with sound; hardware or software frame-rate overlays.</p>
+
+        <h2>Career notes</h2>
+        <p>Titles vary by studio. A <strong>QA tester</strong> usually executes test passes, finds and reports bugs. A <strong>QA analyst</strong> also writes test plans and cases, analyses risk and coordinates testers. An <strong>SDET</strong> or QA engineer in games builds automation, tools and test infrastructure (see <a href="roles.html">roles</a>). A common entry route is a junior tester position, often at a studio or an outsourcing company, then growing into analyst, lead or automation. Building a small portfolio of well-written bug reports and test plans for a game you play helps.</p>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Reporting "it is not fun" without concrete observations; separate bugs from design opinions.</li>
+          <li>Forgetting build number or repro rate, which makes bugs hard to verify.</li>
+          <li>Testing only the happy path and the newest content, never old saves or earlier levels.</li>
+          <li>Ignoring certification requirements until the last weeks.</li>
+        </ul>
+
+        <h2>Game QA checklist</h2>
+        <ul>
+          <li>Build launches, menus work, a game can be started, saved, loaded and quit.</li>
+          <li>Controls work on every supported input; controller disconnect and suspend/resume handled.</li>
+          <li>No softlocks or blockers on the main path; all objectives completable.</li>
+          <li>Stable FPS and frame time on minimum-spec hardware; no memory growth over a long session.</li>
+          <li>Text, audio and subtitles correct in every language.</li>
+          <li>Multiplayer: join, leave, drop connection, high latency checked.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Key takeaways:</strong> think like a player who does everything wrong; always record build, platform, repro rate and evidence; use debug tools to reach states quickly; know the platform certification rules early.</p></div>
+        <p>Next: <a href="data-testing.html">data and ETL testing</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>QA de Jogos</h1>
+        <p>O teste de jogos usa as mesmas bases de qualquer trabalho de QA (veja <a href="principles.html">princípios</a> e <a href="techniques.html">técnicas</a>), mas o produto é interativo, em tempo real, cheio de conteúdo e feito para ser divertido. Jogadores fazem o inesperado, o hardware varia muito e um bug pode ser pequeno como um som errado ou enorme como um save corrompido que apaga 40 horas de progresso.</p>
+
+        <h2>Como o teste de jogos é diferente</h2>
+        <table>
+          <tr><th>Área</th><th>O que se verifica</th></tr>
+          <tr><td><strong>Funcionalidade</strong></td><td>Mecânicas, UI, menus, saves, conquistas, progressão, economia do jogo, controles.</td></tr>
+          <tr><td><strong>Compatibilidade</strong></td><td>Diferentes consoles, hardware e drivers de PC, controles, resoluções, versões de sistema, dispositivos de entrada.</td></tr>
+          <tr><td><strong>Compliance / certificação</strong></td><td>Os donos das plataformas (Sony, Microsoft, Nintendo, Steam, lojas) exigem que o jogo passe nas regras deles antes do lançamento: o TRC (Technical Requirements Checklist) da Sony, o XR (Xbox Requirements, nome antigo TCR) da Microsoft e as diretrizes equivalentes da Nintendo. Exemplos: tratamento correto de controle desconectado, suspender/retomar, logout da conta, mensagens de erro e regras de troféus/conquistas.</td></tr>
+          <tr><td><strong>Localização</strong></td><td>Texto que cabe, traduções faltando, fontes erradas, sincronia de dublagem/legendas, classificação indicativa e questões culturais (veja <a href="localization.html">localização</a>).</td></tr>
+          <tr><td><strong>Balanceamento / "diversão"</strong></td><td>Uma arma está forte demais, uma fase difícil demais, uma recompensa pequena demais? Feedback subjetivo que os designers usam.</td></tr>
+          <tr><td><strong>Performance</strong></td><td>Quadros por segundo (FPS), frame time (ms por quadro, engasgos aparecem aqui), uso de memória, tempos de carregamento, temperatura em consoles/mobile (veja <a href="performance.html">performance</a>).</td></tr>
+          <tr><td><strong>Multiplayer / rede</strong></td><td>Latência, perda de pacotes, dessincronização (jogadores veem estados diferentes), matchmaking, desconexões, trapaças e exploits.</td></tr>
+          <tr><td><strong>Playtest</strong></td><td>Jogadores reais testam o jogo e dão feedback sobre clareza, dificuldade e diversão.</td></tr>
+          <tr><td><strong>Soak</strong></td><td>Deixar o jogo rodando por horas (parado ou repetindo uma fase) para achar vazamentos de memória e crashes.</td></tr>
+        </table>
+
+        <h2>Tipos de bug específicos de jogos</h2>
+        <ul>
+          <li><strong>Clipping:</strong> objetos ou personagens atravessam uns aos outros ou as paredes.</li>
+          <li><strong>Colisão:</strong> paredes invisíveis, cair através do chão, ficar preso na geometria.</li>
+          <li><strong>Softlock:</strong> o jogo continua rodando, mas o jogador não consegue progredir nem fazer nada útil (ex.: um item-chave se perde, uma porta nunca abre). Um <strong>hardlock</strong> ou crash congela o jogo por completo.</li>
+          <li><strong>Bloqueio de progressão:</strong> missão ou objetivo impossível de completar, o que trava a história.</li>
+          <li><strong>Exploit:</strong> um truque não intencional que dá vantagem injusta (duplicar itens, pular um chefe, moeda infinita).</li>
+          <li><strong>Falhas visuais:</strong> piscar, texturas faltando, modelos esticados, bugs de animação, iluminação errada.</li>
+          <li><strong>Áudio:</strong> sons faltando, em loop ou sobrepostos, volume errado, música que não muda.</li>
+          <li><strong>Save/load:</strong> saves perdidos ou corrompidos, estado errado após carregar.</li>
+        </ul>
+
+        <h2>Escrevendo bug reports de jogos</h2>
+        <p>Siga o básico de <a href="bug-report.html">bug report</a> e acrescente os itens de jogos: <strong>número do build</strong> (builds mudam todo dia), <strong>plataforma</strong> e hardware, <strong>taxa de reprodução</strong> (ex.: 3 em 5 tentativas), <strong>vídeo ou captura de tela</strong> (o OBS é comum para gravar), o <strong>arquivo de save</strong> se ajudar, passos precisos e a <strong>localização</strong> (nome da fase, coordenadas no mapa, checkpoint). Bugs de jogos costumam ser intermitentes, então diga o que você tentou.</p>
+
+        <h3>Exemplo de bug report</h3>
+        <table>
+          <tr><th>Campo</th><th>Valor</th></tr>
+          <tr><td>Título</td><td>Softlock na Fase 3 "Old Mill": a porta de saída continua fechada após puxar a alavanca duas vezes</td></tr>
+          <tr><td>Build / plataforma</td><td>Build 0.8.412, PC (Windows 11, GPU com 8 GB de VRAM), teclado e mouse</td></tr>
+          <tr><td>Severidade / reprodutibilidade</td><td>Crítica (bloqueio de progressão) / 4 em 5 tentativas</td></tr>
+          <tr><td>Localização</td><td>Old Mill, segundo andar, alavanca perto das coordenadas X 120, Y 45 (overlay de debug ligado)</td></tr>
+          <tr><td>Passos</td><td>1. Iniciar a Fase 3 a partir do checkpoint A. 2. Ir ao segundo andar. 3. Puxar a alavanca. 4. Puxar a alavanca de novo em até 2 segundos.</td></tr>
+          <tr><td>Esperado</td><td>A porta de saída abre e permanece aberta.</td></tr>
+          <tr><td>Atual</td><td>A animação da porta para no meio; a alavanca deixa de responder; o jogador não consegue sair da fase, exceto recarregando o checkpoint.</td></tr>
+          <tr><td>Anexos</td><td>Vídeo (30 s), arquivo de save, log do build</td></tr>
+        </table>
+
+        <h2>Abordagens de teste</h2>
+        <ul>
+          <li><strong>Smoke test em todo build:</strong> abre, carrega o menu principal, inicia uma partida, salva e sai? (veja <a href="regressao.html">regressão e smoke</a>).</li>
+          <li><strong>Regressão:</strong> rever bugs corrigidos e as áreas tocadas pela mudança.</li>
+          <li><strong>Exploratório:</strong> "e se o jogador fizer o inesperado?" Apertar botões sem parar, pular durante uma cutscene, pausar no pior momento, desconectar o controle, sair dos limites do mapa, usar itens em ordem estranha (veja <a href="exploratorios.html">testes exploratórios</a>).</li>
+          <li><strong>Planos de teste por funcionalidade</strong> e um <strong>mapa de calor de risco</strong> do jogo (sistemas novos, complexos e online recebem mais atenção; veja <a href="risk-based.html">teste baseado em risco</a>).</li>
+          <li><strong>Testar todos os caminhos:</strong> todas as dificuldades, personagens, finais e plataformas, quando viável.</li>
+        </ul>
+
+        <h2>Ferramentas</h2>
+        <p><strong>Jira</strong> para bugs e <strong>TestRail</strong> para casos de teste (veja <a href="test-management.html">gestão de testes</a>); ferramentas das engines como o <strong>Unity Profiler</strong> e o <strong>Unreal Insights</strong> / comandos stat da Unreal para performance; <strong>comandos de console e menus de debug</strong> (teletransporte, modo deus, desbloquear fases, mostrar FPS) para chegar rápido às situações; <strong>OBS</strong> para gravar vídeo com som; overlays de taxa de quadros em hardware ou software.</p>
+
+        <h2>Notas de carreira</h2>
+        <p>Os títulos variam por estúdio. Um <strong>QA tester</strong> geralmente executa rodadas de teste, encontra e reporta bugs. Um <strong>QA analyst</strong> também escreve planos e casos de teste, analisa risco e coordena testers. Um <strong>SDET</strong> ou engenheiro de QA em jogos constrói automação, ferramentas e infraestrutura de testes (veja <a href="roles.html">funções</a>). Um caminho comum de entrada é uma vaga de tester júnior, muitas vezes em um estúdio ou terceirizada, crescendo depois para analista, líder ou automação. Montar um pequeno portfólio de bug reports e planos de teste bem escritos de um jogo que você joga ajuda.</p>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Reportar "não é divertido" sem observações concretas; separe bugs de opiniões de design.</li>
+          <li>Esquecer o número do build ou a taxa de reprodução, o que dificulta verificar o bug.</li>
+          <li>Testar só o caminho feliz e o conteúdo mais novo, nunca saves antigos ou fases anteriores.</li>
+          <li>Ignorar os requisitos de certificação até as últimas semanas.</li>
+        </ul>
+
+        <h2>Checklist de QA de jogos</h2>
+        <ul>
+          <li>O build abre, os menus funcionam, dá para iniciar, salvar, carregar e sair de uma partida.</li>
+          <li>Os controles funcionam em toda entrada suportada; controle desconectado e suspender/retomar tratados.</li>
+          <li>Sem softlocks ou bloqueios no caminho principal; todos os objetivos completáveis.</li>
+          <li>FPS e frame time estáveis no hardware mínimo; sem crescimento de memória em sessões longas.</li>
+          <li>Texto, áudio e legendas corretos em todos os idiomas.</li>
+          <li>Multiplayer: entrar, sair, perder a conexão, alta latência verificados.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Pontos-chave:</strong> pense como um jogador que faz tudo errado; sempre registre build, plataforma, taxa de reprodução e evidência; use ferramentas de debug para chegar rápido aos estados; conheça cedo as regras de certificação das plataformas.</p></div>
+        <p>Próximo: <a href="data-testing.html">testes de dados e ETL</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

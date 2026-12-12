@@ -11,8 +11,254 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>CI/CD for testers</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>CI/CD para testers</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>CI/CD for Testers</h1>
+        <p>CI/CD is the automated assembly line that takes code from a developer's machine to production. For a QA it is the place where your automated tests actually run, where quality gates are enforced and where you read the evidence when something goes red.</p>
+
+        <h2>Definitions</h2>
+        <table>
+          <tr><th>Term</th><th>Meaning</th><th>Human step before production?</th></tr>
+          <tr><td><strong>Continuous Integration (CI)</strong></td><td>Developers merge to a shared branch often; every change triggers an automatic build and tests.</td><td>n/a</td></tr>
+          <tr><td><strong>Continuous Delivery</strong></td><td>Every change that passes the pipeline is <em>ready</em> to release at any time.</td><td>Yes, a person presses the button</td></tr>
+          <tr><td><strong>Continuous Deployment</strong></td><td>Every change that passes the pipeline is released to production automatically.</td><td>No</td></tr>
+        </table>
+
+        <h2>Typical pipeline stages</h2>
+        <table>
+          <tr><th>Stage</th><th>What runs</th><th>Typical speed</th></tr>
+          <tr><td>1. Build</td><td>Compile / install dependencies, build artifact or image</td><td>Minutes</td></tr>
+          <tr><td>2. Lint &amp; static analysis</td><td>Code style, type checks, security scanners</td><td>Seconds to minutes</td></tr>
+          <tr><td>3. Unit tests</td><td>Fast, isolated tests (usually written by devs)</td><td>Seconds to minutes</td></tr>
+          <tr><td>4. Integration / API tests</td><td>Services with a real database or contracts, API suites</td><td>Minutes</td></tr>
+          <tr><td>5. Deploy to staging</td><td>Release the build to a test environment</td><td>Minutes</td></tr>
+          <tr><td>6. E2E / UI tests</td><td>Browser tests against staging (Playwright, Cypress, Selenium)</td><td>Minutes to tens of minutes</td></tr>
+          <tr><td>7. Smoke after deploy</td><td>A few critical checks on the deployed environment</td><td>Minutes</td></tr>
+          <tr><td>8. Promote / release</td><td>Deploy to production (manual approval or automatic)</td><td>Minutes</td></tr>
+        </table>
+        <p>Follow the test pyramid: many fast tests early, few slow tests late. The earlier a stage fails, the cheaper the feedback. Performance, security and accessibility checks can be added as extra stages or nightly jobs.</p>
+
+        <h2>Quality gates</h2>
+        <p>A <strong>quality gate</strong> is a rule that blocks the pipeline when it is not met, for example: all unit and API tests pass, no critical lint errors, coverage on new code above an agreed threshold, no high-severity vulnerabilities, smoke suite green. QA helps decide <em>which</em> gates exist and keeps them meaningful. A gate that is always bypassed is worse than none.</p>
+
+        <h2>Example: GitHub Actions running Playwright</h2>
+        <p>Save as <code>.github/workflows/e2e.yml</code>. It runs on every pull request and push to <code>main</code>, installs Node, installs browsers, runs the tests in 3 shards and always uploads the HTML report.</p>
+<pre><code>name: E2E tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps
+
+      - name: Run Playwright tests
+        run: npx playwright test --shard=${{ matrix.shard }}/3
+        env:
+          BASE_URL: ${{ secrets.STAGING_URL }}
+          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+
+      - name: Upload report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.shard }}
+          path: playwright-report/
+          retention-days: 14</code></pre>
+        <p>Notes: <code>npm ci</code> installs exactly what the lockfile says (reproducible). <code>if: ${{ !cancelled() }}</code> uploads the report even when tests fail, which is exactly when you need it. Each shard needs a unique artifact name with <code>upload-artifact@v4</code>. Action versions change over time; check the official documentation at <a href="https://docs.github.com/actions">docs.github.com</a> and <a href="https://playwright.dev">playwright.dev</a> for the current ones.</p>
+
+        <h2>Reading pipeline logs</h2>
+        <ol>
+          <li>Find the <strong>first</strong> failing step, not the last error: later errors are often consequences.</li>
+          <li>Identify the kind of failure: build/dependency error, test assertion failure, timeout, environment (service down, wrong URL), or secret missing.</li>
+          <li>Open the artifacts: HTML report, screenshots, videos, traces, JUnit XML.</li>
+          <li>Reproduce locally with the same command and the same environment variables.</li>
+          <li>Compare with the last green run: what changed (commit, data, environment, dependency)?</li>
+        </ol>
+
+        <h2>Flaky tests in CI</h2>
+        <p>Retries (for example <code>retries: 2</code> in Playwright config, only on CI) keep the pipeline moving, but they are a <strong>smell</strong>: they hide real instability. Treat a test that needed a retry as "flaky" in the report, track it, and fix the cause (bad waits, shared data, order dependency, unstable environment) or quarantine it so it does not block merges. Never fix flakiness by adding fixed sleeps.</p>
+
+        <h2>Parallel and sharded runs</h2>
+        <p>Parallelism runs tests at the same time on one machine (workers); <strong>sharding</strong> splits the suite across several machines (as in the YAML above). It only works if tests are <strong>independent</strong>: own data, no shared state, no required order.</p>
+
+        <h2>Test reports</h2>
+        <ul>
+          <li><strong>JUnit XML:</strong> the near-universal format; CI tools read it to show pass/fail per test and trends.</li>
+          <li><strong>Allure:</strong> a rich report with steps, attachments, history and categories.</li>
+          <li>Framework HTML reports (Playwright, Cypress) with traces and screenshots, kept as artifacts.</li>
+        </ul>
+
+        <h2>Environments and secrets</h2>
+        <p>Typical environments: local, dev, test/QA, staging (production-like), production. Keep URLs and credentials out of the code: use CI <strong>secrets</strong> and environment variables (<code>${{ secrets.NAME }}</code> in GitHub Actions). Secrets are masked in logs, but never print them on purpose. Use dedicated test accounts, never real customer data.</p>
+
+        <h2>Branching and deployment strategies</h2>
+        <ul>
+          <li><strong>Trunk-based development:</strong> small changes merged to <code>main</code> at least daily, hidden behind feature flags if incomplete. Needs a fast, trusted test suite.</li>
+          <li><strong>Feature branches / pull requests:</strong> work on a branch, tests run on the PR, merge after review. Long-lived branches cause painful merges.</li>
+          <li><strong>Blue/green:</strong> two identical environments; traffic switches from the old (blue) to the new (green), with instant rollback by switching back.</li>
+          <li><strong>Canary:</strong> release to a small percentage of users first, watch metrics and errors, then widen.</li>
+          <li><strong>Feature flags:</strong> deploy code switched off, enable it per user group; testers must test both flag states.</li>
+        </ul>
+
+        <h2>Common tools</h2>
+        <p>GitHub Actions, GitLab CI, Jenkins, Azure DevOps Pipelines and CircleCI all follow the same idea: a pipeline defined as code, run by agents/runners, producing logs and artifacts. Learn one well; the others are variations.</p>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Running the whole slow E2E suite first, so feedback takes an hour.</li>
+          <li>Ignoring red builds or re-running until green.</li>
+          <li>Tests that depend on each other or on data left by previous runs.</li>
+          <li>Hard-coded URLs and passwords in the repository.</li>
+          <li>No artifacts, so failures cannot be diagnosed.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Key takeaways:</strong> run fast tests early and slow ones late; define clear quality gates; always keep reports and traces as artifacts; treat retries as a smell; keep tests independent so they can run in parallel; never commit secrets.</p></div>
+        <p>Next: <a href="docker-cloud.html">Docker &amp; cloud basics</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>CI/CD para Testers</h1>
+        <p>CI/CD é a linha de montagem automática que leva o código da máquina do desenvolvedor até a produção. Para o QA, é o lugar onde seus testes automatizados realmente rodam, onde os quality gates são aplicados e onde você lê as evidências quando algo fica vermelho.</p>
+
+        <h2>Definições</h2>
+        <table>
+          <tr><th>Termo</th><th>Significado</th><th>Etapa humana antes da produção?</th></tr>
+          <tr><td><strong>Integração Contínua (CI)</strong></td><td>Devs integram na branch compartilhada com frequência; cada mudança dispara build e testes automáticos.</td><td>n/a</td></tr>
+          <tr><td><strong>Entrega Contínua (Continuous Delivery)</strong></td><td>Toda mudança que passa no pipeline está <em>pronta</em> para ir a produção a qualquer momento.</td><td>Sim, uma pessoa aperta o botão</td></tr>
+          <tr><td><strong>Implantação Contínua (Continuous Deployment)</strong></td><td>Toda mudança que passa no pipeline vai para produção automaticamente.</td><td>Não</td></tr>
+        </table>
+
+        <h2>Etapas típicas de um pipeline</h2>
+        <table>
+          <tr><th>Etapa</th><th>O que roda</th><th>Velocidade típica</th></tr>
+          <tr><td>1. Build</td><td>Compila / instala dependências, gera artefato ou imagem</td><td>Minutos</td></tr>
+          <tr><td>2. Lint e análise estática</td><td>Estilo de código, tipos, scanners de segurança</td><td>Segundos a minutos</td></tr>
+          <tr><td>3. Testes unitários</td><td>Testes rápidos e isolados (em geral escritos por devs)</td><td>Segundos a minutos</td></tr>
+          <tr><td>4. Testes de integração / API</td><td>Serviços com banco real ou contratos, suítes de API</td><td>Minutos</td></tr>
+          <tr><td>5. Deploy em staging</td><td>Publicar o build em um ambiente de teste</td><td>Minutos</td></tr>
+          <tr><td>6. Testes E2E / UI</td><td>Testes de navegador contra o staging (Playwright, Cypress, Selenium)</td><td>Minutos a dezenas de minutos</td></tr>
+          <tr><td>7. Smoke pós-deploy</td><td>Poucas verificações críticas no ambiente publicado</td><td>Minutos</td></tr>
+          <tr><td>8. Promover / release</td><td>Deploy em produção (aprovação manual ou automático)</td><td>Minutos</td></tr>
+        </table>
+        <p>Siga a pirâmide de testes: muitos testes rápidos no início, poucos lentos no fim. Quanto mais cedo uma etapa falha, mais barato é o feedback. Verificações de performance, segurança e acessibilidade podem entrar como etapas extras ou jobs noturnos.</p>
+
+        <h2>Quality gates</h2>
+        <p>Um <strong>quality gate</strong> é uma regra que bloqueia o pipeline quando não é cumprida, por exemplo: todos os testes unitários e de API passam, sem erros críticos de lint, cobertura do código novo acima de um limite combinado, nenhuma vulnerabilidade de severidade alta, suíte de smoke verde. O QA ajuda a decidir <em>quais</em> gates existem e mantém eles relevantes. Um gate que sempre é ignorado é pior do que nenhum.</p>
+
+        <h2>Exemplo: GitHub Actions rodando Playwright</h2>
+        <p>Salve como <code>.github/workflows/e2e.yml</code>. Ele roda em todo pull request e push na <code>main</code>, instala o Node, instala os navegadores, executa os testes em 3 shards e sempre envia o relatório HTML.</p>
+<pre><code>name: E2E tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps
+
+      - name: Run Playwright tests
+        run: npx playwright test --shard=${{ matrix.shard }}/3
+        env:
+          BASE_URL: ${{ secrets.STAGING_URL }}
+          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+
+      - name: Upload report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.shard }}
+          path: playwright-report/
+          retention-days: 14</code></pre>
+        <p>Notas: <code>npm ci</code> instala exatamente o que está no lockfile (reproduzível). <code>if: ${{ !cancelled() }}</code> envia o relatório mesmo quando os testes falham, que é justamente quando você precisa dele. Cada shard precisa de um nome de artefato único com <code>upload-artifact@v4</code>. As versões das actions mudam com o tempo; confira a documentação oficial em <a href="https://docs.github.com/actions">docs.github.com</a> e <a href="https://playwright.dev">playwright.dev</a> para as atuais.</p>
+
+        <h2>Lendo os logs do pipeline</h2>
+        <ol>
+          <li>Ache o <strong>primeiro</strong> passo que falhou, não o último erro: os erros seguintes costumam ser consequência.</li>
+          <li>Identifique o tipo de falha: erro de build/dependência, assertion de teste, timeout, ambiente (serviço fora do ar, URL errada) ou secret ausente.</li>
+          <li>Abra os artefatos: relatório HTML, screenshots, vídeos, traces, JUnit XML.</li>
+          <li>Reproduza localmente com o mesmo comando e as mesmas variáveis de ambiente.</li>
+          <li>Compare com a última execução verde: o que mudou (commit, dados, ambiente, dependência)?</li>
+        </ol>
+
+        <h2>Testes instáveis (flaky) no CI</h2>
+        <p>Retries (por exemplo <code>retries: 2</code> na config do Playwright, só no CI) mantêm o pipeline andando, mas são um <strong>cheiro ruim</strong> (smell): escondem instabilidade real. Trate um teste que precisou de retry como "flaky" no relatório, acompanhe e corrija a causa (esperas ruins, dados compartilhados, dependência de ordem, ambiente instável) ou coloque em quarentena para que não bloqueie merges. Nunca conserte flakiness com sleeps fixos.</p>
+
+        <h2>Execução paralela e com shards</h2>
+        <p>Paralelismo roda testes ao mesmo tempo em uma máquina (workers); <strong>sharding</strong> divide a suíte entre várias máquinas (como no YAML acima). Só funciona se os testes forem <strong>independentes</strong>: dados próprios, sem estado compartilhado, sem ordem obrigatória.</p>
+
+        <h2>Relatórios de teste</h2>
+        <ul>
+          <li><strong>JUnit XML:</strong> formato quase universal; as ferramentas de CI leem para mostrar passou/falhou por teste e tendências.</li>
+          <li><strong>Allure:</strong> relatório rico, com passos, anexos, histórico e categorias.</li>
+          <li>Relatórios HTML dos frameworks (Playwright, Cypress) com traces e screenshots, guardados como artefatos.</li>
+        </ul>
+
+        <h2>Ambientes e secrets</h2>
+        <p>Ambientes típicos: local, dev, teste/QA, staging (parecido com produção), produção. Mantenha URLs e credenciais fora do código: use <strong>secrets</strong> do CI e variáveis de ambiente (<code>${{ secrets.NOME }}</code> no GitHub Actions). Secrets são mascarados nos logs, mas nunca imprima de propósito. Use contas de teste dedicadas, nunca dados reais de clientes.</p>
+
+        <h2>Estratégias de branch e de deploy</h2>
+        <ul>
+          <li><strong>Trunk-based development:</strong> mudanças pequenas integradas na <code>main</code> pelo menos uma vez ao dia, escondidas atrás de feature flags se incompletas. Exige uma suíte rápida e confiável.</li>
+          <li><strong>Feature branches / pull requests:</strong> trabalha-se numa branch, os testes rodam no PR, merge após revisão. Branches longas causam merges dolorosos.</li>
+          <li><strong>Blue/green:</strong> dois ambientes idênticos; o tráfego passa do antigo (blue) para o novo (green), com rollback instantâneo voltando a chave.</li>
+          <li><strong>Canary:</strong> libera para uma pequena porcentagem de usuários primeiro, observa métricas e erros, depois amplia.</li>
+          <li><strong>Feature flags:</strong> o código vai para produção desligado e é ativado por grupo de usuários; o tester precisa testar os dois estados da flag.</li>
+        </ul>
+
+        <h2>Ferramentas comuns</h2>
+        <p>GitHub Actions, GitLab CI, Jenkins, Azure DevOps Pipelines e CircleCI seguem a mesma ideia: pipeline definido como código, executado por agents/runners, gerando logs e artefatos. Aprenda uma bem; as outras são variações.</p>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Rodar a suíte E2E inteira e lenta primeiro, e o feedback levar uma hora.</li>
+          <li>Ignorar build vermelho ou re-executar até ficar verde.</li>
+          <li>Testes que dependem uns dos outros ou de dados deixados por execuções anteriores.</li>
+          <li>URLs e senhas fixas no repositório.</li>
+          <li>Sem artefatos, então as falhas não podem ser diagnosticadas.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Pontos-chave:</strong> rode testes rápidos cedo e os lentos tarde; defina quality gates claros; sempre guarde relatórios e traces como artefatos; trate retries como um smell; mantenha os testes independentes para rodarem em paralelo; nunca faça commit de secrets.</p></div>
+        <p>Próximo: <a href="docker-cloud.html">Docker e noções de nuvem</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

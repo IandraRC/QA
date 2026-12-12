@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Programming for QA</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="programming">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>Programming for QA</h1>
+        <p>Not every QA role requires code, but most growing careers do. Programming lets you automate repetitive checks, read what developers wrote, generate test data, call APIs and understand why a test failed. You do not need to become a software engineer: you need to write clear, small programs and read other people's code without fear.</p>
+
+        <h2>How much is enough?</h2>
+        <ul>
+          <li><strong>Manual / functional QA:</strong> read code and logs, basic SQL, light scripting (JSON, a little JS or Python).</li>
+          <li><strong>QA automation / SDET:</strong> comfortable in one language: functions, classes, collections, async, exceptions, a test framework, Git, CI.</li>
+          <li>Depth in one language beats shallow knowledge of four. Concepts transfer between languages.</li>
+        </ul>
+
+        <h2>Choosing a language</h2>
+        <table>
+          <tr><th>Language</th><th>Strengths for testing</th><th>Trade-offs</th></tr>
+          <tr><td><strong>JavaScript / TypeScript</strong></td><td>Same language as the front end; Playwright, Cypress, Jest/Vitest; TypeScript adds types and better editor help; large job market in web</td><td>Async behaviour confuses beginners; tooling choices change fast</td></tr>
+          <tr><td><strong>Python</strong></td><td>Very readable; pytest is concise and powerful; great for API, data and scripting; Selenium and Playwright also support it</td><td>Slower than compiled languages (rarely a problem for tests); no static types by default</td></tr>
+          <tr><td><strong>Java</strong></td><td>Dominant in many large companies; Selenium, REST Assured, JUnit/TestNG; strong typing and tooling</td><td>More verbose; heavier setup</td></tr>
+        </table>
+        <p>Rule of thumb: use the language your team already uses (or your target employers use). If starting from zero in web testing, TypeScript with Playwright or Python with pytest are both reasonable choices.</p>
+
+        <h2>Core concepts with tiny examples</h2>
+        <pre><code>// JavaScript
+const name = "Ana";            // variable (const = cannot be reassigned)
+let attempts = 0;              // let = can change
+const prices = [10, 25.5, 8];  // array
+const user = { id: 1, active: true };   // object
+
+if (attempts &gt;= 3) { console.log("locked"); } else { console.log("ok"); }
+
+for (const p of prices) { attempts += p; }      // loop
+
+function total(items) {                          // function
+  return items.reduce((sum, p) =&gt; sum + p, 0);
+}
+
+const data = JSON.parse('{"status":"ok","count":2}');   // JSON text to object
+console.log(data.count);                                  // 2
+
+try { JSON.parse("not json"); } catch (e) { console.log("invalid JSON"); }</code></pre>
+        <pre><code># Python
+name = "Ana"                        # variable
+prices = [10, 25.5, 8]              # list
+user = {"id": 1, "active": True}    # dict
+
+if len(prices) &gt;= 3:
+    print("many items")
+
+for p in prices:                    # loop
+    print(p)
+
+def total(items):                   # function
+    return sum(items)
+
+import json                         # module
+data = json.loads('{"status":"ok","count":2}')
+print(data["count"])                # 2
+
+try:
+    json.loads("not json")
+except json.JSONDecodeError:
+    print("invalid JSON")</code></pre>
+        <p><strong>Types:</strong> strings, numbers, booleans, null/undefined (<code>None</code> in Python), arrays/lists, objects/dicts. Many bugs are type bugs (<code>"10" + 5</code> is <code>"105"</code> in JavaScript).</p>
+        <p><strong>Async:</strong> operations that take time (network, browser) return a promise (JS) that you wait for with <code>await</code> inside an <code>async</code> function. Forgetting <code>await</code> is the classic cause of tests that pass or fail at random.</p>
+        <pre><code>async function getStatus(url) {
+  const res = await fetch(url);      // Node 18+ and browsers
+  return res.status;
+}</code></pre>
+
+        <h2>Reading code and stack traces</h2>
+        <p>A stack trace lists the calls that led to an error, newest first in JavaScript and Java, <em>last</em> in Python. Read the error message first, then find the first line that points to <strong>your</strong> file, not the library. Example (Python):</p>
+        <pre><code>Traceback (most recent call last):
+  File "test_cart.py", line 12, in test_total
+    assert cart_total([10, 20]) == 31
+AssertionError</code></pre>
+        <p>Message: assertion failed at line 12 of the test. Next question: is the expectation (31) wrong, or the function? Read the code, do not guess.</p>
+
+        <h2>A small example test</h2>
+        <p>Function under test: a total with a 10% discount over 100.</p>
+        <pre><code>// cart.js
+function cartTotal(prices) {
+  const sum = prices.reduce((a, b) =&gt; a + b, 0);
+  return sum &gt; 100 ? sum * 0.9 : sum;
+}
+module.exports = { cartTotal };
+
+// cart.test.js  (run: node cart.test.js)
+const assert = require("node:assert");
+const { cartTotal } = require("./cart");
+
+assert.strictEqual(cartTotal([50, 50]), 100);      // boundary: no discount at 100
+assert.strictEqual(cartTotal([50, 51]), 90.9);     // above 100: 10% off
+assert.strictEqual(cartTotal([]), 0);              // empty cart
+console.log("all passed");</code></pre>
+        <pre><code># cart.py
+def cart_total(prices):
+    s = sum(prices)
+    return s * 0.9 if s &gt; 100 else s
+
+# test_cart.py  (run: pytest)
+import pytest
+from cart import cart_total
+
+def test_no_discount_at_100():
+    assert cart_total([50, 50]) == 100
+
+def test_discount_above_100():
+    assert cart_total([50, 51]) == pytest.approx(90.9)   # floats: compare with tolerance
+
+@pytest.mark.parametrize("prices, expected", [([], 0), ([10], 10)])
+def test_small_carts(prices, expected):
+    assert cart_total(prices) == expected</code></pre>
+        <div class="callout"><p><strong>Tip:</strong> in JS the first example may fail on floating point (<code>101 * 0.9</code> is <code>90.9</code> only approximately). That is a real lesson: never compare money or decimals with exact equality without thinking about it. Use integers (cents) or a tolerance.</p></div>
+
+        <h2>Assertions</h2>
+        <p>An assertion states the expected result; the test fails when it is false. Good assertions are specific (check the value, not just "no error"), few per test, and produce a clear failure message. Test frameworks add richer ones (<code>expect(x).toBe(y)</code>, <code>assert x == y</code>).</p>
+
+        <h2>Clean test code</h2>
+        <ul>
+          <li><strong>Names tell the story:</strong> <code>test_discount_not_applied_at_exactly_100</code>, not <code>test1</code>.</li>
+          <li><strong>One reason to fail</strong> per test; arrange, act, assert in that order.</li>
+          <li><strong>DRY, but readable:</strong> extract repeated steps into helpers or fixtures; do not hide the important data behind layers.</li>
+          <li><strong>No logic in tests</strong> (loops and ifs that compute the expected value copy the bug from the code).</li>
+          <li><strong>Independent tests:</strong> no order dependency, no shared mutable state.</li>
+          <li>Constants over magic numbers; comments explain <em>why</em>, not <em>what</em>.</li>
+        </ul>
+
+        <h2>Page Object pattern (intro)</h2>
+        <p>A Page Object is a class that represents a page or component of the UI. It hides selectors and exposes actions like <code>login(user, pass)</code>. When the UI changes, you fix one class instead of fifty tests. See <a href="web-automation.html">web automation</a> for a full example.</p>
+
+        <h2>Data structures and algorithms for interviews</h2>
+        <p>QA interviews rarely go beyond: strings (reverse, palindrome, count characters, anagram), arrays (find duplicates, max/min, second largest, remove duplicates), dictionaries/maps for counting, simple sorting, FizzBuzz, and reading a small function and listing its test cases. Know Big-O at a basic level (a loop inside a loop is slower than one loop). See <a href="interview.html">interview</a>.</p>
+
+        <h2>How to learn</h2>
+        <ul>
+          <li>Pick one language and one tool; build a tiny project: test a public API and a demo web site.</li>
+          <li>Practice exercises on sites such as Exercism, freeCodeCamp, HackerRank, LeetCode (easy level) and Codewars.</li>
+          <li>Read the official docs and tutorials of the language and of your test framework (pytest, Jest, Playwright).</li>
+          <li>Type the code yourself, break it on purpose, read the error. Keep code on GitHub (see <a href="git-terminal.html">Git &amp; terminal</a>).</li>
+        </ul>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>Learn one language well; concepts (variables, loops, functions, collections, async, exceptions) transfer.</li>
+          <li>Read errors and stack traces calmly: message first, then your own file.</li>
+          <li>Write small, named, independent tests with precise assertions.</li>
+          <li>Beware floats, types and missing <code>await</code>.</li>
+        </ul>
+        <p>Next: <a href="web-automation.html">web UI automation</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Programação para QA</h1>
+        <p>Nem toda vaga de QA exige código, mas a maioria das carreiras em crescimento exige. Programar permite automatizar verificações repetitivas, ler o que os desenvolvedores escreveram, gerar dados de teste, chamar APIs e entender por que um teste falhou. Você não precisa virar engenheiro de software: precisa escrever programas pequenos e claros e ler código dos outros sem medo.</p>
+
+        <h2>Quanto é o suficiente?</h2>
+        <ul>
+          <li><strong>QA manual / funcional:</strong> ler código e logs, SQL básico, scripts leves (JSON, um pouco de JS ou Python).</li>
+          <li><strong>QA de automação / SDET:</strong> confortável em uma linguagem: funções, classes, coleções, async, exceções, um framework de testes, Git, CI.</li>
+          <li>Profundidade em uma linguagem vale mais que conhecimento raso de quatro. Os conceitos se transferem entre linguagens.</li>
+        </ul>
+
+        <h2>Escolhendo uma linguagem</h2>
+        <table>
+          <tr><th>Linguagem</th><th>Pontos fortes para testes</th><th>Contrapartidas</th></tr>
+          <tr><td><strong>JavaScript / TypeScript</strong></td><td>Mesma linguagem do front-end; Playwright, Cypress, Jest/Vitest; o TypeScript acrescenta tipos e melhor ajuda do editor; grande mercado em web</td><td>O comportamento assíncrono confunde iniciantes; as ferramentas mudam rápido</td></tr>
+          <tr><td><strong>Python</strong></td><td>Muito legível; o pytest é conciso e poderoso; ótimo para API, dados e scripts; Selenium e Playwright também suportam</td><td>Mais lento que linguagens compiladas (raramente é problema em testes); sem tipagem estática por padrão</td></tr>
+          <tr><td><strong>Java</strong></td><td>Dominante em muitas grandes empresas; Selenium, REST Assured, JUnit/TestNG; tipagem forte e boas ferramentas</td><td>Mais verboso; configuração mais pesada</td></tr>
+        </table>
+        <p>Regra prática: use a linguagem que seu time já usa (ou que as empresas-alvo usam). Começando do zero em testes web, TypeScript com Playwright ou Python com pytest são escolhas razoáveis.</p>
+
+        <h2>Conceitos essenciais com exemplos pequenos</h2>
+        <pre><code>// JavaScript
+const name = "Ana";            // variável (const = não pode ser reatribuída)
+let attempts = 0;              // let = pode mudar
+const prices = [10, 25.5, 8];  // array
+const user = { id: 1, active: true };   // objeto
+
+if (attempts &gt;= 3) { console.log("locked"); } else { console.log("ok"); }
+
+for (const p of prices) { attempts += p; }      // laço
+
+function total(items) {                          // função
+  return items.reduce((sum, p) =&gt; sum + p, 0);
+}
+
+const data = JSON.parse('{"status":"ok","count":2}');   // texto JSON para objeto
+console.log(data.count);                                  // 2
+
+try { JSON.parse("not json"); } catch (e) { console.log("JSON inválido"); }</code></pre>
+        <pre><code># Python
+name = "Ana"                        # variável
+prices = [10, 25.5, 8]              # lista
+user = {"id": 1, "active": True}    # dicionário
+
+if len(prices) &gt;= 3:
+    print("muitos itens")
+
+for p in prices:                    # laço
+    print(p)
+
+def total(items):                   # função
+    return sum(items)
+
+import json                         # módulo
+data = json.loads('{"status":"ok","count":2}')
+print(data["count"])                # 2
+
+try:
+    json.loads("not json")
+except json.JSONDecodeError:
+    print("JSON inválido")</code></pre>
+        <p><strong>Tipos:</strong> strings, números, booleanos, null/undefined (<code>None</code> em Python), arrays/listas, objetos/dicionários. Muitos bugs são bugs de tipo (<code>"10" + 5</code> dá <code>"105"</code> em JavaScript).</p>
+        <p><strong>Async:</strong> operações demoradas (rede, navegador) devolvem uma promise (JS) que você aguarda com <code>await</code> dentro de uma função <code>async</code>. Esquecer o <code>await</code> é a causa clássica de testes que passam ou falham aleatoriamente.</p>
+        <pre><code>async function getStatus(url) {
+  const res = await fetch(url);      // Node 18+ e navegadores
+  return res.status;
+}</code></pre>
+
+        <h2>Lendo código e stack traces</h2>
+        <p>Um stack trace lista as chamadas que levaram a um erro: a mais recente primeiro em JavaScript e Java, e por <em>último</em> em Python. Leia primeiro a mensagem de erro e depois ache a primeira linha que aponta para o <strong>seu</strong> arquivo, não para a biblioteca. Exemplo (Python):</p>
+        <pre><code>Traceback (most recent call last):
+  File "test_cart.py", line 12, in test_total
+    assert cart_total([10, 20]) == 31
+AssertionError</code></pre>
+        <p>Mensagem: a asserção falhou na linha 12 do teste. Próxima pergunta: a expectativa (31) está errada ou a função está? Leia o código, não adivinhe.</p>
+
+        <h2>Um pequeno teste de exemplo</h2>
+        <p>Função sob teste: um total com 10% de desconto acima de 100.</p>
+        <pre><code>// cart.js
+function cartTotal(prices) {
+  const sum = prices.reduce((a, b) =&gt; a + b, 0);
+  return sum &gt; 100 ? sum * 0.9 : sum;
+}
+module.exports = { cartTotal };
+
+// cart.test.js  (rodar: node cart.test.js)
+const assert = require("node:assert");
+const { cartTotal } = require("./cart");
+
+assert.strictEqual(cartTotal([50, 50]), 100);      // limite: sem desconto em 100
+assert.strictEqual(cartTotal([50, 51]), 90.9);     // acima de 100: 10% off
+assert.strictEqual(cartTotal([]), 0);              // carrinho vazio
+console.log("todos passaram");</code></pre>
+        <pre><code># cart.py
+def cart_total(prices):
+    s = sum(prices)
+    return s * 0.9 if s &gt; 100 else s
+
+# test_cart.py  (rodar: pytest)
+import pytest
+from cart import cart_total
+
+def test_no_discount_at_100():
+    assert cart_total([50, 50]) == 100
+
+def test_discount_above_100():
+    assert cart_total([50, 51]) == pytest.approx(90.9)   # floats: compare com tolerância
+
+@pytest.mark.parametrize("prices, expected", [([], 0), ([10], 10)])
+def test_small_carts(prices, expected):
+    assert cart_total(prices) == expected</code></pre>
+        <div class="callout"><p><strong>Dica:</strong> em JS o primeiro exemplo pode falhar por ponto flutuante (<code>101 * 0.9</code> só é <code>90.9</code> aproximadamente). Isso é uma lição real: nunca compare dinheiro ou decimais com igualdade exata sem pensar. Use inteiros (centavos) ou uma tolerância.</p></div>
+
+        <h2>Asserções</h2>
+        <p>Uma asserção declara o resultado esperado; o teste falha quando ela é falsa. Boas asserções são específicas (verificam o valor, não só "sem erro"), poucas por teste e geram uma mensagem de falha clara. Os frameworks trazem versões mais ricas (<code>expect(x).toBe(y)</code>, <code>assert x == y</code>).</p>
+
+        <h2>Código de teste limpo</h2>
+        <ul>
+          <li><strong>Nomes contam a história:</strong> <code>test_discount_not_applied_at_exactly_100</code>, não <code>test1</code>.</li>
+          <li><strong>Um motivo para falhar</strong> por teste; preparar, agir, verificar (arrange, act, assert), nessa ordem.</li>
+          <li><strong>DRY, mas legível:</strong> extraia passos repetidos em helpers ou fixtures; não esconda os dados importantes atrás de camadas.</li>
+          <li><strong>Sem lógica nos testes</strong> (laços e ifs que calculam o esperado copiam o bug do código).</li>
+          <li><strong>Testes independentes:</strong> sem dependência de ordem, sem estado mutável compartilhado.</li>
+          <li>Constantes em vez de números mágicos; comentários explicam o <em>porquê</em>, não o <em>o quê</em>.</li>
+        </ul>
+
+        <h2>Padrão Page Object (introdução)</h2>
+        <p>Um Page Object é uma classe que representa uma página ou componente da interface. Ele esconde os seletores e expõe ações como <code>login(user, pass)</code>. Quando a interface muda, você corrige uma classe em vez de cinquenta testes. Veja um exemplo completo em <a href="web-automation.html">automação web</a>.</p>
+
+        <h2>Estruturas de dados e algoritmos para entrevistas</h2>
+        <p>Entrevistas de QA raramente vão além de: strings (inverter, palíndromo, contar caracteres, anagrama), arrays (achar duplicados, máximo/mínimo, segundo maior, remover duplicados), dicionários/maps para contagem, ordenação simples, FizzBuzz e ler uma função pequena listando seus casos de teste. Saiba Big-O em nível básico (um laço dentro de outro é mais lento que um laço só). Veja <a href="interview.html">entrevista</a>.</p>
+
+        <h2>Como aprender</h2>
+        <ul>
+          <li>Escolha uma linguagem e uma ferramenta; faça um projeto pequeno: teste uma API pública e um site de demonstração.</li>
+          <li>Pratique exercícios em sites como Exercism, freeCodeCamp, HackerRank, LeetCode (nível fácil) e Codewars.</li>
+          <li>Leia a documentação oficial e os tutoriais da linguagem e do seu framework de testes (pytest, Jest, Playwright).</li>
+          <li>Digite o código você mesmo, quebre de propósito, leia o erro. Mantenha o código no GitHub (veja <a href="git-terminal.html">Git e terminal</a>).</li>
+        </ul>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>Aprenda bem uma linguagem; os conceitos (variáveis, laços, funções, coleções, async, exceções) se transferem.</li>
+          <li>Leia erros e stack traces com calma: mensagem primeiro, depois o seu arquivo.</li>
+          <li>Escreva testes pequenos, bem nomeados e independentes, com asserções precisas.</li>
+          <li>Cuidado com floats, tipos e <code>await</code> esquecido.</li>
+        </ul>
+        <p>Próximo: <a href="web-automation.html">automação de UI web</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

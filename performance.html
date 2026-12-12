@@ -11,8 +11,214 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>Performance testing</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>Testes de performance</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>Performance Testing</h1>
+        <p>Performance testing checks how fast, stable and scalable a system is under a given workload. A feature can be functionally perfect and still be useless if the page takes 12 seconds to load or the API collapses when 500 people use it at once. For a QA, performance is a quality characteristic (see <a href="nao-funcionais.html">non-functional testing</a>) that must be tested with the same discipline as functionality.</p>
+
+        <h2>Types of performance tests</h2>
+        <table>
+          <tr><th>Type</th><th>Question it answers</th><th>How</th></tr>
+          <tr><td><strong>Load</strong></td><td>Does the system meet its goals under the <em>expected</em> load?</td><td>Ramp up to the normal/peak number of users and hold.</td></tr>
+          <tr><td><strong>Stress</strong></td><td>Where does it break, and how does it fail and recover?</td><td>Keep increasing load beyond the limit.</td></tr>
+          <tr><td><strong>Spike</strong></td><td>Does it survive a sudden jump (a promotion, a viral link)?</td><td>Jump from low to very high load in seconds, then drop.</td></tr>
+          <tr><td><strong>Soak / endurance</strong></td><td>Does it stay healthy for hours? (memory leaks, connection leaks, disk filling up)</td><td>Moderate load for 4-24 hours or more.</td></tr>
+          <tr><td><strong>Scalability</strong></td><td>If I add servers or resources, does capacity grow as expected?</td><td>Repeat load tests with different infrastructure sizes.</td></tr>
+          <tr><td><strong>Volume</strong></td><td>Does it cope with a large amount of <em>data</em> (millions of rows)?</td><td>Fill the database to production size, then test.</td></tr>
+        </table>
+
+        <h2>Key metrics</h2>
+        <ul>
+          <li><strong>Response time:</strong> time from sending a request until the full response is received.</li>
+          <li><strong>Latency:</strong> the waiting part (network + server before the first byte). Often confused with response time.</li>
+          <li><strong>Percentiles (p50, p95, p99):</strong> p95 = 800 ms means 95% of requests were at least that fast and 5% were slower. Percentiles show what real users feel; the <strong>average hides slow outliers</strong>.</li>
+          <li><strong>Throughput:</strong> requests (or transactions) per second the system handles.</li>
+          <li><strong>Error rate:</strong> percentage of failed requests (5xx, timeouts, wrong content).</li>
+          <li><strong>Concurrent users vs. requests per second:</strong> they are not the same. 1000 users with 30 s of think time generate far fewer requests than 1000 users clicking constantly.</li>
+          <li><strong>Resource utilisation:</strong> CPU, memory, disk I/O, network, DB connections, thread pools on the servers.</li>
+        </ul>
+
+        <h2>Designing a test</h2>
+        <ol>
+          <li><strong>Define goals (SLA/SLO):</strong> e.g. "95% of checkout requests under 800 ms and less than 1% errors with 300 requests/s". Without a target, results are just numbers.</li>
+          <li><strong>Workload model:</strong> use production analytics: which flows, in what proportion (e.g. 70% browse, 20% search, 10% checkout), how many users at peak.</li>
+          <li><strong>Think time:</strong> real users pause between actions; model it, otherwise you test an unrealistic robot.</li>
+          <li><strong>Ramp-up and warm-up:</strong> increase load gradually; discard the first minutes (caches, JIT, connection pools are cold).</li>
+          <li><strong>Realistic data:</strong> many different users, products and search terms. Using one user and one product makes the cache answer everything (see <a href="test-data.html">test data</a>).</li>
+          <li><strong>Environment:</strong> as close to production as possible in size and configuration, isolated from other traffic.</li>
+          <li><strong>Baseline:</strong> run first with low load to know the "normal" and to compare after each release.</li>
+          <li><strong>Monitor the servers</strong> during the run, not only the client side (see <a href="observability.html">observability</a>).</li>
+        </ol>
+
+        <h2>Tools</h2>
+        <p><strong>k6</strong> (scripts in JavaScript, great for CI), <strong>Apache JMeter</strong> (GUI, huge ecosystem), <strong>Gatling</strong>, <strong>Locust</strong> (scripts in Python) and <strong>Artillery</strong> generate load on APIs and back ends. For the browser side use <strong>Lighthouse</strong> (built into Chrome DevTools) and <strong>WebPageTest</strong>. Load tools simulate protocol-level traffic; they do not render pages like a real browser.</p>
+
+        <h2>Worked example: k6 script</h2>
+        <p>This test ramps from 0 to 50 virtual users, holds, then ramps down. It fails the run if p95 is above 800 ms or more than 1% of requests fail.</p>
+<pre><code>import http from 'k6/http';
+import { check, sleep } from 'k6';
+
+export const options = {
+  stages: [
+    { duration: '1m', target: 50 },   // ramp-up
+    { duration: '3m', target: 50 },   // hold the load
+    { duration: '30s', target: 0 },   // ramp-down
+  ],
+  thresholds: {
+    http_req_duration: ['p(95)&lt;800'],   // 95% under 800 ms
+    http_req_failed: ['rate&lt;0.01'],      // less than 1% errors
+  },
+};
+
+export default function () {
+  const res = http.get('https://test.example.com/api/products');
+  check(res, {
+    'status is 200': (r) =&gt; r.status === 200,
+    'has products': (r) =&gt; r.json().length &gt; 0,
+  });
+  sleep(Math.random() * 3 + 1);   // think time 1-4 s
+}</code></pre>
+        <p>Run it with <code>k6 run script.js</code>. k6 prints the metrics and marks thresholds as passed or failed; the exit code is non-zero on failure, so a CI pipeline can break the build (see <a href="ci-cd.html">CI/CD</a>). Only run load against environments you own or are authorised to test.</p>
+
+        <h2>Reading results and finding bottlenecks</h2>
+        <p>Plot response time and error rate against the number of users. A healthy system is flat, then rises gently; the "knee" where the curve bends up is the capacity limit. Then correlate with server metrics:</p>
+        <ul>
+          <li><strong>Database:</strong> slow queries, missing indexes, lock waits, connection pool exhausted. The classic <strong>N+1 query</strong> problem (one query for a list plus one per item) is invisible with 10 rows and deadly with 10,000 (see <a href="sql.html">SQL</a>).</li>
+          <li><strong>CPU at 100%:</strong> inefficient code, heavy serialization, too few cores.</li>
+          <li><strong>Memory growing without stopping:</strong> a leak; it appears in soak tests.</li>
+          <li><strong>Network:</strong> bandwidth limits, large payloads, missing compression.</li>
+          <li><strong>Waiting on external services:</strong> a slow third party dominates response time.</li>
+        </ul>
+
+        <h2>Front-end performance and Core Web Vitals</h2>
+        <p>Google's Core Web Vitals measure the user's experience in the browser: <strong>LCP</strong> (Largest Contentful Paint: when the main content appears; good is 2.5 s or less), <strong>INP</strong> (Interaction to Next Paint: responsiveness to clicks and taps; good is 200 ms or less) and <strong>CLS</strong> (Cumulative Layout Shift: visual stability; good is 0.1 or less). Measure with Lighthouse for lab data and with real-user data when available. Typical fixes: compress and size images, lazy-load, reduce JavaScript, set image dimensions to avoid layout shift.</p>
+
+        <h2>Sample report</h2>
+        <table>
+          <tr><th>Scenario</th><th>Users</th><th>Throughput</th><th>p50</th><th>p95</th><th>p99</th><th>Errors</th><th>Result</th></tr>
+          <tr><td>Browse products</td><td>50</td><td>38 req/s</td><td>120 ms</td><td>310 ms</td><td>540 ms</td><td>0%</td><td>Pass (goal p95 &lt; 800 ms)</td></tr>
+          <tr><td>Checkout</td><td>50</td><td>9 req/s</td><td>450 ms</td><td>1.9 s</td><td>3.4 s</td><td>2.3%</td><td>Fail (DB lock waits on orders table)</td></tr>
+        </table>
+        <p>(Illustrative numbers.) A good report also states the environment, build version, test duration, the goal, the bottleneck found and the recommendation.</p>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Testing on a tiny environment and extrapolating to production.</li>
+          <li>Looking only at the average instead of percentiles.</li>
+          <li>No warm-up, no think time, a single user and a single data row.</li>
+          <li>Load generator on a weak machine, so it becomes the bottleneck.</li>
+          <li>Testing only at the end of the project, when fixing architecture is expensive.</li>
+          <li>Running tests against production or third-party systems without permission.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Key takeaways:</strong> set numeric goals first; model realistic workload; report percentiles and error rate, not averages; monitor the servers to find the bottleneck; automate a small baseline test in CI.</p></div>
+        <p>Next: <a href="security.html">security testing</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Testes de Performance</h1>
+        <p>O teste de performance verifica quão rápido, estável e escalável um sistema é sob determinada carga. Uma funcionalidade pode estar perfeita e ainda assim ser inútil se a página leva 12 segundos para carregar ou se a API cai quando 500 pessoas usam ao mesmo tempo. Para o QA, performance é uma característica de qualidade (veja <a href="nao-funcionais.html">testes não funcionais</a>) que deve ser testada com a mesma disciplina da funcionalidade.</p>
+
+        <h2>Tipos de teste de performance</h2>
+        <table>
+          <tr><th>Tipo</th><th>Pergunta que responde</th><th>Como</th></tr>
+          <tr><td><strong>Carga (load)</strong></td><td>O sistema atinge as metas sob a carga <em>esperada</em>?</td><td>Subir até o número normal/de pico de usuários e manter.</td></tr>
+          <tr><td><strong>Estresse (stress)</strong></td><td>Onde ele quebra, e como falha e se recupera?</td><td>Continuar aumentando a carga além do limite.</td></tr>
+          <tr><td><strong>Pico (spike)</strong></td><td>Ele sobrevive a um salto repentino (promoção, link viral)?</td><td>Ir de carga baixa a muito alta em segundos e depois baixar.</td></tr>
+          <tr><td><strong>Resistência (soak / endurance)</strong></td><td>Ele continua saudável por horas? (vazamento de memória, de conexões, disco enchendo)</td><td>Carga moderada por 4 a 24 horas ou mais.</td></tr>
+          <tr><td><strong>Escalabilidade</strong></td><td>Se eu adicionar servidores ou recursos, a capacidade cresce como esperado?</td><td>Repetir os testes de carga com infraestruturas de tamanhos diferentes.</td></tr>
+          <tr><td><strong>Volume</strong></td><td>Ele aguenta uma grande quantidade de <em>dados</em> (milhões de linhas)?</td><td>Encher o banco até o tamanho de produção e então testar.</td></tr>
+        </table>
+
+        <h2>Principais métricas</h2>
+        <ul>
+          <li><strong>Tempo de resposta:</strong> tempo desde o envio da requisição até receber a resposta completa.</li>
+          <li><strong>Latência:</strong> a parte de espera (rede + servidor até o primeiro byte). Muitas vezes é confundida com tempo de resposta.</li>
+          <li><strong>Percentis (p50, p95, p99):</strong> p95 = 800 ms significa que 95% das requisições foram pelo menos tão rápidas e 5% foram mais lentas. Percentis mostram o que o usuário real sente; a <strong>média esconde os casos lentos</strong>.</li>
+          <li><strong>Vazão (throughput):</strong> requisições (ou transações) por segundo que o sistema atende.</li>
+          <li><strong>Taxa de erro:</strong> porcentagem de requisições com falha (5xx, timeouts, conteúdo errado).</li>
+          <li><strong>Usuários simultâneos x requisições por segundo:</strong> não são a mesma coisa. 1000 usuários com 30 s de think time geram bem menos requisições que 1000 usuários clicando sem parar.</li>
+          <li><strong>Utilização de recursos:</strong> CPU, memória, I/O de disco, rede, conexões de banco, pools de threads nos servidores.</li>
+        </ul>
+
+        <h2>Como projetar um teste</h2>
+        <ol>
+          <li><strong>Defina as metas (SLA/SLO):</strong> ex.: "95% das requisições de checkout abaixo de 800 ms e menos de 1% de erros com 300 requisições/s". Sem meta, o resultado são só números.</li>
+          <li><strong>Modelo de carga (workload):</strong> use os dados de produção: quais fluxos, em que proporção (ex.: 70% navegação, 20% busca, 10% checkout), quantos usuários no pico.</li>
+          <li><strong>Think time:</strong> usuários reais fazem pausas entre ações; modele isso, senão você testa um robô irreal.</li>
+          <li><strong>Ramp-up e warm-up:</strong> aumente a carga gradualmente; descarte os primeiros minutos (caches, JIT e pools de conexão estão frios).</li>
+          <li><strong>Dados realistas:</strong> muitos usuários, produtos e termos de busca diferentes. Usar um usuário e um produto só faz o cache responder tudo (veja <a href="test-data.html">dados de teste</a>).</li>
+          <li><strong>Ambiente:</strong> o mais parecido possível com produção em tamanho e configuração, isolado de outros acessos.</li>
+          <li><strong>Baseline:</strong> rode antes com carga baixa para conhecer o "normal" e comparar a cada release.</li>
+          <li><strong>Monitore os servidores</strong> durante a execução, não só o lado do cliente (veja <a href="observability.html">observabilidade</a>).</li>
+        </ol>
+
+        <h2>Ferramentas</h2>
+        <p><strong>k6</strong> (scripts em JavaScript, ótimo para CI), <strong>Apache JMeter</strong> (interface gráfica, ecossistema enorme), <strong>Gatling</strong>, <strong>Locust</strong> (scripts em Python) e <strong>Artillery</strong> geram carga em APIs e back ends. Para o lado do navegador use o <strong>Lighthouse</strong> (embutido no Chrome DevTools) e o <strong>WebPageTest</strong>. As ferramentas de carga simulam tráfego no nível de protocolo; elas não renderizam páginas como um navegador real.</p>
+
+        <h2>Exemplo prático: script k6</h2>
+        <p>Este teste sobe de 0 a 50 usuários virtuais, mantém e depois desce. Ele falha a execução se o p95 passar de 800 ms ou se mais de 1% das requisições falharem.</p>
+<pre><code>import http from 'k6/http';
+import { check, sleep } from 'k6';
+
+export const options = {
+  stages: [
+    { duration: '1m', target: 50 },   // ramp-up (subida)
+    { duration: '3m', target: 50 },   // mantém a carga
+    { duration: '30s', target: 0 },   // ramp-down (descida)
+  ],
+  thresholds: {
+    http_req_duration: ['p(95)&lt;800'],   // 95% abaixo de 800 ms
+    http_req_failed: ['rate&lt;0.01'],      // menos de 1% de erros
+  },
+};
+
+export default function () {
+  const res = http.get('https://test.example.com/api/products');
+  check(res, {
+    'status is 200': (r) =&gt; r.status === 200,
+    'has products': (r) =&gt; r.json().length &gt; 0,
+  });
+  sleep(Math.random() * 3 + 1);   // think time de 1 a 4 s
+}</code></pre>
+        <p>Execute com <code>k6 run script.js</code>. O k6 mostra as métricas e marca os thresholds como aprovados ou reprovados; o código de saída é diferente de zero em caso de falha, então o pipeline de CI pode quebrar o build (veja <a href="ci-cd.html">CI/CD</a>). Rode carga apenas em ambientes seus ou que você tenha autorização para testar.</p>
+
+        <h2>Lendo os resultados e achando gargalos</h2>
+        <p>Plote tempo de resposta e taxa de erro contra o número de usuários. Um sistema saudável fica estável e depois sobe suavemente; o "joelho" onde a curva dobra para cima é o limite de capacidade. Depois correlacione com as métricas dos servidores:</p>
+        <ul>
+          <li><strong>Banco de dados:</strong> queries lentas, falta de índices, esperas por lock, pool de conexões esgotado. O clássico <strong>problema N+1</strong> (uma query para a lista mais uma por item) passa despercebido com 10 linhas e é fatal com 10.000 (veja <a href="sql.html">SQL</a>).</li>
+          <li><strong>CPU em 100%:</strong> código ineficiente, serialização pesada, poucos núcleos.</li>
+          <li><strong>Memória crescendo sem parar:</strong> vazamento; aparece nos testes de soak.</li>
+          <li><strong>Rede:</strong> limite de banda, payloads grandes, falta de compressão.</li>
+          <li><strong>Espera por serviços externos:</strong> um terceiro lento domina o tempo de resposta.</li>
+        </ul>
+
+        <h2>Performance no front-end e Core Web Vitals</h2>
+        <p>Os Core Web Vitals do Google medem a experiência do usuário no navegador: <strong>LCP</strong> (Largest Contentful Paint: quando o conteúdo principal aparece; bom é 2,5 s ou menos), <strong>INP</strong> (Interaction to Next Paint: resposta a cliques e toques; bom é 200 ms ou menos) e <strong>CLS</strong> (Cumulative Layout Shift: estabilidade visual; bom é 0,1 ou menos). Meça com o Lighthouse (dados de laboratório) e com dados de usuários reais quando disponíveis. Correções típicas: comprimir e dimensionar imagens, lazy loading, reduzir JavaScript, definir dimensões das imagens para evitar deslocamento de layout.</p>
+
+        <h2>Exemplo de relatório</h2>
+        <table>
+          <tr><th>Cenário</th><th>Usuários</th><th>Vazão</th><th>p50</th><th>p95</th><th>p99</th><th>Erros</th><th>Resultado</th></tr>
+          <tr><td>Navegar produtos</td><td>50</td><td>38 req/s</td><td>120 ms</td><td>310 ms</td><td>540 ms</td><td>0%</td><td>Aprovado (meta p95 &lt; 800 ms)</td></tr>
+          <tr><td>Checkout</td><td>50</td><td>9 req/s</td><td>450 ms</td><td>1,9 s</td><td>3,4 s</td><td>2,3%</td><td>Reprovado (esperas de lock no banco, tabela orders)</td></tr>
+        </table>
+        <p>(Números ilustrativos.) Um bom relatório também informa o ambiente, a versão do build, a duração do teste, a meta, o gargalo encontrado e a recomendação.</p>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Testar em um ambiente minúsculo e extrapolar para produção.</li>
+          <li>Olhar só a média em vez de percentis.</li>
+          <li>Sem warm-up, sem think time, com um único usuário e uma única linha de dados.</li>
+          <li>Gerador de carga em uma máquina fraca, que vira o gargalo.</li>
+          <li>Testar só no fim do projeto, quando corrigir a arquitetura é caro.</li>
+          <li>Rodar testes em produção ou em sistemas de terceiros sem permissão.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Pontos-chave:</strong> defina metas numéricas antes; modele uma carga realista; reporte percentis e taxa de erro, não médias; monitore os servidores para achar o gargalo; automatize um pequeno teste de baseline no CI.</p></div>
+        <p>Próximo: <a href="security.html">testes de segurança</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

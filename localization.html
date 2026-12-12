@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Localization &amp; internationalization testing</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="localization">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>Localization (l10n) &amp; Internationalization (i18n) Testing</h1>
+        <p><strong>Internationalization (i18n)</strong> is designing software so it <em>can</em> support many languages and regions without code changes. <strong>Localization (l10n)</strong> is adapting it for one specific locale: translating text, formats, images and rules. (The numbers mean 18 letters between "i" and "n", and 10 between "l" and "n".) Testing i18n asks "is the product ready?"; testing l10n asks "is it right for this market?".</p>
+
+        <h2>Why QA cares</h2>
+        <p>Bugs here are embarrassing and costly: a broken accent in a customer's name, a date read as the wrong month, an unreadable Arabic page, a price shown in the wrong currency. They are easy to miss if everyone tests only in the developers' language and locale.</p>
+
+        <h2>What to test</h2>
+        <ul>
+          <li><strong>Encoding and Unicode:</strong> the whole chain (browser, API, database, files, e-mails) should use UTF-8. Test accents (á, ç, ñ), non-Latin scripts (日本語, العربية, Русский), emojis and characters outside the basic plane. Look for "mojibake" such as <code>JosÃ©</code> and for question marks or boxes.</li>
+          <li><strong>Text expansion:</strong> translations are often longer than English (30% or more is common for some languages), while some scripts are shorter but taller. Check truncated buttons, overlapping text, broken layouts.</li>
+          <li><strong>Right-to-left (RTL) languages:</strong> Arabic and Hebrew mirror the layout (menus, icons such as arrows, progress bars), but numbers and Latin words inside stay left-to-right. Check mixed text.</li>
+          <li><strong>Dates, times, numbers, currency:</strong> separators and order change by locale (see the table below).</li>
+          <li><strong>Time zones and DST:</strong> store in UTC, display in the user's zone; test around midnight, month ends and daylight-saving changes.</li>
+          <li><strong>Plural rules:</strong> English has two forms, but other languages have more (Russian and Arabic have several) or just one (Japanese). "1 item/2 items" built by adding "s" is a bug. Use ICU MessageFormat or the framework's plural support.</li>
+          <li><strong>Hard-coded strings:</strong> any text in code that is not extracted for translation; also concatenated sentences that break word order in other languages.</li>
+          <li><strong>Fonts:</strong> the font must contain the glyphs of the language; check fallback fonts and missing-glyph boxes.</li>
+          <li><strong>Sorting and collation:</strong> alphabetical order differs by language (in Swedish "ä" sorts after "z"); case conversion can surprise (Turkish dotless "ı" and dotted "İ").</li>
+          <li><strong>Names, addresses, phones:</strong> do not force "first name + last name", state fields or fixed phone patterns on everyone.</li>
+          <li><strong>Legal and cultural:</strong> tax rules, required legal text, privacy laws, colours, icons, images, holidays, units (km/miles, &deg;C/&deg;F), paper sizes.</li>
+        </ul>
+
+        <h2>Format examples</h2>
+        <table>
+          <tr><th>Item</th><th>en-US</th><th>pt-BR</th><th>de-DE</th></tr>
+          <tr><td>Date</td><td>12/31/2026 (MM/DD/YYYY)</td><td>31/12/2026 (DD/MM/YYYY)</td><td>31.12.2026</td></tr>
+          <tr><td>Number</td><td>1,234.56</td><td>1.234,56</td><td>1.234,56</td></tr>
+          <tr><td>Currency</td><td>$1,234.56</td><td>R$ 1.234,56</td><td>1.234,56 &euro;</td></tr>
+          <tr><td>Time</td><td>3:30 PM</td><td>15:30</td><td>15:30</td></tr>
+        </table>
+        <p>An ambiguous date such as 03/04/2026 is March 4 in the US and April 3 in Brazil: a classic bug.</p>
+
+        <h2>Pseudo-localization</h2>
+        <p>A cheap technique that finds i18n bugs <em>before</em> real translations exist. Strings are automatically transformed, for example <code>Save</code> becomes <code>[!!! Šàvé one two !!!]</code>: accents test font and encoding support, extra characters simulate expansion, and brackets show truncation. Any text that appears <em>untransformed</em> on screen is hard-coded. Many frameworks and tools provide a pseudo-locale.</p>
+
+        <h2>Tools and approach</h2>
+        <ul>
+          <li><strong>Locale switching in the browser:</strong> change the language in the browser settings (it sends the <code>Accept-Language</code> header), or use DevTools sensors/locale options; also test the app's own language selector and what happens when a translation is missing (fallback).</li>
+          <li><strong>OS and device settings:</strong> region, time zone, 12/24h clock, and on mobile the system language and font size.</li>
+          <li><strong>Automation:</strong> run key flows with different locales in Playwright (<code>locale</code> and <code>timezoneId</code> options in the browser context) and compare formatted output.</li>
+          <li><strong>Review by native speakers:</strong> linguistic QA (tone, terminology, context) cannot be fully automated. Give translators context (screenshots, string notes).</li>
+        </ul>
+
+        <h2>Worked example: Brazil (pt-BR)</h2>
+        <table>
+          <tr><th>Field</th><th>Rules to test</th><th>Sample cases</th></tr>
+          <tr><td>CPF</td><td>11 digits, shown as 000.000.000-00, last two are check digits; reject repeated digits such as 111.111.111-11</td><td>Valid CPF accepted with and without mask; wrong check digit rejected; letters rejected; paste with spaces</td></tr>
+          <tr><td>CEP</td><td>8 digits, shown as 00000-000</td><td>Valid CEP fills address (if lookup exists); 7 digits rejected; nonexistent CEP gives a clear message</td></tr>
+          <tr><td>Money</td><td>R$ 1.234,56; comma as decimal separator</td><td>Typing "10,50" and "10.50"; total shown with two decimals; rounding</td></tr>
+          <tr><td>Date</td><td>dd/mm/yyyy; 24h time; Brasília time zone is just one of several in the country</td><td>31/04/2026 rejected; 29/02/2028 accepted, 29/02/2027 rejected</td></tr>
+          <tr><td>Phone</td><td>+55, area code (DDD), mobile numbers with 9 digits</td><td>(11) 91234-5678 accepted; landline with 8 digits accepted</td></tr>
+          <tr><td>Names/text</td><td>Accents and cedilla; names such as "João d'Ávila", long names</td><td>Saved and displayed identically; search finds "Joao" and "João" if intended</td></tr>
+        </table>
+        <p>Remember: the same user may live in Brazil and use the browser in English. Do not guess the locale from only one signal; let users choose.</p>
+
+        <h2>Sample checklist</h2>
+        <ul>
+          <li>No hard-coded text; every message is translatable; no sentences glued from fragments.</li>
+          <li>UTF-8 end to end; accents and emojis survive save, search, export and e-mail.</li>
+          <li>Layouts survive 40% longer text and RTL mirroring.</li>
+          <li>Dates, numbers, currency and units follow the selected locale.</li>
+          <li>Time zones and DST handled; stored in UTC.</li>
+          <li>Plurals correct; sorting follows locale.</li>
+          <li>Validation accepts local formats (CPF, CEP, phones) and rejects invalid ones.</li>
+          <li>Missing translations fall back gracefully and are logged.</li>
+          <li>Legal texts, taxes and payment methods fit the market.</li>
+        </ul>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Testing localization only after translations arrive, at the last minute.</li>
+          <li>Verifying only that text is translated, not that layouts, formats and validations work.</li>
+          <li>Assuming one language per country, or one time zone per country.</li>
+          <li>Using a machine's default locale in automated tests, so results differ between laptops and CI.</li>
+        </ul>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>i18n = ready for many locales; l10n = adapted to one.</li>
+          <li>Test encoding, expansion, RTL, formats, time zones, plurals and sorting.</li>
+          <li>Use pseudo-localization early; use native reviewers later.</li>
+          <li>Local rules (CPF, CEP, R$) are product requirements, not details.</li>
+        </ul>
+        <p>Next: <a href="soft-skills.html">soft skills for QA</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Testes de Localização (l10n) e Internacionalização (i18n)</h1>
+        <p><strong>Internacionalização (i18n)</strong> é projetar o software para que ele <em>possa</em> suportar vários idiomas e regiões sem mudar o código. <strong>Localização (l10n)</strong> é adaptá-lo a uma região específica: traduzir textos, formatos, imagens e regras. (Os números indicam 18 letras entre "i" e "n", e 10 entre "l" e "n".) Testar i18n pergunta "o produto está preparado?"; testar l10n pergunta "está certo para este mercado?".</p>
+
+        <h2>Por que isso importa ao QA</h2>
+        <p>Os bugs aqui são constrangedores e caros: acento quebrado no nome do cliente, data lida com o mês errado, página em árabe ilegível, preço na moeda errada. É fácil deixá-los passar se todos testam só no idioma e na região dos desenvolvedores.</p>
+
+        <h2>O que testar</h2>
+        <ul>
+          <li><strong>Codificação e Unicode:</strong> toda a cadeia (navegador, API, banco, arquivos, e-mails) deve usar UTF-8. Teste acentos (á, ç, ñ), escritas não latinas (日本語, العربية, Русский), emojis e caracteres fora do plano básico. Procure "mojibake" como <code>JosÃ©</code> e interrogações ou quadrados.</li>
+          <li><strong>Expansão de texto:</strong> traduções costumam ser maiores que o inglês (30% ou mais é comum em alguns idiomas), enquanto algumas escritas são mais curtas porém mais altas. Verifique botões cortados, textos sobrepostos, layouts quebrados.</li>
+          <li><strong>Idiomas da direita para a esquerda (RTL):</strong> árabe e hebraico espelham o layout (menus, ícones como setas, barras de progresso), mas números e palavras em alfabeto latino continuam da esquerda para a direita. Verifique textos mistos.</li>
+          <li><strong>Datas, horas, números, moeda:</strong> separadores e ordem mudam conforme a região (veja a tabela abaixo).</li>
+          <li><strong>Fusos horários e horário de verão:</strong> armazene em UTC, exiba no fuso do usuário; teste perto da meia-noite, fim de mês e mudanças de horário de verão.</li>
+          <li><strong>Regras de plural:</strong> o inglês tem duas formas, mas outros idiomas têm mais (russo e árabe têm várias) ou só uma (japonês). Montar "1 item/2 items" só adicionando "s" é um bug. Use ICU MessageFormat ou o suporte a plural do framework.</li>
+          <li><strong>Textos fixos no código (hard-coded):</strong> qualquer texto no código que não foi extraído para tradução; também frases montadas por concatenação, que quebram a ordem das palavras em outros idiomas.</li>
+          <li><strong>Fontes:</strong> a fonte precisa ter os glifos do idioma; verifique fontes alternativas e quadrados de glifo ausente.</li>
+          <li><strong>Ordenação e collation:</strong> a ordem alfabética muda por idioma (em sueco "ä" vem depois de "z"); conversão de maiúsculas e minúsculas pode surpreender (o "ı" sem ponto e o "İ" com ponto do turco).</li>
+          <li><strong>Nomes, endereços, telefones:</strong> não force "nome + sobrenome", campo de estado ou padrões fixos de telefone para todos.</li>
+          <li><strong>Legal e cultural:</strong> regras fiscais, textos legais obrigatórios, leis de privacidade, cores, ícones, imagens, feriados, unidades (km/milhas, &deg;C/&deg;F), tamanhos de papel.</li>
+        </ul>
+
+        <h2>Exemplos de formatos</h2>
+        <table>
+          <tr><th>Item</th><th>en-US</th><th>pt-BR</th><th>de-DE</th></tr>
+          <tr><td>Data</td><td>12/31/2026 (MM/DD/AAAA)</td><td>31/12/2026 (DD/MM/AAAA)</td><td>31.12.2026</td></tr>
+          <tr><td>Número</td><td>1,234.56</td><td>1.234,56</td><td>1.234,56</td></tr>
+          <tr><td>Moeda</td><td>$1,234.56</td><td>R$ 1.234,56</td><td>1.234,56 &euro;</td></tr>
+          <tr><td>Hora</td><td>3:30 PM</td><td>15:30</td><td>15:30</td></tr>
+        </table>
+        <p>Uma data ambígua como 03/04/2026 é 4 de março nos EUA e 3 de abril no Brasil: um bug clássico.</p>
+
+        <h2>Pseudolocalização</h2>
+        <p>Técnica barata que encontra bugs de i18n <em>antes</em> de existirem traduções reais. Os textos são transformados automaticamente, por exemplo <code>Save</code> vira <code>[!!! Šàvé one two !!!]</code>: os acentos testam fontes e codificação, os caracteres extras simulam a expansão e os colchetes revelam cortes. Qualquer texto que apareça <em>sem transformação</em> na tela está fixo no código. Muitos frameworks e ferramentas oferecem um pseudo-locale.</p>
+
+        <h2>Ferramentas e abordagem</h2>
+        <ul>
+          <li><strong>Troca de idioma no navegador:</strong> mude o idioma nas configurações do navegador (ele envia o cabeçalho <code>Accept-Language</code>) ou use as opções de sensores/região do DevTools; teste também o seletor de idioma do próprio app e o que acontece quando falta uma tradução (fallback).</li>
+          <li><strong>Configurações do sistema e do dispositivo:</strong> região, fuso horário, relógio de 12/24h e, no celular, idioma do sistema e tamanho da fonte.</li>
+          <li><strong>Automação:</strong> rode fluxos principais com locales diferentes no Playwright (opções <code>locale</code> e <code>timezoneId</code> no contexto do navegador) e compare a saída formatada.</li>
+          <li><strong>Revisão por falantes nativos:</strong> o QA linguístico (tom, terminologia, contexto) não é totalmente automatizável. Dê contexto aos tradutores (prints, notas nas strings).</li>
+        </ul>
+
+        <h2>Exemplo prático: Brasil (pt-BR)</h2>
+        <table>
+          <tr><th>Campo</th><th>Regras a testar</th><th>Casos de exemplo</th></tr>
+          <tr><td>CPF</td><td>11 dígitos, exibido como 000.000.000-00, os dois últimos são dígitos verificadores; rejeitar dígitos repetidos como 111.111.111-11</td><td>CPF válido aceito com e sem máscara; dígito verificador errado rejeitado; letras rejeitadas; colar com espaços</td></tr>
+          <tr><td>CEP</td><td>8 dígitos, exibido como 00000-000</td><td>CEP válido preenche o endereço (se houver consulta); 7 dígitos rejeitado; CEP inexistente dá mensagem clara</td></tr>
+          <tr><td>Dinheiro</td><td>R$ 1.234,56; vírgula como separador decimal</td><td>Digitar "10,50" e "10.50"; total com duas casas; arredondamento</td></tr>
+          <tr><td>Data</td><td>dd/mm/aaaa; hora em 24h; o horário de Brasília é só um dos fusos do país</td><td>31/04/2026 rejeitada; 29/02/2028 aceita, 29/02/2027 rejeitada</td></tr>
+          <tr><td>Telefone</td><td>+55, DDD, celulares com 9 dígitos</td><td>(11) 91234-5678 aceito; fixo com 8 dígitos aceito</td></tr>
+          <tr><td>Nomes/texto</td><td>Acentos e cedilha; nomes como "João d'Ávila", nomes longos</td><td>Salvos e exibidos idênticos; a busca acha "Joao" e "João" se for a intenção</td></tr>
+        </table>
+        <p>Lembre: o mesmo usuário pode morar no Brasil e usar o navegador em inglês. Não deduza a região de um único sinal; deixe o usuário escolher.</p>
+
+        <h2>Checklist de exemplo</h2>
+        <ul>
+          <li>Nenhum texto fixo no código; toda mensagem é traduzível; sem frases coladas de fragmentos.</li>
+          <li>UTF-8 de ponta a ponta; acentos e emojis sobrevivem a salvar, buscar, exportar e e-mail.</li>
+          <li>Layouts suportam texto 40% maior e espelhamento RTL.</li>
+          <li>Datas, números, moeda e unidades seguem a região selecionada.</li>
+          <li>Fusos e horário de verão tratados; armazenamento em UTC.</li>
+          <li>Plurais corretos; ordenação segue a região.</li>
+          <li>As validações aceitam formatos locais (CPF, CEP, telefones) e rejeitam os inválidos.</li>
+          <li>Traduções ausentes caem em um fallback adequado e são registradas em log.</li>
+          <li>Textos legais, impostos e meios de pagamento adequados ao mercado.</li>
+        </ul>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Testar localização só quando as traduções chegam, em cima da hora.</li>
+          <li>Verificar só se o texto foi traduzido, e não se layouts, formatos e validações funcionam.</li>
+          <li>Supor um idioma por país, ou um fuso horário por país.</li>
+          <li>Usar o locale padrão da máquina nos testes automatizados, fazendo o resultado diferir entre notebooks e CI.</li>
+        </ul>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>i18n = pronto para várias regiões; l10n = adaptado a uma.</li>
+          <li>Teste codificação, expansão, RTL, formatos, fusos, plurais e ordenação.</li>
+          <li>Use pseudolocalização cedo; use revisores nativos depois.</li>
+          <li>Regras locais (CPF, CEP, R$) são requisitos do produto, não detalhes.</li>
+        </ul>
+        <p>Próximo: <a href="soft-skills.html">soft skills para QA</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

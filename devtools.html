@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Browser DevTools</title>
+  <title>Browser DevTools for testers</title>
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
 </head>
@@ -11,8 +11,216 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>Browser DevTools</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>DevTools do navegador</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>Browser DevTools for Testers</h1>
+        <p>DevTools are the inspection tools built into every modern browser. They let you see what the page really does: the DOM, the requests, the errors, the stored data. For a web tester they turn "it doesn't work" into "this request returned 500", which is a far better bug report.</p>
+        <p>Open them with <strong>F12</strong> or <strong>Ctrl+Shift+I</strong> (<strong>Cmd+Option+I</strong> on macOS), or right-click an element and choose <em>Inspect</em>. The panels below are described for Chrome; Edge is almost identical (same engine) and Firefox has equivalents with slightly different names.</p>
+
+        <h2>The panels a tester uses</h2>
+        <table>
+          <tr><th>Panel (Chrome)</th><th>Use it to</th><th>Firefox equivalent</th></tr>
+          <tr><td><strong>Elements</strong></td><td>Inspect and edit the DOM and CSS live, force states (<code>:hover</code>, <code>:focus</code>, <code>:active</code>), check attributes such as <code>disabled</code>, <code>alt</code>, <code>aria-*</code></td><td>Inspector</td></tr>
+          <tr><td><strong>Console</strong></td><td>See JavaScript errors and warnings, run JS snippets</td><td>Console</td></tr>
+          <tr><td><strong>Network</strong></td><td>See every request: URL, method, status, headers, payload, response, timing</td><td>Network</td></tr>
+          <tr><td><strong>Application</strong></td><td>Cookies, local/session storage, IndexedDB, cache, service workers</td><td>Storage</td></tr>
+          <tr><td><strong>Sources</strong></td><td>Read the page's JS, set breakpoints, step through code</td><td>Debugger</td></tr>
+          <tr><td><strong>Performance</strong> / <strong>Lighthouse</strong></td><td>Record runtime performance; run audits for performance, accessibility, best practices, SEO</td><td>Performance (Lighthouse is a Chrome tool, also available as a CLI)</td></tr>
+        </table>
+
+        <h2>Elements: change the page to test hypotheses</h2>
+        <ul>
+          <li>Double-click text or an attribute to edit it. Useful to test a very long name, a missing image or a changed price. Remember it only changes your local copy, not the server.</li>
+          <li>Right-click a node, <em>Force state</em>, to see hover or focus styles that disappear when you move the mouse.</li>
+          <li>Remove a <code>disabled</code> attribute to check that the <strong>server</strong> still rejects the request. A UI-only restriction is a validation gap.</li>
+          <li>Use the Accessibility pane to see the computed accessible name and role of an element.</li>
+        </ul>
+
+        <h2>Console: the first place to look</h2>
+        <p>Red entries are errors: an uncaught exception or a failed resource. A page that "does nothing" often has one. You can also run code:</p>
+        <pre><code>// how many items are in the cart badge?
+document.querySelector('.cart-count').textContent
+
+// what is stored for this site?
+localStorage.getItem('token')
+
+// all images missing alt text
+[...document.images].filter(i =&gt; !i.alt).map(i =&gt; i.src)</code></pre>
+
+        <h2>Network: the tester's best friend</h2>
+        <p>Reload the page with the panel open (tick <em>Preserve log</em> if the page redirects). Click a request to see:</p>
+        <ul>
+          <li><strong>Headers:</strong> URL, method, status code, request and response headers (<code>Content-Type</code>, <code>Authorization</code>, <code>Set-Cookie</code>, cache headers).</li>
+          <li><strong>Payload:</strong> what the browser sent (query string, form data, JSON body).</li>
+          <li><strong>Response / Preview:</strong> what the server answered, often an error message.</li>
+          <li><strong>Timing:</strong> where time was spent (waiting for the server vs downloading).</li>
+        </ul>
+        <p>Status codes in a nutshell: <strong>2xx</strong> success, <strong>3xx</strong> redirect, <strong>4xx</strong> client problem (400 bad request, 401 not authenticated, 403 forbidden, 404 not found, 422 validation), <strong>5xx</strong> server error.</p>
+        <p>Handy features:</p>
+        <ul>
+          <li><strong>Throttling:</strong> choose a profile such as Slow 4G (or add a custom one) or <em>Offline</em> to test loading states, timeouts and offline behaviour.</li>
+          <li><strong>Copy as cURL:</strong> right-click a request, <em>Copy</em>, <em>Copy as cURL</em>. Paste it in a terminal or in Postman to replay it, and attach it to a bug.</li>
+          <li><strong>Export HAR:</strong> saves the whole network session as a file developers can inspect. It can contain cookies and tokens, so share it carefully (see <a href="security.html">security</a>).</li>
+          <li><strong>Block request URL:</strong> right-click a request to block it and see how the page behaves when a script, image or API fails.</li>
+          <li><strong>Disable cache</strong> (while DevTools is open) to avoid stale files hiding a bug, and filters (<em>Fetch/XHR</em>) to focus on API calls.</li>
+        </ul>
+
+        <h2>Application: stored state</h2>
+        <ul>
+          <li><strong>Cookies:</strong> check <code>HttpOnly</code>, <code>Secure</code> and <code>SameSite</code> flags and expiry. Delete one to simulate an expired session.</li>
+          <li><strong>Local / session storage:</strong> see and edit saved values (tokens, preferences, cart). Tamper with a value to check that the app copes.</li>
+          <li><strong>Service workers / Cache storage:</strong> relevant for PWAs; <em>Clear site data</em> resets everything for a clean test.</li>
+        </ul>
+
+        <h2>Sources, performance and emulation</h2>
+        <ul>
+          <li><strong>Sources:</strong> click a line number to set a breakpoint, trigger the action and inspect variable values. Mostly for finding where a value goes wrong when you can read the code.</li>
+          <li><strong>Lighthouse:</strong> a quick audit with scores and concrete suggestions. Use it for a first look at performance and accessibility, and then investigate the findings; automated checks do not replace manual accessibility testing (see <a href="accessibility.html">accessibility</a>).</li>
+          <li><strong>Device toolbar</strong> (Ctrl+Shift+M): responsive mode, preset phone and tablet sizes, device pixel ratio, touch simulation. It is an emulation: confirm important findings on a real device (see <a href="mobile.html">mobile</a>).</li>
+          <li><strong>Sensors / Location:</strong> in the <em>More tools</em> menu you can override geolocation, orientation and timezone, and emulate rendering options such as <code>prefers-color-scheme</code> and reduced motion.</li>
+        </ul>
+
+        <h2>Walkthrough: "the Pay button does nothing"</h2>
+        <ol>
+          <li>Open DevTools <strong>before</strong> reproducing, with Console and Network visible, <em>Preserve log</em> on.</li>
+          <li>Click the button. Console shows: <code>Uncaught TypeError: Cannot read properties of undefined (reading 'id')</code> pointing to <code>checkout.js:88</code>. That is a front-end bug.</li>
+          <li>In another scenario the console is clean, but Network shows <code>POST /api/orders</code> with status <strong>500</strong>. Open <em>Payload</em>: the JSON sent has <code>"couponId": null</code>. <em>Response</em>: <code>{"error":"NullPointerException"}</code>. That is a back-end bug triggered by a missing coupon.</li>
+          <li>If there is no request at all, the click handler never ran: check Elements for an overlay covering the button, or a <code>disabled</code> attribute.</li>
+          <li>Narrow it down: does it happen without a coupon? In another browser? Logged out?</li>
+          <li>Write the report with steps, expected vs actual, the console error text, the failing request (method, URL, status, payload, response) and a <em>Copy as cURL</em>. Compare with the guidance in <a href="bug-report.html">bug reports</a>.</li>
+        </ol>
+
+        <h2>Attaching evidence to bug reports</h2>
+        <ul>
+          <li>Screenshot that includes DevTools showing the error or failing request; or copy the console text.</li>
+          <li>The request's cURL, status and response body (remove tokens and personal data first).</li>
+          <li>Browser name and version, viewport size, URL, time of the failure (helps developers find server logs).</li>
+          <li>A HAR file only if asked, and sanitised.</li>
+        </ul>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Opening DevTools after the bug happened: the request is already gone. Open first, then reproduce.</li>
+          <li>Forgetting that throttling, cache disabling and device emulation stay on and distort later tests.</li>
+          <li>Pasting scripts into the console that someone sent you without reading them: this can leak your session ("self-XSS").</li>
+          <li>Sharing screenshots or HARs containing tokens, cookies or customer data.</li>
+        </ul>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>Console tells you about front-end errors; Network tells you what talks to the server and what came back.</li>
+          <li>Editing the DOM or storage is a quick way to test validation and resilience.</li>
+          <li>Throttling, offline and emulation reveal problems a fast desktop hides.</li>
+          <li>A bug report with the failing request and error text saves everyone time.</li>
+        </ul>
+        <p>Docs: <a href="https://developer.chrome.com/docs/devtools">developer.chrome.com/docs/devtools</a>. Next: <a href="programming.html">programming for QA</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>DevTools do Navegador para Testers</h1>
+        <p>As DevTools são as ferramentas de inspeção embutidas em todo navegador moderno. Elas mostram o que a página realmente faz: o DOM, as requisições, os erros, os dados armazenados. Para quem testa web, transformam "não funciona" em "esta requisição retornou 500", o que dá um bug report muito melhor.</p>
+        <p>Abra com <strong>F12</strong> ou <strong>Ctrl+Shift+I</strong> (<strong>Cmd+Option+I</strong> no macOS), ou clique com o botão direito em um elemento e escolha <em>Inspecionar</em>. Os painéis abaixo são descritos para o Chrome; o Edge é quase idêntico (mesmo motor) e o Firefox tem equivalentes com nomes um pouco diferentes.</p>
+
+        <h2>Os painéis que o tester usa</h2>
+        <table>
+          <tr><th>Painel (Chrome)</th><th>Use para</th><th>Equivalente no Firefox</th></tr>
+          <tr><td><strong>Elements</strong></td><td>Inspecionar e editar o DOM e o CSS ao vivo, forçar estados (<code>:hover</code>, <code>:focus</code>, <code>:active</code>), conferir atributos como <code>disabled</code>, <code>alt</code>, <code>aria-*</code></td><td>Inspetor</td></tr>
+          <tr><td><strong>Console</strong></td><td>Ver erros e avisos de JavaScript, rodar trechos de JS</td><td>Console</td></tr>
+          <tr><td><strong>Network</strong></td><td>Ver cada requisição: URL, método, status, headers, payload, resposta, tempo</td><td>Rede</td></tr>
+          <tr><td><strong>Application</strong></td><td>Cookies, local/session storage, IndexedDB, cache, service workers</td><td>Armazenamento</td></tr>
+          <tr><td><strong>Sources</strong></td><td>Ler o JS da página, colocar breakpoints, executar passo a passo</td><td>Depurador</td></tr>
+          <tr><td><strong>Performance</strong> / <strong>Lighthouse</strong></td><td>Gravar desempenho em execução; rodar auditorias de performance, acessibilidade, boas práticas e SEO</td><td>Desempenho (o Lighthouse é do Chrome, também disponível como CLI)</td></tr>
+        </table>
+
+        <h2>Elements: altere a página para testar hipóteses</h2>
+        <ul>
+          <li>Dê duplo clique em um texto ou atributo para editar. Útil para testar um nome muito longo, uma imagem ausente ou um preço alterado. Lembre que isso muda só sua cópia local, não o servidor.</li>
+          <li>Clique com o botão direito em um nó e use <em>Force state</em> para ver estilos de hover ou foco que somem quando você move o mouse.</li>
+          <li>Remova um atributo <code>disabled</code> para conferir se o <strong>servidor</strong> ainda rejeita a requisição. Uma restrição só na interface é uma falha de validação.</li>
+          <li>Use o painel Accessibility para ver o nome acessível e o papel (role) calculados de um elemento.</li>
+        </ul>
+
+        <h2>Console: o primeiro lugar para olhar</h2>
+        <p>Entradas em vermelho são erros: uma exceção não tratada ou um recurso que falhou. Uma página que "não faz nada" muitas vezes tem uma delas. Você também pode executar código:</p>
+        <pre><code>// quantos itens aparecem no ícone do carrinho?
+document.querySelector('.cart-count').textContent
+
+// o que está salvo para este site?
+localStorage.getItem('token')
+
+// todas as imagens sem texto alternativo
+[...document.images].filter(i =&gt; !i.alt).map(i =&gt; i.src)</code></pre>
+
+        <h2>Network: a melhor amiga do tester</h2>
+        <p>Recarregue a página com o painel aberto (marque <em>Preserve log</em> se a página redireciona). Clique em uma requisição para ver:</p>
+        <ul>
+          <li><strong>Headers:</strong> URL, método, código de status, headers da requisição e da resposta (<code>Content-Type</code>, <code>Authorization</code>, <code>Set-Cookie</code>, cache).</li>
+          <li><strong>Payload:</strong> o que o navegador enviou (query string, dados de formulário, corpo JSON).</li>
+          <li><strong>Response / Preview:</strong> o que o servidor respondeu, muitas vezes uma mensagem de erro.</li>
+          <li><strong>Timing:</strong> onde o tempo foi gasto (esperando o servidor vs baixando).</li>
+        </ul>
+        <p>Códigos de status em resumo: <strong>2xx</strong> sucesso, <strong>3xx</strong> redirecionamento, <strong>4xx</strong> problema do cliente (400 requisição inválida, 401 não autenticado, 403 proibido, 404 não encontrado, 422 validação), <strong>5xx</strong> erro do servidor.</p>
+        <p>Recursos úteis:</p>
+        <ul>
+          <li><strong>Throttling:</strong> escolha um perfil como Slow 4G (ou crie um personalizado) ou <em>Offline</em> para testar estados de carregamento, timeouts e comportamento offline.</li>
+          <li><strong>Copy as cURL:</strong> clique com o botão direito na requisição, <em>Copy</em>, <em>Copy as cURL</em>. Cole no terminal ou no Postman para reproduzir e anexe ao bug.</li>
+          <li><strong>Export HAR:</strong> salva toda a sessão de rede em um arquivo que os devs podem inspecionar. Ele pode conter cookies e tokens, então compartilhe com cuidado (veja <a href="security.html">segurança</a>).</li>
+          <li><strong>Block request URL:</strong> clique com o botão direito em uma requisição para bloqueá-la e ver como a página se comporta quando um script, imagem ou API falha.</li>
+          <li><strong>Disable cache</strong> (com as DevTools abertas) evita que arquivos antigos escondam um bug, e os filtros (<em>Fetch/XHR</em>) focam nas chamadas de API.</li>
+        </ul>
+
+        <h2>Application: estado armazenado</h2>
+        <ul>
+          <li><strong>Cookies:</strong> confira as flags <code>HttpOnly</code>, <code>Secure</code> e <code>SameSite</code> e a expiração. Apague um para simular sessão expirada.</li>
+          <li><strong>Local / session storage:</strong> veja e edite valores salvos (tokens, preferências, carrinho). Adultere um valor para ver se o app lida bem.</li>
+          <li><strong>Service workers / Cache storage:</strong> relevantes para PWAs; <em>Clear site data</em> zera tudo para um teste limpo.</li>
+        </ul>
+
+        <h2>Sources, performance e emulação</h2>
+        <ul>
+          <li><strong>Sources:</strong> clique no número da linha para colocar um breakpoint, dispare a ação e inspecione os valores das variáveis. Serve principalmente para achar onde um valor dá errado quando você consegue ler o código.</li>
+          <li><strong>Lighthouse:</strong> auditoria rápida com notas e sugestões concretas. Use como primeira olhada em performance e acessibilidade e depois investigue os achados; checagens automáticas não substituem o teste manual de acessibilidade (veja <a href="accessibility.html">acessibilidade</a>).</li>
+          <li><strong>Device toolbar</strong> (Ctrl+Shift+M): modo responsivo, tamanhos predefinidos de celular e tablet, pixel ratio, simulação de toque. É uma emulação: confirme achados importantes em um dispositivo real (veja <a href="mobile.html">mobile</a>).</li>
+          <li><strong>Sensors / Location:</strong> no menu <em>More tools</em> você pode sobrescrever geolocalização, orientação e fuso horário, e emular opções de renderização como <code>prefers-color-scheme</code> e movimento reduzido.</li>
+        </ul>
+
+        <h2>Passo a passo: "o botão Pagar não faz nada"</h2>
+        <ol>
+          <li>Abra as DevTools <strong>antes</strong> de reproduzir, com Console e Network visíveis e <em>Preserve log</em> ligado.</li>
+          <li>Clique no botão. O Console mostra: <code>Uncaught TypeError: Cannot read properties of undefined (reading 'id')</code> apontando para <code>checkout.js:88</code>. É um bug de front-end.</li>
+          <li>Em outro cenário o console está limpo, mas o Network mostra <code>POST /api/orders</code> com status <strong>500</strong>. Abra <em>Payload</em>: o JSON enviado tem <code>"couponId": null</code>. <em>Response</em>: <code>{"error":"NullPointerException"}</code>. É um bug de back-end disparado pela ausência de cupom.</li>
+          <li>Se não houver requisição alguma, o handler do clique nunca rodou: confira no Elements se há uma camada sobre o botão ou um atributo <code>disabled</code>.</li>
+          <li>Delimite: acontece sem cupom? Em outro navegador? Deslogado?</li>
+          <li>Escreva o relato com passos, esperado vs obtido, o texto do erro do console, a requisição que falhou (método, URL, status, payload, resposta) e um <em>Copy as cURL</em>. Compare com as orientações de <a href="bug-report.html">bug report</a>.</li>
+        </ol>
+
+        <h2>Anexando evidências ao bug report</h2>
+        <ul>
+          <li>Captura de tela que inclua as DevTools mostrando o erro ou a requisição com falha; ou copie o texto do console.</li>
+          <li>O cURL da requisição, o status e o corpo da resposta (remova tokens e dados pessoais antes).</li>
+          <li>Nome e versão do navegador, tamanho da janela, URL, horário da falha (ajuda os devs a achar logs do servidor).</li>
+          <li>Arquivo HAR só se pedirem, e higienizado.</li>
+        </ul>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Abrir as DevTools depois que o bug aconteceu: a requisição já passou. Abra primeiro, depois reproduza.</li>
+          <li>Esquecer que throttling, cache desativado e emulação de dispositivo continuam ligados e distorcem testes seguintes.</li>
+          <li>Colar no console scripts que alguém mandou sem ler: isso pode vazar sua sessão ("self-XSS").</li>
+          <li>Compartilhar capturas ou HARs com tokens, cookies ou dados de clientes.</li>
+        </ul>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>O Console mostra erros de front-end; o Network mostra o que fala com o servidor e o que voltou.</li>
+          <li>Editar o DOM ou o storage é um jeito rápido de testar validação e resiliência.</li>
+          <li>Throttling, offline e emulação revelam problemas que um desktop rápido esconde.</li>
+          <li>Um bug report com a requisição que falhou e o texto do erro economiza o tempo de todos.</li>
+        </ul>
+        <p>Documentação: <a href="https://developer.chrome.com/docs/devtools">developer.chrome.com/docs/devtools</a>. Próximo: <a href="programming.html">programação para QA</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Test plan & strategy</title>
+  <title>Test plan &amp; test strategy</title>
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
 </head>
@@ -11,8 +11,228 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>Test plan & strategy</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>Plano e estratégia de teste</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>Test Plan &amp; Test Strategy</h1>
+        <p>Before testing starts, the team needs to agree on <em>what</em> will be tested, <em>how</em>, <em>by whom</em>, <em>when</em> and <em>when to stop</em>. A test plan and a test strategy are the documents (or conversations) that capture those agreements. For a QA, they are the tool that turns "we will test it" into something that can be estimated, reviewed and challenged.</p>
+
+        <h2>Strategy vs. plan</h2>
+        <table>
+          <tr><th></th><th>Test strategy</th><th>Test plan</th></tr>
+          <tr><td><strong>Level</strong></td><td>Organisation, product or program level</td><td>One project, release or sprint</td></tr>
+          <tr><td><strong>Question</strong></td><td>How do we test in general here?</td><td>How do we test <em>this</em> release?</td></tr>
+          <tr><td><strong>Content</strong></td><td>Test levels and types, automation approach, tools, environments policy, defect process, metrics</td><td>Scope, schedule, people, environments, risks, entry/exit criteria for the release</td></tr>
+          <tr><td><strong>Changes</strong></td><td>Rarely (a few times a year)</td><td>Every project or release</td></tr>
+          <tr><td><strong>Analogy</strong></td><td>The company's cooking principles</td><td>Tonight's menu and shopping list</td></tr>
+        </table>
+
+        <h2>Typical sections of a test plan</h2>
+        <p>Standards such as IEEE 829 (older, now replaced) and ISO/IEC/IEEE 29119-3 list similar contents. You do not need to follow them literally, but the sections are a good checklist:</p>
+        <ul>
+          <li><strong>Identifier, introduction and references:</strong> version, owner, links to requirements and designs.</li>
+          <li><strong>Scope — in and out:</strong> features to be tested and, just as important, features explicitly <em>not</em> tested.</li>
+          <li><strong>Test approach:</strong> levels, types, manual vs. automated, techniques, data needs.</li>
+          <li><strong>Entry criteria:</strong> conditions to start testing.</li>
+          <li><strong>Exit criteria:</strong> conditions to declare testing done.</li>
+          <li><strong>Suspension and resumption criteria:</strong> when to pause (e.g. build is unusable) and what is needed to continue.</li>
+          <li><strong>Test environments:</strong> servers, devices, browsers, versions, test accounts.</li>
+          <li><strong>Resources and roles:</strong> who tests, who fixes, who decides; training needs.</li>
+          <li><strong>Schedule and estimates:</strong> milestones and dependencies.</li>
+          <li><strong>Risks and mitigations:</strong> product risks (what may fail) and project risks (what may delay us).</li>
+          <li><strong>Deliverables:</strong> test cases, automated suites, bug reports, summary report.</li>
+          <li><strong>Metrics and reporting:</strong> what is measured and how often it is reported (see <a href="metrics.html">metrics</a>).</li>
+        </ul>
+
+        <h2>Test strategy types</h2>
+        <p>Common ways to classify a strategy (from ISTQB-style syllabi). Real projects mix several:</p>
+        <ul>
+          <li><strong>Analytical:</strong> based on analysis of requirements or risk, e.g. <a href="risk-based.html">risk-based testing</a>.</li>
+          <li><strong>Model-based:</strong> tests derived from a model such as a state machine or usage profile.</li>
+          <li><strong>Methodical:</strong> follows a predefined checklist or standard (e.g. a quality-characteristics checklist, a company security checklist).</li>
+          <li><strong>Process- or standard-compliant:</strong> follows an external standard or a methodology (e.g. regulatory requirements).</li>
+          <li><strong>Reactive (dynamic):</strong> tests react to what is found, as in <a href="exploratorios.html">exploratory testing</a>.</li>
+          <li><strong>Consultative (directed):</strong> guided by advice from stakeholders or experts, e.g. "test these 20 scenarios the business cares about".</li>
+          <li><strong>Regression-averse:</strong> heavy automation to protect existing behaviour (see <a href="regressao.html">regression</a>).</li>
+        </ul>
+
+        <h2>Entry and exit criteria: examples</h2>
+        <table>
+          <tr><th>Entry criteria (start)</th><th>Exit criteria (done)</th></tr>
+          <tr><td>Build deployed to the QA environment and smoke test passes</td><td>100% of critical and high-priority test cases executed</td></tr>
+          <tr><td>Requirements/acceptance criteria reviewed and approved</td><td>Pass rate of executed cases at or above the agreed target (e.g. 95%)</td></tr>
+          <tr><td>Test data and accounts available</td><td>No open blocker or critical bugs; high bugs accepted by the PO</td></tr>
+          <tr><td>Test cases reviewed</td><td>Regression suite green on the release candidate</td></tr>
+        </table>
+        <p>The numbers are examples: each team agrees on its own. Criteria should be measurable, not "when it feels ready".</p>
+
+        <h2>Estimation basics</h2>
+        <ul>
+          <li><strong>Three-point estimate:</strong> ask for optimistic (O), most likely (M) and pessimistic (P), then use (O + 4M + P) / 6. Example: O = 3 days, M = 5, P = 13 gives (3 + 20 + 13) / 6 = 6 days.</li>
+          <li><strong>Ratio to development effort:</strong> historical data such as "testing usually takes about 30–50% of development time" in <em>your</em> team. Use your own history, not an industry number copied from the internet.</li>
+          <li><strong>Work breakdown:</strong> list the activities (design, data preparation, execution, retest, regression, reporting), estimate each and add contingency for bug-fix cycles.</li>
+          <li><strong>Story points / relative sizing</strong> in agile teams, including testing work in the story.</li>
+        </ul>
+
+        <h2>Worked example: small web app</h2>
+        <p>Release 1.4 of "TaskBoard", a web app to manage tasks. A condensed plan:</p>
+        <table>
+          <tr><th>Section</th><th>Content</th></tr>
+          <tr><td>Scope (in)</td><td>Login, create/edit/delete task, task filters (new), email reminder (new), Chrome and Firefox latest, mobile Safari</td></tr>
+          <tr><td>Scope (out)</td><td>Admin panel (unchanged), Internet Explorer, load testing beyond 100 users</td></tr>
+          <tr><td>Approach</td><td>Risk-based; new features via manual cases plus exploratory sessions; Playwright smoke and regression suite in CI; API checks for reminders</td></tr>
+          <tr><td>Entry</td><td>Build on QA env, smoke green, acceptance criteria approved</td></tr>
+          <tr><td>Exit</td><td>All critical/high cases run; zero open blocker/critical bugs; regression green; PO signs off known issues</td></tr>
+          <tr><td>Suspension</td><td>Login broken or QA env down for more than 2 hours: stop and notify; resume after fix and new smoke</td></tr>
+          <tr><td>Environments</td><td>QA (auto-deployed from main), staging with anonymised data for final check</td></tr>
+          <tr><td>Roles</td><td>QA: plan, execute, report. Devs: fix, unit tests. PO: acceptance. DevOps: environments</td></tr>
+          <tr><td>Schedule</td><td>Test design: days 1–2; execution: days 3–7; regression: day 8; release: day 10</td></tr>
+          <tr><td>Risks</td><td>Email provider sandbox unstable (mitigation: mock it); late filter changes (mitigation: freeze scope on day 5)</td></tr>
+          <tr><td>Deliverables</td><td>Test cases, automated suite, bug reports, summary report</td></tr>
+        </table>
+
+        <h2>The one-page lean plan (agile)</h2>
+        <p>In agile teams a 20-page document is rarely read. A lean plan fits on one page or one wiki page and answers six questions:</p>
+        <ol>
+          <li>What are we testing, and what are we not? (scope)</li>
+          <li>What are the top 5 risks? (<a href="risk-based.html">risk</a>)</li>
+          <li>How do we test them? (manual, exploratory, automated, who)</li>
+          <li>Which environments and data do we need? (<a href="test-data.html">test data</a>)</li>
+          <li>What does "done" mean for testing? (exit criteria)</li>
+          <li>What could block us, and who do we escalate to?</li>
+        </ol>
+        <div class="callout"><p><strong>Tip:</strong> the plan is only useful if it is kept alive. Update it when scope or risk changes; a plan nobody reads or updates is worse than a short, correct one.</p></div>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Copying an old plan and forgetting to update scope, dates and names.</li>
+          <li>Not writing the "out of scope" list, which leads to surprises after release.</li>
+          <li>Vague exit criteria ("enough testing") that cannot be checked.</li>
+          <li>Estimating without contingency for bug fixing and retesting.</li>
+          <li>Writing the plan alone instead of reviewing it with devs and the product owner.</li>
+        </ul>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>Strategy is the general approach; plan applies it to one release.</li>
+          <li>Always state what is in and out of scope, plus measurable entry and exit criteria.</li>
+          <li>Mix strategies: risk analysis, checklists and exploration complement each other.</li>
+          <li>Use your own history for estimates; add contingency.</li>
+          <li>In agile, keep it lean and alive.</li>
+        </ul>
+        <p>Next: <a href="test-data.html">test data &amp; environments</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Plano de Teste e Estratégia de Teste</h1>
+        <p>Antes de começar a testar, o time precisa combinar <em>o que</em> será testado, <em>como</em>, <em>por quem</em>, <em>quando</em> e <em>quando parar</em>. O plano de teste e a estratégia de teste são os documentos (ou conversas) que registram esses acordos. Para o QA, eles transformam "vamos testar" em algo que pode ser estimado, revisado e questionado.</p>
+
+        <h2>Estratégia x plano</h2>
+        <table>
+          <tr><th></th><th>Estratégia de teste</th><th>Plano de teste</th></tr>
+          <tr><td><strong>Nível</strong></td><td>Organização, produto ou programa</td><td>Um projeto, release ou sprint</td></tr>
+          <tr><td><strong>Pergunta</strong></td><td>Como testamos, em geral, aqui?</td><td>Como testamos <em>esta</em> release?</td></tr>
+          <tr><td><strong>Conteúdo</strong></td><td>Níveis e tipos de teste, abordagem de automação, ferramentas, política de ambientes, processo de defeitos, métricas</td><td>Escopo, cronograma, pessoas, ambientes, riscos, critérios de entrada/saída da release</td></tr>
+          <tr><td><strong>Mudanças</strong></td><td>Raramente (algumas vezes por ano)</td><td>A cada projeto ou release</td></tr>
+          <tr><td><strong>Analogia</strong></td><td>Os princípios de cozinha da empresa</td><td>O cardápio e a lista de compras de hoje</td></tr>
+        </table>
+
+        <h2>Seções típicas de um plano de teste</h2>
+        <p>Normas como a IEEE 829 (antiga, já substituída) e a ISO/IEC/IEEE 29119-3 listam conteúdos parecidos. Você não precisa segui-las ao pé da letra, mas as seções servem de checklist:</p>
+        <ul>
+          <li><strong>Identificação, introdução e referências:</strong> versão, responsável, links para requisitos e design.</li>
+          <li><strong>Escopo — dentro e fora:</strong> funcionalidades a testar e, tão importante quanto, as que <em>não</em> serão testadas.</li>
+          <li><strong>Abordagem de teste:</strong> níveis, tipos, manual x automatizado, técnicas, necessidade de dados.</li>
+          <li><strong>Critérios de entrada:</strong> condições para começar a testar.</li>
+          <li><strong>Critérios de saída:</strong> condições para dar o teste por concluído.</li>
+          <li><strong>Critérios de suspensão e retomada:</strong> quando pausar (ex.: build inutilizável) e o que é preciso para continuar.</li>
+          <li><strong>Ambientes de teste:</strong> servidores, dispositivos, navegadores, versões, contas de teste.</li>
+          <li><strong>Recursos e papéis:</strong> quem testa, quem corrige, quem decide; necessidade de treinamento.</li>
+          <li><strong>Cronograma e estimativas:</strong> marcos e dependências.</li>
+          <li><strong>Riscos e mitigações:</strong> riscos de produto (o que pode falhar) e de projeto (o que pode nos atrasar).</li>
+          <li><strong>Entregáveis:</strong> casos de teste, suítes automatizadas, relatos de bugs, relatório final.</li>
+          <li><strong>Métricas e relatórios:</strong> o que é medido e com que frequência é reportado (veja <a href="metrics.html">métricas</a>).</li>
+        </ul>
+
+        <h2>Tipos de estratégia de teste</h2>
+        <p>Formas comuns de classificar uma estratégia (nos moldes dos syllabi do ISTQB). Projetos reais misturam várias:</p>
+        <ul>
+          <li><strong>Analítica:</strong> baseada na análise de requisitos ou de risco, como o <a href="risk-based.html">teste baseado em risco</a>.</li>
+          <li><strong>Baseada em modelo:</strong> testes derivados de um modelo, como uma máquina de estados ou um perfil de uso.</li>
+          <li><strong>Metódica:</strong> segue uma lista ou padrão predefinido (ex.: checklist de características de qualidade, checklist de segurança da empresa).</li>
+          <li><strong>Conforme processo ou norma:</strong> segue um padrão externo ou metodologia (ex.: exigências regulatórias).</li>
+          <li><strong>Reativa (dinâmica):</strong> os testes reagem ao que é encontrado, como no <a href="exploratorios.html">teste exploratório</a>.</li>
+          <li><strong>Consultiva (dirigida):</strong> guiada por conselhos de stakeholders ou especialistas, ex.: "teste estes 20 cenários que importam para o negócio".</li>
+          <li><strong>Avessa à regressão:</strong> muita automação para proteger o comportamento existente (veja <a href="regressao.html">regressão</a>).</li>
+        </ul>
+
+        <h2>Critérios de entrada e saída: exemplos</h2>
+        <table>
+          <tr><th>Critérios de entrada (começar)</th><th>Critérios de saída (terminar)</th></tr>
+          <tr><td>Build implantado no ambiente de QA e smoke test passando</td><td>100% dos casos críticos e de alta prioridade executados</td></tr>
+          <tr><td>Requisitos/critérios de aceite revisados e aprovados</td><td>Taxa de aprovação dos casos executados igual ou acima da meta combinada (ex.: 95%)</td></tr>
+          <tr><td>Dados e contas de teste disponíveis</td><td>Nenhum bug bloqueante ou crítico aberto; bugs altos aceitos pelo PO</td></tr>
+          <tr><td>Casos de teste revisados</td><td>Suíte de regressão verde na release candidate</td></tr>
+        </table>
+        <p>Os números são exemplos: cada time combina os seus. Os critérios devem ser mensuráveis, e não "quando parecer pronto".</p>
+
+        <h2>Noções de estimativa</h2>
+        <ul>
+          <li><strong>Estimativa de três pontos:</strong> peça o otimista (O), o mais provável (M) e o pessimista (P) e use (O + 4M + P) / 6. Exemplo: O = 3 dias, M = 5, P = 13 dá (3 + 20 + 13) / 6 = 6 dias.</li>
+          <li><strong>Proporção do esforço de desenvolvimento:</strong> dados históricos como "teste costuma levar de 30 a 50% do tempo de dev" no <em>seu</em> time. Use o seu histórico, não um número copiado da internet.</li>
+          <li><strong>Decomposição do trabalho:</strong> liste as atividades (desenho, preparação de dados, execução, reteste, regressão, relatório), estime cada uma e some uma reserva para ciclos de correção de bugs.</li>
+          <li><strong>Story points / tamanho relativo</strong> em times ágeis, incluindo o trabalho de teste na história.</li>
+        </ul>
+
+        <h2>Exemplo prático: pequeno app web</h2>
+        <p>Release 1.4 do "TaskBoard", um app web para gerenciar tarefas. Um plano condensado:</p>
+        <table>
+          <tr><th>Seção</th><th>Conteúdo</th></tr>
+          <tr><td>Escopo (dentro)</td><td>Login, criar/editar/excluir tarefa, filtros de tarefas (novo), lembrete por e-mail (novo), Chrome e Firefox mais recentes, Safari mobile</td></tr>
+          <tr><td>Escopo (fora)</td><td>Painel admin (sem mudanças), Internet Explorer, teste de carga acima de 100 usuários</td></tr>
+          <tr><td>Abordagem</td><td>Baseada em risco; funcionalidades novas com casos manuais e sessões exploratórias; suíte Playwright de smoke e regressão no CI; checagens de API para os lembretes</td></tr>
+          <tr><td>Entrada</td><td>Build no ambiente de QA, smoke verde, critérios de aceite aprovados</td></tr>
+          <tr><td>Saída</td><td>Todos os casos críticos/altos executados; zero bugs bloqueantes/críticos abertos; regressão verde; PO assina os problemas conhecidos</td></tr>
+          <tr><td>Suspensão</td><td>Login quebrado ou ambiente de QA fora do ar por mais de 2 horas: parar e avisar; retomar após correção e novo smoke</td></tr>
+          <tr><td>Ambientes</td><td>QA (deploy automático da main), staging com dados anonimizados para a checagem final</td></tr>
+          <tr><td>Papéis</td><td>QA: planejar, executar, reportar. Devs: corrigir, testes unitários. PO: aceite. DevOps: ambientes</td></tr>
+          <tr><td>Cronograma</td><td>Desenho dos testes: dias 1–2; execução: dias 3–7; regressão: dia 8; release: dia 10</td></tr>
+          <tr><td>Riscos</td><td>Sandbox do provedor de e-mail instável (mitigação: simular com mock); mudanças tardias nos filtros (mitigação: congelar escopo no dia 5)</td></tr>
+          <tr><td>Entregáveis</td><td>Casos de teste, suíte automatizada, relatos de bugs, relatório final</td></tr>
+        </table>
+
+        <h2>O plano enxuto de uma página (ágil)</h2>
+        <p>Em times ágeis, um documento de 20 páginas raramente é lido. Um plano enxuto cabe em uma página ou página de wiki e responde seis perguntas:</p>
+        <ol>
+          <li>O que vamos testar e o que não vamos? (escopo)</li>
+          <li>Quais os 5 principais riscos? (<a href="risk-based.html">risco</a>)</li>
+          <li>Como testamos esses riscos? (manual, exploratório, automatizado, quem)</li>
+          <li>De quais ambientes e dados precisamos? (<a href="test-data.html">dados de teste</a>)</li>
+          <li>O que significa "pronto" para o teste? (critérios de saída)</li>
+          <li>O que pode nos bloquear e a quem escalamos?</li>
+        </ol>
+        <div class="callout"><p><strong>Dica:</strong> o plano só é útil se estiver vivo. Atualize quando o escopo ou o risco mudar; um plano que ninguém lê nem atualiza é pior do que um curto e correto.</p></div>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Copiar um plano antigo e esquecer de atualizar escopo, datas e nomes.</li>
+          <li>Não escrever a lista "fora de escopo", o que gera surpresas após a release.</li>
+          <li>Critérios de saída vagos ("testado o suficiente") que não dá para verificar.</li>
+          <li>Estimar sem reserva para correção de bugs e reteste.</li>
+          <li>Escrever o plano sozinho em vez de revisá-lo com devs e o product owner.</li>
+        </ul>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>A estratégia é a abordagem geral; o plano a aplica a uma release.</li>
+          <li>Sempre declare o que está dentro e fora do escopo, com critérios de entrada e saída mensuráveis.</li>
+          <li>Misture estratégias: análise de risco, checklists e exploração se complementam.</li>
+          <li>Use o seu histórico para estimar e some uma reserva.</li>
+          <li>No ágil, mantenha enxuto e vivo.</li>
+        </ul>
+        <p>Próximo: <a href="test-data.html">dados e ambientes de teste</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

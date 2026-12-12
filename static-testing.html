@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Static testing &amp; reviews</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="static-testing">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>Static Testing &amp; Reviews</h1>
+        <p>Static testing examines work products <strong>without executing</strong> the software: requirements, user stories, designs, test cases and code. Dynamic testing runs the software. They find different kinds of problems, and static testing finds them earlier and cheaper (principle 3 in <a href="principles.html">the testing principles</a>). This is what "shift left" means in practice.</p>
+
+        <h2>What static testing finds well</h2>
+        <ul>
+          <li>Ambiguous, missing, contradictory or untestable requirements.</li>
+          <li>Design flaws and gaps between requirement and design.</li>
+          <li>Coding standard violations, unreachable code, unused variables, some security smells.</li>
+          <li>Gaps in test coverage (a requirement with no test).</li>
+        </ul>
+
+        <h2>Review types</h2>
+        <table>
+          <tr><th>Type</th><th>Formality</th><th>How it works</th><th>Best for</th></tr>
+          <tr><td><strong>Informal review</strong></td><td>Low</td><td>No fixed process; a colleague reads and comments (pair review, quick look at a pull request).</td><td>Fast feedback, low cost.</td></tr>
+          <tr><td><strong>Walkthrough</strong></td><td>Low to medium</td><td>The author leads the group through the document; goal is shared understanding and feedback.</td><td>Training, getting a team aligned.</td></tr>
+          <tr><td><strong>Technical review</strong></td><td>Medium</td><td>Technically qualified peers examine the work product and decide on technical correctness, led by a moderator rather than the author.</td><td>Architecture, designs, technical choices.</td></tr>
+          <tr><td><strong>Inspection</strong></td><td>High</td><td>Defined roles (moderator, author, reader, scribe), rules, entry/exit criteria, metrics collected.</td><td>Critical documents, finding the maximum number of defects.</td></tr>
+        </table>
+        <p>Typical review phases: planning, kick-off, individual preparation, review meeting, rework, follow-up. Reviews work best when you review the document and not the person, and when the author is not defending the work.</p>
+
+        <h2>Reviewing a user story</h2>
+        <p>Check the story against the <strong>INVEST</strong> model:</p>
+        <table>
+          <tr><th>Letter</th><th>Question</th></tr>
+          <tr><td>Independent</td><td>Can it be built and tested without waiting for another story?</td></tr>
+          <tr><td>Negotiable</td><td>Is it a conversation about a need, not a rigid contract of solution?</td></tr>
+          <tr><td>Valuable</td><td>Does it deliver value to a user or the business?</td></tr>
+          <tr><td>Estimable</td><td>Is it clear enough for the team to estimate?</td></tr>
+          <tr><td>Small</td><td>Can it fit in one iteration?</td></tr>
+          <tr><td>Testable</td><td>Could we write a clear pass/fail test for it?</td></tr>
+        </table>
+
+        <h3>Ambiguity words to challenge</h3>
+        <p><em>fast, quickly, user-friendly, easy, appropriate, as needed, etc., and/or, some, many, similar, should, normally, flexible, secure, up to date, "support" (what does it mean?).</em></p>
+
+        <h3>Story review checklist</h3>
+        <ul>
+          <li>Who is the user/role, what do they want, and why?</li>
+          <li>Are the acceptance criteria measurable and complete (happy path, errors, limits)?</li>
+          <li>Are the data rules defined (formats, lengths, allowed values, rounding)?</li>
+          <li>Are non-functional needs stated (performance, accessibility, security, browsers/devices)?</li>
+          <li>Are dependencies, permissions, roles and notifications covered?</li>
+          <li>What happens on failure, timeout, empty state, duplicate action?</li>
+          <li>Are there mock-ups or examples? Do they agree with the text?</li>
+        </ul>
+
+        <h2>Example: rewriting an ambiguous requirement</h2>
+        <table>
+          <tr><th>Before (ambiguous)</th><th>Questions a QA raises</th><th>After (testable)</th></tr>
+          <tr><td>"The search should be fast and show the relevant products."</td><td>How fast? What is relevant? How many results? What if none?</td><td>"Search returns results in under 2 seconds for 95% of requests with up to 50 concurrent users. Results show at most 20 products per page, sorted by title match first, then by price ascending. If no product matches, show the message 'No products found' and 3 suggested categories."</td></tr>
+          <tr><td>"The password must be strong."</td><td>What is strong? Who checks it?</td><td>"The password must have 8 to 64 characters, at least one letter and one digit, and must not be in the list of common passwords. The form shows the failed rule next to the field."</td></tr>
+        </table>
+        <p>The numbers in the examples are illustrative; the real values must come from the business. Notice that every rewritten sentence can be turned directly into test cases and boundary values.</p>
+
+        <h2>Static analysis</h2>
+        <p>Tools analyse code without running it: linters (ESLint for JavaScript, Pylint or Ruff for Python), type checkers (TypeScript, mypy), security scanners (SAST) and quality platforms such as SonarQube. They catch style problems, likely bugs and known vulnerable patterns, and run automatically in the <a href="ci-cd.html">CI pipeline</a>. Expect some false positives: tune rules instead of ignoring the tool.</p>
+<pre><code># Example commands
+npx eslint src/
+ruff check .
+npx tsc --noEmit</code></pre>
+
+        <h2>Definition of Ready and Definition of Done</h2>
+        <ul>
+          <li><strong>Definition of Ready (DoR):</strong> what a story must have before the team starts, such as clear acceptance criteria, estimate, design/mock-ups, test data known. It is a static-testing gate on the requirement.</li>
+          <li><strong>Definition of Done (DoD):</strong> what must be true to call work finished, such as code reviewed, unit tests passing, acceptance criteria verified, no open critical bugs, documentation updated.</li>
+        </ul>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Reviewing too much at once; long reviews lose effectiveness. Keep sessions short and focused.</li>
+          <li>Reviews turning into personal criticism of the author.</li>
+          <li>Ignoring tool output until there are thousands of warnings.</li>
+          <li>QA joining only when the code is ready, missing the cheapest defects.</li>
+        </ul>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>Static testing examines work products without running the software; start with requirements.</li>
+          <li>Choose the review type by risk and formality needed: informal, walkthrough, technical review, inspection.</li>
+          <li>Challenge vague words and turn requirements into measurable statements.</li>
+          <li>Automate linting and static analysis in the pipeline; use DoR and DoD as gates.</li>
+        </ul>
+        <p>Next: <a href="test-cases.html">writing test cases</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Teste Estático e Revisões</h1>
+        <p>O teste estático examina artefatos <strong>sem executar</strong> o software: requisitos, histórias de usuário, designs, casos de teste e código. O teste dinâmico executa o software. Eles encontram tipos diferentes de problema, e o estático encontra mais cedo e mais barato (princípio 3 dos <a href="principles.html">princípios do teste</a>). É isso que "shift left" significa na prática.</p>
+
+        <h2>O que o teste estático encontra bem</h2>
+        <ul>
+          <li>Requisitos ambíguos, faltando, contraditórios ou não testáveis.</li>
+          <li>Falhas de design e lacunas entre requisito e design.</li>
+          <li>Violações de padrão de código, código inalcançável, variáveis sem uso, alguns indícios de problemas de segurança.</li>
+          <li>Lacunas de cobertura de testes (um requisito sem teste).</li>
+        </ul>
+
+        <h2>Tipos de revisão</h2>
+        <table>
+          <tr><th>Tipo</th><th>Formalidade</th><th>Como funciona</th><th>Melhor para</th></tr>
+          <tr><td><strong>Revisão informal</strong></td><td>Baixa</td><td>Sem processo fixo; um colega lê e comenta (revisão em par, olhada rápida em um pull request).</td><td>Feedback rápido, custo baixo.</td></tr>
+          <tr><td><strong>Walkthrough</strong></td><td>Baixa a média</td><td>O autor conduz o grupo pelo documento; o objetivo é entendimento comum e feedback.</td><td>Treinamento, alinhar o time.</td></tr>
+          <tr><td><strong>Revisão técnica</strong></td><td>Média</td><td>Pares tecnicamente qualificados examinam o artefato e decidem sobre a correção técnica, conduzidos por um moderador e não pelo autor.</td><td>Arquitetura, designs, escolhas técnicas.</td></tr>
+          <tr><td><strong>Inspeção</strong></td><td>Alta</td><td>Papéis definidos (moderador, autor, leitor, escriba), regras, critérios de entrada/saída, métricas coletadas.</td><td>Documentos críticos, achar o máximo de defeitos.</td></tr>
+        </table>
+        <p>Fases típicas: planejamento, kick-off, preparação individual, reunião de revisão, retrabalho, acompanhamento. Revisões funcionam melhor quando se revisa o documento e não a pessoa, e quando o autor não está defendendo o trabalho.</p>
+
+        <h2>Revisando uma história de usuário</h2>
+        <p>Confira a história com o modelo <strong>INVEST</strong>:</p>
+        <table>
+          <tr><th>Letra</th><th>Pergunta</th></tr>
+          <tr><td>Independent (independente)</td><td>Dá para construir e testar sem esperar outra história?</td></tr>
+          <tr><td>Negotiable (negociável)</td><td>É uma conversa sobre uma necessidade, e não um contrato rígido de solução?</td></tr>
+          <tr><td>Valuable (valiosa)</td><td>Entrega valor para um usuário ou para o negócio?</td></tr>
+          <tr><td>Estimable (estimável)</td><td>Está clara o bastante para o time estimar?</td></tr>
+          <tr><td>Small (pequena)</td><td>Cabe em uma iteração?</td></tr>
+          <tr><td>Testable (testável)</td><td>Dá para escrever um teste claro de passa/falha?</td></tr>
+        </table>
+
+        <h3>Palavras ambíguas para questionar</h3>
+        <p><em>rápido, rapidamente, amigável, fácil, adequado, conforme necessário, etc., e/ou, alguns, muitos, similar, deveria, normalmente, flexível, seguro, atualizado, "suportar" (o que significa?).</em></p>
+
+        <h3>Checklist de revisão de história</h3>
+        <ul>
+          <li>Quem é o usuário/perfil, o que ele quer e por quê?</li>
+          <li>Os critérios de aceite são mensuráveis e completos (caminho feliz, erros, limites)?</li>
+          <li>As regras dos dados estão definidas (formatos, tamanhos, valores permitidos, arredondamento)?</li>
+          <li>As necessidades não funcionais estão declaradas (desempenho, acessibilidade, segurança, navegadores/dispositivos)?</li>
+          <li>Dependências, permissões, perfis e notificações estão cobertos?</li>
+          <li>O que acontece em falha, timeout, estado vazio, ação duplicada?</li>
+          <li>Há protótipos ou exemplos? Eles concordam com o texto?</li>
+        </ul>
+
+        <h2>Exemplo: reescrevendo um requisito ambíguo</h2>
+        <table>
+          <tr><th>Antes (ambíguo)</th><th>Perguntas que o QA levanta</th><th>Depois (testável)</th></tr>
+          <tr><td>"A busca deve ser rápida e mostrar os produtos relevantes."</td><td>Quão rápida? O que é relevante? Quantos resultados? E se não houver nenhum?</td><td>"A busca retorna resultados em menos de 2 segundos para 95% das requisições com até 50 usuários simultâneos. Os resultados mostram no máximo 20 produtos por página, ordenados primeiro por correspondência no título e depois por preço crescente. Se nenhum produto corresponder, exibir a mensagem 'Nenhum produto encontrado' e 3 categorias sugeridas."</td></tr>
+          <tr><td>"A senha deve ser forte."</td><td>O que é forte? Quem verifica?</td><td>"A senha deve ter de 8 a 64 caracteres, ao menos uma letra e um dígito, e não pode constar na lista de senhas comuns. O formulário mostra a regra violada ao lado do campo."</td></tr>
+        </table>
+        <p>Os números dos exemplos são ilustrativos; os valores reais devem vir do negócio. Note que cada frase reescrita pode virar diretamente casos de teste e valores-limite.</p>
+
+        <h2>Análise estática</h2>
+        <p>Ferramentas analisam o código sem executá-lo: linters (ESLint para JavaScript, Pylint ou Ruff para Python), verificadores de tipo (TypeScript, mypy), scanners de segurança (SAST) e plataformas de qualidade como o SonarQube. Pegam problemas de estilo, bugs prováveis e padrões vulneráveis conhecidos, e rodam automaticamente no <a href="ci-cd.html">pipeline de CI</a>. Espere alguns falsos positivos: ajuste as regras em vez de ignorar a ferramenta.</p>
+<pre><code># Example commands
+npx eslint src/
+ruff check .
+npx tsc --noEmit</code></pre>
+
+        <h2>Definition of Ready e Definition of Done</h2>
+        <ul>
+          <li><strong>Definition of Ready (DoR):</strong> o que uma história precisa ter antes de o time começar, como critérios de aceite claros, estimativa, design/protótipos, dados de teste conhecidos. É um portão de teste estático sobre o requisito.</li>
+          <li><strong>Definition of Done (DoD):</strong> o que precisa ser verdade para considerar o trabalho concluído, como código revisado, testes unitários passando, critérios de aceite verificados, nenhum bug crítico aberto, documentação atualizada.</li>
+        </ul>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Revisar coisa demais de uma vez; revisões longas perdem eficácia. Faça sessões curtas e focadas.</li>
+          <li>Revisões virando crítica pessoal ao autor.</li>
+          <li>Ignorar a saída das ferramentas até haver milhares de avisos.</li>
+          <li>O QA só entrar quando o código está pronto, perdendo os defeitos mais baratos.</li>
+        </ul>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>Teste estático examina artefatos sem rodar o software; comece pelos requisitos.</li>
+          <li>Escolha o tipo de revisão pelo risco e pela formalidade necessária: informal, walkthrough, revisão técnica, inspeção.</li>
+          <li>Questione palavras vagas e transforme requisitos em afirmações mensuráveis.</li>
+          <li>Automatize lint e análise estática no pipeline; use DoR e DoD como portões.</li>
+        </ul>
+        <p>Próximo: <a href="test-cases.html">escrevendo casos de teste</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

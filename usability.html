@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usability &amp; UX testing</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="usability">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>Usability &amp; UX Testing</h1>
+        <p>A product can be bug-free and still frustrating. Usability testing checks whether real people can reach their goals with <strong>effectiveness</strong> (can they finish?), <strong>efficiency</strong> (how much effort?) and <strong>satisfaction</strong> (how do they feel?), the three aspects used in ISO 9241-11. UX (user experience) is broader: it includes the whole journey, emotions and context, not only the interface.</p>
+
+        <h2>Nielsen's 10 usability heuristics</h2>
+        <p>Jakob Nielsen's ten general principles are the most used checklist for reviewing an interface (see the Nielsen Norman Group website for the original articles).</p>
+        <table>
+          <tr><th>#</th><th>Heuristic</th><th>Short example</th></tr>
+          <tr><td>1</td><td>Visibility of system status</td><td>Upload shows a progress bar; after saving, a "Saved" message appears.</td></tr>
+          <tr><td>2</td><td>Match between system and the real world</td><td>Use words users know ("Cart", not "Order buffer"); dates in the user's format.</td></tr>
+          <tr><td>3</td><td>User control and freedom</td><td>Undo, cancel and back buttons; an "Undo delete" option.</td></tr>
+          <tr><td>4</td><td>Consistency and standards</td><td>The same icon and wording mean the same thing on every screen; follows platform conventions.</td></tr>
+          <tr><td>5</td><td>Error prevention</td><td>Disable "Pay" until the form is valid; confirm before deleting the account.</td></tr>
+          <tr><td>6</td><td>Recognition rather than recall</td><td>Show recent searches and visible options instead of making the user remember codes.</td></tr>
+          <tr><td>7</td><td>Flexibility and efficiency of use</td><td>Keyboard shortcuts, saved filters, autofill for experts and novices alike.</td></tr>
+          <tr><td>8</td><td>Aesthetic and minimalist design</td><td>Show only relevant information; avoid clutter that competes with the main task.</td></tr>
+          <tr><td>9</td><td>Help users recognize, diagnose and recover from errors</td><td>"Password must have 8+ characters" instead of "Error 4012".</td></tr>
+          <tr><td>10</td><td>Help and documentation</td><td>Searchable help, tooltips in context, short onboarding for complex features.</td></tr>
+        </table>
+
+        <h2>Methods</h2>
+        <table>
+          <tr><th>Method</th><th>What it is</th><th>When to use</th></tr>
+          <tr><td><strong>Heuristic evaluation</strong></td><td>Experts (or QAs) inspect the interface against heuristics</td><td>Early, cheap, no users needed; finds many issues fast</td></tr>
+          <tr><td><strong>Moderated user test</strong></td><td>A facilitator watches a real user do tasks, live or remote</td><td>To understand the "why" behind problems</td></tr>
+          <tr><td><strong>Unmoderated test</strong></td><td>Users do tasks alone, recorded or logged</td><td>More participants, lower cost, less depth</td></tr>
+          <tr><td><strong>Think-aloud</strong></td><td>Users say what they think while doing the task</td><td>Reveals confusion and expectations</td></tr>
+          <tr><td><strong>A/B testing</strong></td><td>Two versions shown to different users; compare a metric</td><td>To choose between designs with real behaviour. It needs enough traffic and a clear hypothesis</td></tr>
+        </table>
+        <p>A QA usually does heuristic evaluations and exploratory checks, and supports user tests by preparing the build, data and tasks. Formal user research is often the UX team's job, but the QA is often the first person to use the product.</p>
+
+        <h2>Measuring usability</h2>
+        <ul>
+          <li><strong>Task success rate:</strong> users who finished the task / users who tried (e.g. 8 of 10 = 80%).</li>
+          <li><strong>Time on task and error count:</strong> how long and how many wrong steps.</li>
+          <li><strong>System Usability Scale (SUS):</strong> a standard 10-question questionnaire answered on a 1–5 scale, producing a score from 0 to 100. Odd (positive) items score the answer minus 1; even (negative) items score 5 minus the answer; the sum is multiplied by 2.5. Scores are best used to compare versions or products; they are not a percentage.</li>
+          <li><strong>Small samples work:</strong> a handful of users per round finds most big problems; test, fix, repeat.</li>
+        </ul>
+
+        <h2>QA usability checklist</h2>
+        <ul>
+          <li><strong>Forms:</strong> clear labels, correct input types (email, number, date), helpful placeholders but not as the only label, required fields marked, data kept after a validation error, Tab order logical, Enter submits.</li>
+          <li><strong>Error messages:</strong> say what went wrong and how to fix it, next to the field, in plain language, without technical codes or blame.</li>
+          <li><strong>Navigation:</strong> user always knows where they are; back button works; main actions easy to find; no dead ends.</li>
+          <li><strong>Feedback:</strong> loading indicators, confirmation of success, disabled buttons while submitting (no double submit).</li>
+          <li><strong>Responsiveness:</strong> works on small screens and different orientations; touch targets large enough; no horizontal scroll.</li>
+          <li><strong>Consistency:</strong> same terms, button positions and styles across pages.</li>
+          <li><strong>Content:</strong> no typos, correct language, readable font size and contrast.</li>
+          <li><strong>Performance feel:</strong> does it respond fast enough to feel smooth?</li>
+        </ul>
+
+        <h2>Worked example: a sign-up form</h2>
+        <table>
+          <tr><th>Observation</th><th>Heuristic</th><th>Suggestion</th></tr>
+          <tr><td>Password rules appear only after submit failure</td><td>5 Error prevention</td><td>Show rules while typing</td></tr>
+          <tr><td>Error "Invalid input" at the top of the page</td><td>9 Error recovery</td><td>Message next to the field: "Enter a valid e-mail, e.g. name@site.com"</td></tr>
+          <tr><td>No way to go back from step 3 without losing data</td><td>3 User control</td><td>Add "Back" and keep entered values</td></tr>
+          <tr><td>"Submit" on one page and "Send" on another</td><td>4 Consistency</td><td>Use one term</td></tr>
+        </table>
+
+        <h2>Reporting usability issues</h2>
+        <ul>
+          <li>Describe what the user tried to do, what happened and what was expected; include a screenshot or recording.</li>
+          <li>Relate to a heuristic or evidence (e.g. "3 of 5 users could not find Export").</li>
+          <li>Rate severity by impact on the task: blocks the task, causes errors or delay, or is cosmetic.</li>
+          <li>Suggest, but do not impose, a solution. Frame it around the user, not "this is ugly" (see <a href="bug-report.html">bug reports</a>).</li>
+        </ul>
+
+        <h2>Relation to accessibility</h2>
+        <p>Usability for everyone includes people with disabilities: screen readers, keyboard-only navigation, color contrast, captions. Accessibility problems are usability problems for a part of your users, and legal requirements in many countries. See <a href="accessibility.html">accessibility testing</a> and the W3C WCAG guidelines at <a href="https://www.w3.org/WAI/">w3.org/WAI</a>.</p>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Testing only with people who already know the product (including yourself).</li>
+          <li>Leading users ("click the green button") during a test, instead of observing.</li>
+          <li>Treating usability issues as "opinions" and not reporting them.</li>
+          <li>Confusing A/B test wins with usability: a variant can increase clicks and still frustrate people.</li>
+        </ul>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>Usability = effectiveness, efficiency, satisfaction.</li>
+          <li>Nielsen's 10 heuristics are a fast, cheap review tool.</li>
+          <li>Watch real users; a few sessions reveal most major issues.</li>
+          <li>Measure with task success, time, errors and SUS.</li>
+          <li>Report issues with evidence and user impact, and include accessibility.</li>
+        </ul>
+        <p>Next: <a href="accessibility.html">accessibility testing</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Usabilidade e Testes de UX</h1>
+        <p>Um produto pode não ter bugs e ainda assim ser frustrante. O teste de usabilidade verifica se pessoas reais conseguem atingir seus objetivos com <strong>eficácia</strong> (conseguem concluir?), <strong>eficiência</strong> (com quanto esforço?) e <strong>satisfação</strong> (como se sentem?), os três aspectos da ISO 9241-11. UX (experiência do usuário) é mais amplo: inclui toda a jornada, as emoções e o contexto, não só a interface.</p>
+
+        <h2>As 10 heurísticas de usabilidade de Nielsen</h2>
+        <p>Os dez princípios gerais de Jakob Nielsen são o checklist mais usado para revisar uma interface (veja o site do Nielsen Norman Group para os artigos originais).</p>
+        <table>
+          <tr><th>#</th><th>Heurística</th><th>Exemplo curto</th></tr>
+          <tr><td>1</td><td>Visibilidade do status do sistema</td><td>O upload mostra barra de progresso; ao salvar, aparece "Salvo".</td></tr>
+          <tr><td>2</td><td>Correspondência entre o sistema e o mundo real</td><td>Use palavras que o usuário conhece ("Carrinho", não "Buffer de pedido"); datas no formato do usuário.</td></tr>
+          <tr><td>3</td><td>Controle e liberdade do usuário</td><td>Botões de desfazer, cancelar e voltar; opção "Desfazer exclusão".</td></tr>
+          <tr><td>4</td><td>Consistência e padrões</td><td>O mesmo ícone e texto significam a mesma coisa em todas as telas; segue as convenções da plataforma.</td></tr>
+          <tr><td>5</td><td>Prevenção de erros</td><td>Desabilitar "Pagar" até o formulário ser válido; confirmar antes de excluir a conta.</td></tr>
+          <tr><td>6</td><td>Reconhecimento em vez de memorização</td><td>Mostrar buscas recentes e opções visíveis em vez de exigir que o usuário lembre códigos.</td></tr>
+          <tr><td>7</td><td>Flexibilidade e eficiência de uso</td><td>Atalhos de teclado, filtros salvos, preenchimento automático para experientes e iniciantes.</td></tr>
+          <tr><td>8</td><td>Design estético e minimalista</td><td>Mostrar só informação relevante; evitar poluição que compete com a tarefa principal.</td></tr>
+          <tr><td>9</td><td>Ajudar o usuário a reconhecer, diagnosticar e se recuperar de erros</td><td>"A senha deve ter 8 ou mais caracteres" em vez de "Erro 4012".</td></tr>
+          <tr><td>10</td><td>Ajuda e documentação</td><td>Ajuda pesquisável, dicas no contexto, onboarding curto para funções complexas.</td></tr>
+        </table>
+
+        <h2>Métodos</h2>
+        <table>
+          <tr><th>Método</th><th>O que é</th><th>Quando usar</th></tr>
+          <tr><td><strong>Avaliação heurística</strong></td><td>Especialistas (ou QAs) inspecionam a interface com base nas heurísticas</td><td>Cedo, barato, sem usuários; acha muitos problemas rápido</td></tr>
+          <tr><td><strong>Teste moderado com usuários</strong></td><td>Um facilitador observa um usuário real fazendo tarefas, presencial ou remoto</td><td>Para entender o "porquê" dos problemas</td></tr>
+          <tr><td><strong>Teste não moderado</strong></td><td>Usuários fazem as tarefas sozinhos, com gravação ou registro</td><td>Mais participantes, menor custo, menos profundidade</td></tr>
+          <tr><td><strong>Think-aloud (pensar em voz alta)</strong></td><td>O usuário diz o que pensa enquanto faz a tarefa</td><td>Revela confusões e expectativas</td></tr>
+          <tr><td><strong>Teste A/B</strong></td><td>Duas versões mostradas a usuários diferentes; compara-se uma métrica</td><td>Para escolher entre designs com comportamento real. Exige tráfego suficiente e hipótese clara</td></tr>
+        </table>
+        <p>O QA costuma fazer avaliações heurísticas e verificações exploratórias, e apoia os testes com usuários preparando build, dados e tarefas. A pesquisa formal com usuários muitas vezes é do time de UX, mas o QA frequentemente é a primeira pessoa a usar o produto.</p>
+
+        <h2>Medindo a usabilidade</h2>
+        <ul>
+          <li><strong>Taxa de sucesso da tarefa:</strong> usuários que concluíram / usuários que tentaram (ex.: 8 de 10 = 80%).</li>
+          <li><strong>Tempo na tarefa e número de erros:</strong> quanto tempo e quantos passos errados.</li>
+          <li><strong>System Usability Scale (SUS):</strong> questionário padrão de 10 perguntas respondidas de 1 a 5, que gera uma nota de 0 a 100. Os itens ímpares (positivos) valem a resposta menos 1; os pares (negativos) valem 5 menos a resposta; a soma é multiplicada por 2,5. A nota serve melhor para comparar versões ou produtos; não é uma porcentagem.</li>
+          <li><strong>Amostras pequenas funcionam:</strong> poucos usuários por rodada acham a maioria dos problemas grandes; teste, corrija, repita.</li>
+        </ul>
+
+        <h2>Checklist de usabilidade para o QA</h2>
+        <ul>
+          <li><strong>Formulários:</strong> rótulos claros, tipos de campo corretos (e-mail, número, data), placeholder útil mas não como único rótulo, campos obrigatórios marcados, dados mantidos após erro de validação, ordem do Tab lógica, Enter envia.</li>
+          <li><strong>Mensagens de erro:</strong> dizem o que deu errado e como corrigir, perto do campo, em linguagem simples, sem códigos técnicos nem culpa.</li>
+          <li><strong>Navegação:</strong> o usuário sempre sabe onde está; o botão voltar funciona; ações principais fáceis de achar; sem becos sem saída.</li>
+          <li><strong>Feedback:</strong> indicadores de carregamento, confirmação de sucesso, botões desabilitados durante o envio (sem envio duplo).</li>
+          <li><strong>Responsividade:</strong> funciona em telas pequenas e em orientações diferentes; alvos de toque grandes o bastante; sem rolagem horizontal.</li>
+          <li><strong>Consistência:</strong> mesmos termos, posições e estilos de botão entre páginas.</li>
+          <li><strong>Conteúdo:</strong> sem erros de digitação, idioma correto, fonte legível e contraste adequado.</li>
+          <li><strong>Sensação de desempenho:</strong> responde rápido o bastante para parecer fluido?</li>
+        </ul>
+
+        <h2>Exemplo prático: formulário de cadastro</h2>
+        <table>
+          <tr><th>Observação</th><th>Heurística</th><th>Sugestão</th></tr>
+          <tr><td>As regras da senha só aparecem após a falha no envio</td><td>5 Prevenção de erros</td><td>Mostrar as regras enquanto digita</td></tr>
+          <tr><td>Erro "Entrada inválida" no topo da página</td><td>9 Recuperação de erros</td><td>Mensagem junto ao campo: "Informe um e-mail válido, ex.: nome@site.com"</td></tr>
+          <tr><td>Não há como voltar do passo 3 sem perder os dados</td><td>3 Controle do usuário</td><td>Adicionar "Voltar" e manter os valores digitados</td></tr>
+          <tr><td>"Enviar" em uma página e "Submeter" em outra</td><td>4 Consistência</td><td>Usar um só termo</td></tr>
+        </table>
+
+        <h2>Relatando problemas de usabilidade</h2>
+        <ul>
+          <li>Descreva o que o usuário tentou fazer, o que aconteceu e o que era esperado; inclua print ou gravação.</li>
+          <li>Relacione a uma heurística ou evidência (ex.: "3 de 5 usuários não acharam Exportar").</li>
+          <li>Classifique a severidade pelo impacto na tarefa: impede a tarefa, causa erros ou demora, ou é cosmético.</li>
+          <li>Sugira, mas não imponha, uma solução. Foque no usuário, não em "isso está feio" (veja <a href="bug-report.html">relato de bug</a>).</li>
+        </ul>
+
+        <h2>Relação com acessibilidade</h2>
+        <p>Usabilidade para todos inclui pessoas com deficiência: leitores de tela, navegação só por teclado, contraste de cores, legendas. Problemas de acessibilidade são problemas de usabilidade para parte dos seus usuários, e exigência legal em muitos países. Veja <a href="accessibility.html">testes de acessibilidade</a> e as diretrizes WCAG do W3C em <a href="https://www.w3.org/WAI/">w3.org/WAI</a>.</p>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Testar só com quem já conhece o produto (incluindo você mesmo).</li>
+          <li>Induzir o usuário ("clique no botão verde") durante o teste, em vez de observar.</li>
+          <li>Tratar problemas de usabilidade como "opinião" e não reportar.</li>
+          <li>Confundir vitória em teste A/B com usabilidade: uma variante pode aumentar cliques e ainda frustrar as pessoas.</li>
+        </ul>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>Usabilidade = eficácia, eficiência, satisfação.</li>
+          <li>As 10 heurísticas de Nielsen são uma ferramenta rápida e barata de revisão.</li>
+          <li>Observe usuários reais; poucas sessões revelam a maioria dos problemas graves.</li>
+          <li>Meça com taxa de sucesso, tempo, erros e SUS.</li>
+          <li>Relate com evidência e impacto no usuário, e inclua acessibilidade.</li>
+        </ul>
+        <p>Próximo: <a href="accessibility.html">testes de acessibilidade</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

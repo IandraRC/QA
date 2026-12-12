@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contract testing</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="contract-testing">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>Contract Testing</h1>
+        <p>A <strong>contract test</strong> checks that two separate pieces of software, usually a service that calls an API (the <em>consumer</em>) and the service that offers it (the <em>provider</em>), agree on the shape of their communication: URLs, methods, headers, status codes and the structure of request and response bodies.</p>
+
+        <h2>The problem it solves</h2>
+        <p>In a microservice system, the classic way to know "service A still works with service B" is an end-to-end or integration test that starts many services together. That is slow, needs a shared environment, fails for reasons unrelated to your change (another team's deploy, bad data) and tells you late. Meanwhile a provider developer renames a field, all their own tests pass, and the consumer breaks in production.</p>
+        <p>Contract testing moves this check earlier and makes it independent: each side is tested alone against a written, shared contract.</p>
+
+        <h2>Consumer-driven contracts</h2>
+        <p>In the <strong>consumer-driven</strong> style the consumer states what it actually needs: "when I call <code>GET /products/42</code> I expect 200 and a body with <code>id</code>, <code>name</code> and <code>price</code>". The provider must keep satisfying that, and it is free to change anything the consumers do not use. This tells provider teams exactly which changes are safe.</p>
+
+        <h2>Pact workflow (conceptual)</h2>
+        <p><strong>Pact</strong> is the best-known tool for this (libraries for JavaScript, JVM, .NET, Python, Go and more). The flow:</p>
+        <ol>
+          <li><strong>Consumer test:</strong> the consumer's test runs its real client code against a Pact <em>mock provider</em>. The expectations written in the test are recorded to a <strong>pact file</strong> (JSON).</li>
+          <li><strong>Publish:</strong> the pact file is published to a <strong>broker</strong> (a Pact Broker or the hosted PactFlow), versioned by consumer version and branch.</li>
+          <li><strong>Provider verification:</strong> the provider's pipeline fetches the pacts, replays each request against the real provider (with test data set up through "provider states") and checks the responses match.</li>
+          <li><strong>Results go back</strong> to the broker.</li>
+          <li><strong>can-i-deploy:</strong> before releasing either side, a CLI command asks the broker whether this version is compatible with the versions currently in the target environment. The pipeline stops if not.</li>
+        </ol>
+        <pre><code># example gate in a pipeline (pact-broker CLI)
+pact-broker can-i-deploy --pacticipant WebShop --version "$GIT_SHA" --to-environment production</code></pre>
+
+        <h2>Consumer test example (illustrative, pact-js style)</h2>
+        <p>Written from the typical shape of the PactV3 API; check the current pact-js documentation for exact names and options before using it.</p>
+        <pre><code>// consumer.pact.test.js  (illustrative)
+const { PactV3, MatchersV3 } = require('@pact-foundation/pact');
+const { like } = MatchersV3;
+const { getProduct } = require('./productClient');   // the consumer's real code
+
+const provider = new PactV3({ consumer: 'WebShop', provider: 'ProductService' });
+
+test('gets a product by id', async () =&gt; {
+  provider
+    .given('product 42 exists')                     // provider state
+    .uponReceiving('a request for product 42')
+    .withRequest({ method: 'GET', path: '/products/42' })
+    .willRespondWith({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: { id: like(42), name: like('Keyboard'), price: like(19.9) },  // types, not exact values
+    });
+
+  await provider.executeTest(async (mockServer) =&gt; {
+    const product = await getProduct(mockServer.url, 42);
+    expect(product.name).toBeDefined();
+  });
+});</code></pre>
+        <p><code>like(...)</code> is a matcher: the contract requires the same <em>type</em>, not the same value, so it does not become a brittle data test.</p>
+
+        <h2>Other approaches to contracts</h2>
+        <h3>OpenAPI / Swagger</h3>
+        <p>The provider publishes an <strong>OpenAPI</strong> specification that describes endpoints and schemas. You can validate real responses against it in API tests, generate clients, and compare two spec versions to detect breaking changes (tools exist for this diffing, for example openapi-diff). This is <em>provider-driven</em>: the spec says what the provider offers, not what each consumer needs. See <a href="api-testing.html">API testing</a>.</p>
+        <h3>JSON Schema validation in API tests</h3>
+        <p>A cheap, powerful first step: assert the structure of the response, not just a few fields.</p>
+        <pre><code>// JavaScript with Ajv
+const Ajv = require('ajv');
+const ajv = new Ajv();
+
+const productSchema = {
+  type: 'object',
+  required: ['id', 'name', 'price'],
+  properties: {
+    id:    { type: 'integer' },
+    name:  { type: 'string', minLength: 1 },
+    price: { type: 'number', minimum: 0 },
+  },
+  additionalProperties: true,     // tolerate new fields
+};
+
+const validate = ajv.compile(productSchema);
+const body = await (await fetch('https://api.example.com/products/42')).json();
+if (!validate(body)) throw new Error(JSON.stringify(validate.errors));</code></pre>
+
+        <h2>What counts as a breaking change?</h2>
+        <table>
+          <tr><th>Usually breaking</th><th>Usually safe (backward compatible)</th></tr>
+          <tr><td>Removing or renaming a response field</td><td>Adding a new optional response field</td></tr>
+          <tr><td>Changing a field type (number to string)</td><td>Adding a new endpoint</td></tr>
+          <tr><td>Making an optional request field required</td><td>Making a required request field optional</td></tr>
+          <tr><td>Changing a status code or error format</td><td>Adding new optional query parameters</td></tr>
+          <tr><td>Removing an endpoint or an enum value that clients send</td><td>Adding an enum value, if consumers tolerate unknown values (not always true!)</td></tr>
+          <tr><td>Tightening validation or changing semantics (units, rounding)</td><td>Loosening validation</td></tr>
+        </table>
+        <p>Strategy: be liberal in what consumers accept (ignore unknown fields), version the API when a breaking change is unavoidable (<code>/v2</code> or a header), keep the old version for a deprecation period and use contracts to learn when nobody uses it any more.</p>
+
+        <h2>Contract vs component vs E2E</h2>
+        <table>
+          <tr><th></th><th>Contract test</th><th>Component / integration test</th><th>End-to-end test</th></tr>
+          <tr><td><strong>Scope</strong></td><td>One consumer-provider interface</td><td>One service, dependencies stubbed or real</td><td>The whole system through the UI/API</td></tr>
+          <tr><td><strong>Speed</strong></td><td>Fast</td><td>Medium</td><td>Slow</td></tr>
+          <tr><td><strong>Needs other services running</strong></td><td>No</td><td>Sometimes</td><td>Yes</td></tr>
+          <tr><td><strong>Finds</strong></td><td>Interface mismatches</td><td>Service logic and wiring bugs</td><td>Journey and configuration problems</td></tr>
+          <tr><td><strong>Does not find</strong></td><td>Business logic, behaviour behind the interface</td><td>Mismatch with real neighbours if they are stubbed</td><td>Cause of failure quickly; precise location</td></tr>
+        </table>
+        <p>Contract tests do <strong>not</strong> check that the provider's logic is right; they check that both sides talk the same language.</p>
+
+        <h2>When to use it, when not</h2>
+        <ul>
+          <li><strong>Good fit:</strong> many services owned by different teams, independent deploys, internal APIs with several consumers, mobile apps calling a backend (old app versions stay in the wild).</li>
+          <li><strong>Poor fit:</strong> a single deployable application (a monolith) with one team; a public API with unknown consumers (use OpenAPI and versioning instead); the team has no appetite for the process overhead of brokers and provider states.</li>
+        </ul>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Writing exact values everywhere instead of matchers, which turns the contract into a brittle data test.</li>
+          <li>Putting every field of the provider in the contract, not only what the consumer uses.</li>
+          <li>Testing business rules through contracts (do that in provider tests).</li>
+          <li>Not wiring <code>can-i-deploy</code> into the pipeline, so the contracts never block anything.</li>
+        </ul>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>A contract test proves two services agree on their interface without running both together.</li>
+          <li>Consumer-driven: consumers record needs, providers verify them, the broker coordinates and <code>can-i-deploy</code> gates releases.</li>
+          <li>OpenAPI and JSON Schema validation are lighter ways to protect the contract.</li>
+          <li>Know what is breaking (removing, renaming, retyping) versus additive.</li>
+        </ul>
+        <p>Docs: <a href="https://docs.pact.io">docs.pact.io</a>. Next: <a href="ci-cd.html">CI/CD</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Teste de Contrato</h1>
+        <p>Um <strong>teste de contrato</strong> verifica se dois softwares separados, normalmente um serviço que chama uma API (o <em>consumidor</em>) e o serviço que a oferece (o <em>provedor</em>), concordam sobre o formato da comunicação: URLs, métodos, headers, códigos de status e a estrutura dos corpos de requisição e resposta.</p>
+
+        <h2>O problema que ele resolve</h2>
+        <p>Em um sistema de microsserviços, o jeito clássico de saber que "o serviço A ainda funciona com o B" é um teste de integração ou end-to-end que sobe vários serviços juntos. Isso é lento, exige um ambiente compartilhado, falha por motivos alheios à sua mudança (deploy de outro time, dados ruins) e avisa tarde. Enquanto isso, um dev do provedor renomeia um campo, todos os testes dele passam, e o consumidor quebra em produção.</p>
+        <p>O teste de contrato antecipa essa verificação e a torna independente: cada lado é testado sozinho contra um contrato escrito e compartilhado.</p>
+
+        <h2>Contratos dirigidos pelo consumidor</h2>
+        <p>No estilo <strong>consumer-driven</strong>, o consumidor declara o que realmente precisa: "quando eu chamo <code>GET /products/42</code> espero 200 e um corpo com <code>id</code>, <code>name</code> e <code>price</code>". O provedor precisa continuar atendendo isso e fica livre para mudar tudo o que os consumidores não usam. Isso diz aos times de provedores exatamente quais mudanças são seguras.</p>
+
+        <h2>Fluxo do Pact (conceitual)</h2>
+        <p>O <strong>Pact</strong> é a ferramenta mais conhecida para isso (bibliotecas para JavaScript, JVM, .NET, Python, Go e mais). O fluxo:</p>
+        <ol>
+          <li><strong>Teste do consumidor:</strong> o teste do consumidor executa o código real do cliente contra um <em>provedor simulado</em> do Pact. As expectativas escritas no teste são gravadas em um <strong>arquivo pact</strong> (JSON).</li>
+          <li><strong>Publicação:</strong> o arquivo pact é publicado em um <strong>broker</strong> (o Pact Broker ou o PactFlow hospedado), versionado por versão do consumidor e branch.</li>
+          <li><strong>Verificação do provedor:</strong> o pipeline do provedor busca os pacts, reproduz cada requisição contra o provedor real (com dados preparados por "provider states") e confere se as respostas batem.</li>
+          <li><strong>Os resultados voltam</strong> ao broker.</li>
+          <li><strong>can-i-deploy:</strong> antes de liberar qualquer lado, um comando da CLI pergunta ao broker se esta versão é compatível com as versões atualmente no ambiente de destino. O pipeline para se não for.</li>
+        </ol>
+        <pre><code># exemplo de portão em um pipeline (CLI do pact-broker)
+pact-broker can-i-deploy --pacticipant WebShop --version "$GIT_SHA" --to-environment production</code></pre>
+
+        <h2>Exemplo de teste de consumidor (ilustrativo, estilo pact-js)</h2>
+        <p>Escrito a partir do formato típico da API PactV3; confira a documentação atual do pact-js para nomes e opções exatos antes de usar.</p>
+        <pre><code>// consumer.pact.test.js  (ilustrativo)
+const { PactV3, MatchersV3 } = require('@pact-foundation/pact');
+const { like } = MatchersV3;
+const { getProduct } = require('./productClient');   // o código real do consumidor
+
+const provider = new PactV3({ consumer: 'WebShop', provider: 'ProductService' });
+
+test('gets a product by id', async () =&gt; {
+  provider
+    .given('product 42 exists')                     // estado do provedor
+    .uponReceiving('a request for product 42')
+    .withRequest({ method: 'GET', path: '/products/42' })
+    .willRespondWith({
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+      body: { id: like(42), name: like('Keyboard'), price: like(19.9) },  // tipos, não valores exatos
+    });
+
+  await provider.executeTest(async (mockServer) =&gt; {
+    const product = await getProduct(mockServer.url, 42);
+    expect(product.name).toBeDefined();
+  });
+});</code></pre>
+        <p><code>like(...)</code> é um matcher: o contrato exige o mesmo <em>tipo</em>, não o mesmo valor, para não virar um teste frágil de dados.</p>
+
+        <h2>Outras abordagens de contrato</h2>
+        <h3>OpenAPI / Swagger</h3>
+        <p>O provedor publica uma especificação <strong>OpenAPI</strong> que descreve endpoints e schemas. Você pode validar respostas reais contra ela em testes de API, gerar clientes e comparar duas versões da spec para detectar mudanças que quebram (existem ferramentas para esse diff, por exemplo o openapi-diff). Isso é <em>dirigido pelo provedor</em>: a spec diz o que o provedor oferece, não o que cada consumidor precisa. Veja <a href="api-testing.html">teste de API</a>.</p>
+        <h3>Validação de JSON Schema em testes de API</h3>
+        <p>Um primeiro passo barato e poderoso: verificar a estrutura da resposta, não só alguns campos.</p>
+        <pre><code>// JavaScript com Ajv
+const Ajv = require('ajv');
+const ajv = new Ajv();
+
+const productSchema = {
+  type: 'object',
+  required: ['id', 'name', 'price'],
+  properties: {
+    id:    { type: 'integer' },
+    name:  { type: 'string', minLength: 1 },
+    price: { type: 'number', minimum: 0 },
+  },
+  additionalProperties: true,     // tolera campos novos
+};
+
+const validate = ajv.compile(productSchema);
+const body = await (await fetch('https://api.example.com/products/42')).json();
+if (!validate(body)) throw new Error(JSON.stringify(validate.errors));</code></pre>
+
+        <h2>O que é uma mudança que quebra (breaking change)?</h2>
+        <table>
+          <tr><th>Normalmente quebra</th><th>Normalmente seguro (retrocompatível)</th></tr>
+          <tr><td>Remover ou renomear um campo da resposta</td><td>Adicionar um novo campo opcional na resposta</td></tr>
+          <tr><td>Mudar o tipo de um campo (número para string)</td><td>Adicionar um novo endpoint</td></tr>
+          <tr><td>Tornar obrigatório um campo opcional da requisição</td><td>Tornar opcional um campo obrigatório da requisição</td></tr>
+          <tr><td>Mudar um código de status ou o formato de erro</td><td>Adicionar novos parâmetros de query opcionais</td></tr>
+          <tr><td>Remover um endpoint ou um valor de enum que clientes enviam</td><td>Adicionar um valor de enum, se os consumidores toleram valores desconhecidos (nem sempre é verdade!)</td></tr>
+          <tr><td>Endurecer a validação ou mudar a semântica (unidades, arredondamento)</td><td>Afrouxar a validação</td></tr>
+        </table>
+        <p>Estratégia: seja liberal no que os consumidores aceitam (ignore campos desconhecidos), versione a API quando uma quebra for inevitável (<code>/v2</code> ou um header), mantenha a versão antiga por um período de descontinuação e use os contratos para saber quando ninguém mais a usa.</p>
+
+        <h2>Contrato vs componente vs E2E</h2>
+        <table>
+          <tr><th></th><th>Teste de contrato</th><th>Teste de componente / integração</th><th>Teste end-to-end</th></tr>
+          <tr><td><strong>Escopo</strong></td><td>Uma interface consumidor-provedor</td><td>Um serviço, dependências simuladas ou reais</td><td>O sistema todo pela UI/API</td></tr>
+          <tr><td><strong>Velocidade</strong></td><td>Rápido</td><td>Média</td><td>Lento</td></tr>
+          <tr><td><strong>Precisa de outros serviços no ar</strong></td><td>Não</td><td>Às vezes</td><td>Sim</td></tr>
+          <tr><td><strong>Encontra</strong></td><td>Incompatibilidades de interface</td><td>Bugs de lógica e integração do serviço</td><td>Problemas de jornada e configuração</td></tr>
+          <tr><td><strong>Não encontra</strong></td><td>Regra de negócio, comportamento por trás da interface</td><td>Incompatibilidade com vizinhos reais, se estiverem simulados</td><td>A causa da falha rapidamente; localização precisa</td></tr>
+        </table>
+        <p>Testes de contrato <strong>não</strong> verificam se a lógica do provedor está certa; verificam se os dois lados falam a mesma língua.</p>
+
+        <h2>Quando usar e quando não</h2>
+        <ul>
+          <li><strong>Bom encaixe:</strong> muitos serviços de times diferentes, deploys independentes, APIs internas com vários consumidores, apps mobile que chamam um backend (versões antigas do app continuam em uso).</li>
+          <li><strong>Mau encaixe:</strong> uma única aplicação implantável (monolito) com um só time; uma API pública com consumidores desconhecidos (use OpenAPI e versionamento); o time não tem apetite para o custo de processo de brokers e provider states.</li>
+        </ul>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Escrever valores exatos em tudo em vez de matchers, o que transforma o contrato em um teste frágil de dados.</li>
+          <li>Colocar todos os campos do provedor no contrato, e não só o que o consumidor usa.</li>
+          <li>Testar regras de negócio por contratos (faça isso nos testes do provedor).</li>
+          <li>Não ligar o <code>can-i-deploy</code> ao pipeline, de modo que os contratos nunca bloqueiam nada.</li>
+        </ul>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>Um teste de contrato prova que dois serviços concordam sobre a interface sem rodar os dois juntos.</li>
+          <li>Consumer-driven: consumidores registram necessidades, provedores verificam, o broker coordena e o <code>can-i-deploy</code> controla os releases.</li>
+          <li>OpenAPI e validação por JSON Schema são formas mais leves de proteger o contrato.</li>
+          <li>Saiba o que quebra (remover, renomear, mudar tipo) e o que é aditivo.</li>
+        </ul>
+        <p>Documentação: <a href="https://docs.pact.io">docs.pact.io</a>. Próximo: <a href="ci-cd.html">CI/CD</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

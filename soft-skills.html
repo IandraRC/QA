@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soft skills &amp; teamwork for QA</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="soft-skills">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>Soft Skills &amp; Working in a Team as QA</h1>
+        <p>Tools and techniques find bugs, but people fix them. A QA's impact depends on how well they communicate, question, negotiate and collaborate. Soft skills are often what separates a good tester from a trusted quality partner.</p>
+
+        <h2>Communication</h2>
+        <ul>
+          <li><strong>Report the problem, not the person.</strong> Write "the discount is applied twice when the coupon is re-entered" instead of "you broke the coupon". Facts, steps, evidence (see <a href="bug-report.html">bug reports</a>).</li>
+          <li><strong>Be clear and concise:</strong> one idea per message, the conclusion first, details after.</li>
+          <li><strong>Give feedback to developers</strong> with curiosity: "I saw X when I did Y; did I misunderstand the expected behaviour?" Praise good work too: "this error handling is solid".</li>
+          <li><strong>Choose the channel:</strong> a quick call or pairing session often solves in 5 minutes what a ticket thread takes two days to do. Then record the outcome in writing.</li>
+          <li><strong>Listen:</strong> developers and the PO know things you do not; ask and let them finish.</li>
+        </ul>
+
+        <h2>Critical thinking and curiosity</h2>
+        <ul>
+          <li>Ask "what if...?" and "what is not being said?" about every requirement.</li>
+          <li>Question requirements early: ambiguous, contradictory, untestable or missing ones are cheaper to fix before coding (see <a href="static-testing.html">static testing</a>).</li>
+          <li>Separate facts, assumptions and opinions. State your assumptions out loud and verify them.</li>
+          <li>Look for patterns: if one bug was found in a module, which similar ones might exist? Why was it not caught earlier?</li>
+        </ul>
+
+        <h2>QA in Scrum ceremonies</h2>
+        <table>
+          <tr><th>Ceremony</th><th>What a QA does</th></tr>
+          <tr><td>Refinement</td><td>Reviews stories for testability; asks about edge cases, error flows and acceptance criteria; flags risks and dependencies; helps size the testing effort</td></tr>
+          <tr><td>Sprint planning</td><td>Includes testing and automation tasks in estimates; checks environments and data are ready; confirms the Definition of Done covers tests</td></tr>
+          <tr><td>Daily</td><td>Shares what is tested, what is blocked and what is at risk, short and specific; asks for early builds instead of waiting for the end of the sprint</td></tr>
+          <tr><td>Review (demo)</td><td>Helps demo and confirm acceptance criteria; reports quality status honestly, including known issues</td></tr>
+          <tr><td>Retrospective</td><td>Brings data (escaped bugs, flaky tests, late changes) and proposes small, concrete improvements; owns follow-up actions</td></tr>
+        </table>
+        <p>Throughout: pair with developers, test as stories become ready (no "mini-waterfall" at the end of the sprint), and treat quality as the whole team's job.</p>
+
+        <h2>Collaborating with devs, PO and UX</h2>
+        <ul>
+          <li><strong>Developers:</strong> agree on unit/API/UI test responsibilities; review each other's tests; ask how the change was implemented to find risky spots.</li>
+          <li><strong>Product Owner:</strong> clarify acceptance criteria and priorities; agree on which known bugs are acceptable; report risk in business terms.</li>
+          <li><strong>UX/design:</strong> check designs for consistency and states (empty, loading, error); see <a href="usability.html">usability</a>.</li>
+          <li><strong>Support/ops:</strong> learn from real customer problems and production incidents to improve tests.</li>
+        </ul>
+
+        <h2>Shift-left and the "three amigos"</h2>
+        <p>Shift-left means involving testing earlier. The "three amigos" meeting brings together business (PO), development and testing before implementation to discuss a story with concrete examples. Each brings a different view: what is needed, how to build it, and how it could fail. The output is shared understanding and examples that become acceptance criteria and tests (see <a href="bdd.html">BDD</a>).</p>
+
+        <h2>Estimating and negotiating under pressure</h2>
+        <ul>
+          <li>Break work into pieces and show what each costs; say "with this time, here is what I can cover and here is what I will not".</li>
+          <li>Offer options, not only "no": reduce scope, test the riskiest areas first, add automation later, release behind a feature flag, ship to a small group first.</li>
+          <li>Make risk visible and let the right person decide. The QA informs; the business accepts the risk.</li>
+          <li>Never silently cut testing and hope. Do not silently work overtime either: it hides the real cost.</li>
+        </ul>
+
+        <h2>Saying no and escalating risk</h2>
+        <ul>
+          <li>You do not have to be the "gatekeeper", but you must give a clear opinion: "My recommendation is not to release, because the payment bug can duplicate charges."</li>
+          <li>Escalate with facts: impact, likelihood, evidence, options, and a deadline for the decision.</li>
+          <li>Escalate early, to the person who can decide, in writing; do it respectfully and without drama.</li>
+          <li>If the decision is to go ahead, record it and help prepare monitoring and rollback.</li>
+        </ul>
+
+        <h2>Situations: good and bad responses</h2>
+        <table>
+          <tr><th>Situation</th><th>Weak response</th><th>Better response</th></tr>
+          <tr><td>Dev says "works on my machine"</td><td>Argue or reopen angrily</td><td>Share exact steps, environment, version and logs; offer to reproduce together</td></tr>
+          <tr><td>Requirement is vague</td><td>Guess and test your own version</td><td>Ask the PO, write examples, get written confirmation</td></tr>
+          <tr><td>Release is tomorrow and many tests remain</td><td>Rush silently or refuse to talk</td><td>Present risk by area, propose priorities and options, let the PO decide</td></tr>
+          <tr><td>You found a critical bug on Friday evening</td><td>Say nothing until Monday, or blame someone</td><td>Notify the owner with evidence and impact; agree on next steps</td></tr>
+          <tr><td>A dev says a bug is "not a bug"</td><td>Insist it is your way</td><td>Check the requirement or ask the PO; if unclear, record the decision</td></tr>
+          <tr><td>You made a mistake (a bug escaped)</td><td>Hide it or blame others</td><td>Admit it, analyse the cause blamelessly, add a test, share the learning</td></tr>
+          <tr><td>You are asked to test something you do not know</td><td>Pretend you know</td><td>Say you need time, ask for a walkthrough, learn and document</td></tr>
+        </table>
+
+        <h2>Remote work and documentation habits</h2>
+        <ul>
+          <li>Over-communicate in writing: status, blockers and decisions in the team channel or ticket.</li>
+          <li>Keep bug reports, test notes and decisions findable; the wiki or ticket is the memory of the team.</li>
+          <li>Record short videos or screenshots to show a problem; use async updates and keep overlapping hours for pairing.</li>
+          <li>Write documentation for the person who will read it in six months, possibly you.</li>
+        </ul>
+
+        <h2>Continuous learning and imposter syndrome</h2>
+        <ul>
+          <li>The field is wide (see the <a href="study-plan.html">study plan</a>); nobody knows everything. Pick a focus each quarter and practise on real projects.</li>
+          <li>Follow communities, read official docs, share what you learn (talks, notes, pairing).</li>
+          <li>Imposter syndrome, the feeling of not being good enough despite evidence, is common in tech. Keep a "wins" log, ask for feedback, and remember that asking questions is a skill, not a weakness. Seek a mentor, and be one for people who are newer than you.</li>
+        </ul>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Seeing developers as opponents; the real opponent is the defect.</li>
+          <li>Reporting bugs with sarcasm or blame.</li>
+          <li>Waiting passively for requirements and builds.</li>
+          <li>Accepting any deadline without making risk visible.</li>
+        </ul>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>Be factual, respectful and curious; focus on problems, not people.</li>
+          <li>Get involved early: refinement, three amigos, pairing.</li>
+          <li>Make risk visible and let decision-makers decide; escalate early with evidence.</li>
+          <li>Document and share; keep learning; imposter feelings are normal.</li>
+        </ul>
+        <p>Next: <a href="roles.html">QA roles &amp; career</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Soft Skills e Trabalho em Equipe como QA</h1>
+        <p>Ferramentas e técnicas encontram bugs, mas são pessoas que os corrigem. O impacto de um QA depende de como ele se comunica, questiona, negocia e colabora. As soft skills costumam ser o que separa um bom testador de um parceiro de qualidade em quem o time confia.</p>
+
+        <h2>Comunicação</h2>
+        <ul>
+          <li><strong>Relate o problema, não a pessoa.</strong> Escreva "o desconto é aplicado duas vezes quando o cupom é digitado de novo" em vez de "você quebrou o cupom". Fatos, passos, evidências (veja <a href="bug-report.html">relato de bug</a>).</li>
+          <li><strong>Seja claro e conciso:</strong> uma ideia por mensagem, a conclusão primeiro, os detalhes depois.</li>
+          <li><strong>Dê feedback aos devs</strong> com curiosidade: "Vi X quando fiz Y; entendi errado o comportamento esperado?" Elogie também: "esse tratamento de erros está sólido".</li>
+          <li><strong>Escolha o canal:</strong> uma chamada rápida ou sessão em pares muitas vezes resolve em 5 minutos o que uma troca de comentários no ticket levaria dois dias. Depois registre o combinado por escrito.</li>
+          <li><strong>Ouça:</strong> desenvolvedores e o PO sabem coisas que você não sabe; pergunte e deixe terminarem de falar.</li>
+        </ul>
+
+        <h2>Pensamento crítico e curiosidade</h2>
+        <ul>
+          <li>Pergunte "e se...?" e "o que não está sendo dito?" sobre cada requisito.</li>
+          <li>Questione requisitos cedo: os ambíguos, contraditórios, não testáveis ou ausentes são mais baratos de corrigir antes da codificação (veja <a href="static-testing.html">teste estático</a>).</li>
+          <li>Separe fatos, suposições e opiniões. Diga suas suposições em voz alta e verifique-as.</li>
+          <li>Procure padrões: se um bug apareceu em um módulo, que outros parecidos podem existir? Por que não foi pego antes?</li>
+        </ul>
+
+        <h2>O QA nas cerimônias do Scrum</h2>
+        <table>
+          <tr><th>Cerimônia</th><th>O que o QA faz</th></tr>
+          <tr><td>Refinamento</td><td>Revisa as histórias quanto à testabilidade; pergunta sobre casos de borda, fluxos de erro e critérios de aceite; sinaliza riscos e dependências; ajuda a dimensionar o esforço de teste</td></tr>
+          <tr><td>Planejamento da sprint</td><td>Inclui tarefas de teste e automação nas estimativas; confere se ambientes e dados estão prontos; confirma que a Definition of Done cobre os testes</td></tr>
+          <tr><td>Daily</td><td>Compartilha o que está sendo testado, o que está bloqueado e o que está em risco, de forma curta e específica; pede builds cedo em vez de esperar o fim da sprint</td></tr>
+          <tr><td>Review (demonstração)</td><td>Ajuda na demo e confirma os critérios de aceite; informa o estado da qualidade com honestidade, incluindo problemas conhecidos</td></tr>
+          <tr><td>Retrospectiva</td><td>Traz dados (bugs escapados, testes instáveis, mudanças tardias) e propõe melhorias pequenas e concretas; acompanha as ações</td></tr>
+        </table>
+        <p>O tempo todo: trabalhe em par com os devs, teste conforme as histórias ficam prontas (sem um "mini-cascata" no fim da sprint) e trate a qualidade como responsabilidade do time inteiro.</p>
+
+        <h2>Colaborando com devs, PO e UX</h2>
+        <ul>
+          <li><strong>Desenvolvedores:</strong> combinem as responsabilidades de testes unitários/API/UI; revisem os testes uns dos outros; pergunte como a mudança foi implementada para achar pontos arriscados.</li>
+          <li><strong>Product Owner:</strong> esclareça critérios de aceite e prioridades; combine quais bugs conhecidos são aceitáveis; reporte risco em termos de negócio.</li>
+          <li><strong>UX/design:</strong> confira consistência e estados (vazio, carregando, erro) dos designs; veja <a href="usability.html">usabilidade</a>.</li>
+          <li><strong>Suporte/operações:</strong> aprenda com problemas reais de clientes e incidentes de produção para melhorar os testes.</li>
+        </ul>
+
+        <h2>Shift-left e os "três amigos"</h2>
+        <p>Shift-left é envolver o teste mais cedo. A reunião dos "três amigos" junta negócio (PO), desenvolvimento e teste antes da implementação para discutir uma história com exemplos concretos. Cada um traz uma visão: o que é necessário, como construir e como pode falhar. O resultado é entendimento compartilhado e exemplos que viram critérios de aceite e testes (veja <a href="bdd.html">BDD</a>).</p>
+
+        <h2>Estimar e negociar sob pressão</h2>
+        <ul>
+          <li>Quebre o trabalho em partes e mostre o custo de cada uma; diga "com este prazo, isto é o que consigo cobrir e isto é o que não vou cobrir".</li>
+          <li>Ofereça opções, não só "não": reduzir escopo, testar primeiro as áreas de maior risco, automatizar depois, liberar atrás de uma feature flag, lançar antes para um grupo pequeno.</li>
+          <li>Torne o risco visível e deixe a pessoa certa decidir. O QA informa; o negócio aceita o risco.</li>
+          <li>Nunca corte testes em silêncio torcendo para dar certo. Também não faça hora extra em silêncio: isso esconde o custo real.</li>
+        </ul>
+
+        <h2>Dizer não e escalar riscos</h2>
+        <ul>
+          <li>Você não precisa ser o "guardião do portão", mas deve dar uma opinião clara: "Minha recomendação é não liberar, porque o bug do pagamento pode duplicar cobranças."</li>
+          <li>Escale com fatos: impacto, probabilidade, evidências, opções e um prazo para a decisão.</li>
+          <li>Escale cedo, para quem pode decidir, por escrito, com respeito e sem drama.</li>
+          <li>Se a decisão for seguir em frente, registre-a e ajude a preparar monitoramento e rollback.</li>
+        </ul>
+
+        <h2>Situações: respostas boas e ruins</h2>
+        <table>
+          <tr><th>Situação</th><th>Resposta fraca</th><th>Resposta melhor</th></tr>
+          <tr><td>O dev diz "na minha máquina funciona"</td><td>Discutir ou reabrir com raiva</td><td>Compartilhar passos exatos, ambiente, versão e logs; propor reproduzir juntos</td></tr>
+          <tr><td>O requisito está vago</td><td>Chutar e testar a sua versão</td><td>Perguntar ao PO, escrever exemplos, obter confirmação por escrito</td></tr>
+          <tr><td>A release é amanhã e faltam muitos testes</td><td>Correr em silêncio ou se recusar a conversar</td><td>Apresentar o risco por área, propor prioridades e opções, deixar o PO decidir</td></tr>
+          <tr><td>Você achou um bug crítico na sexta à noite</td><td>Ficar calado até segunda ou culpar alguém</td><td>Avisar o responsável com evidências e impacto; combinar os próximos passos</td></tr>
+          <tr><td>O dev diz que o bug "não é bug"</td><td>Insistir que é do seu jeito</td><td>Conferir o requisito ou perguntar ao PO; se estiver indefinido, registrar a decisão</td></tr>
+          <tr><td>Você errou (um bug escapou)</td><td>Esconder ou culpar outros</td><td>Admitir, analisar a causa sem buscar culpados, adicionar um teste, compartilhar o aprendizado</td></tr>
+          <tr><td>Pedem para testar algo que você não conhece</td><td>Fingir que sabe</td><td>Dizer que precisa de tempo, pedir uma explicação, aprender e documentar</td></tr>
+        </table>
+
+        <h2>Trabalho remoto e hábitos de documentação</h2>
+        <ul>
+          <li>Comunique mais, por escrito: status, bloqueios e decisões no canal do time ou no ticket.</li>
+          <li>Mantenha relatos de bug, notas de teste e decisões fáceis de achar; a wiki ou o ticket é a memória do time.</li>
+          <li>Grave vídeos curtos ou tire prints para mostrar um problema; use atualizações assíncronas e mantenha horários em comum para trabalhar em par.</li>
+          <li>Escreva a documentação para a pessoa que vai ler daqui a seis meses, possivelmente você.</li>
+        </ul>
+
+        <h2>Aprendizado contínuo e síndrome do impostor</h2>
+        <ul>
+          <li>A área é ampla (veja o <a href="study-plan.html">plano de estudos</a>); ninguém sabe tudo. Escolha um foco a cada trimestre e pratique em projetos reais.</li>
+          <li>Acompanhe comunidades, leia a documentação oficial, compartilhe o que aprende (palestras, notas, sessões em par).</li>
+          <li>A síndrome do impostor, a sensação de não ser bom o bastante apesar das evidências, é comum em tecnologia. Mantenha um registro de "conquistas", peça feedback e lembre que fazer perguntas é uma habilidade, não fraqueza. Procure um mentor e seja um para quem é mais novo que você.</li>
+        </ul>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Ver os desenvolvedores como adversários; o verdadeiro adversário é o defeito.</li>
+          <li>Reportar bugs com sarcasmo ou culpa.</li>
+          <li>Esperar passivamente por requisitos e builds.</li>
+          <li>Aceitar qualquer prazo sem tornar o risco visível.</li>
+        </ul>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>Seja objetivo, respeitoso e curioso; foque nos problemas, não nas pessoas.</li>
+          <li>Participe cedo: refinamento, três amigos, trabalho em par.</li>
+          <li>Torne o risco visível e deixe quem decide decidir; escale cedo e com evidências.</li>
+          <li>Documente e compartilhe; continue aprendendo; sentir-se impostor é normal.</li>
+        </ul>
+        <p>Próximo: <a href="roles.html">papéis e carreira em QA</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

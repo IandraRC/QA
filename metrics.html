@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QA metrics &amp; reporting</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="metrics">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>QA Metrics &amp; Reporting</h1>
+        <p>Metrics turn "I think quality is good" into evidence. Used well, they show risk, progress and where to improve. Used badly, they create fear, gaming and false confidence. A QA must know the main metrics, what each one really tells, and how to communicate them.</p>
+
+        <h2>Test execution metrics</h2>
+        <ul>
+          <li><strong>Execution progress:</strong> executed / planned test cases (e.g. 80 of 120 = 67%).</li>
+          <li><strong>Pass rate:</strong> passed / executed. Always show failed, blocked and not-run counts too.</li>
+          <li><strong>Blocked rate:</strong> tests that could not run (environment, a blocking bug). A high number is a project risk, not a QA failure.</li>
+        </ul>
+
+        <h2>Coverage</h2>
+        <ul>
+          <li><strong>Requirement coverage:</strong> requirements with at least one test / total requirements (traceability).</li>
+          <li><strong>Code coverage:</strong> share of lines, branches or functions executed by tests (from tools such as JaCoCo, Istanbul/nyc, coverage.py).</li>
+          <li><strong>Risk coverage:</strong> are the high-risk areas tested most deeply? (see <a href="risk-based.html">risk-based testing</a>)</li>
+        </ul>
+        <div class="callout"><p><strong>Limit of code coverage:</strong> it shows which code <em>ran</em>, not that it was <em>verified</em>. A test with no assertions can give 100% coverage. Low coverage reveals untested areas; high coverage does not prove quality.</p></div>
+
+        <h2>Defect metrics</h2>
+        <table>
+          <tr><th>Metric</th><th>Meaning</th><th>Formula / example</th></tr>
+          <tr><td>Defect density</td><td>Defects relative to size</td><td>Defects / KLOC, or per feature/story point</td></tr>
+          <tr><td>Defect leakage (escape rate)</td><td>Bugs found after release</td><td>Production bugs / (all bugs found) &times; 100</td></tr>
+          <tr><td>DRE (Defect Removal Efficiency)</td><td>How much the team catches before release</td><td>Bugs found before release / (before + after) &times; 100. Example: 45 before, 5 after = 90%</td></tr>
+          <tr><td>MTTR (mean time to repair/resolve)</td><td>Average time from detection to fix</td><td>Total fix time / number of bugs</td></tr>
+          <tr><td>Reopen rate</td><td>Fixes that did not hold</td><td>Reopened bugs / fixed bugs</td></tr>
+          <tr><td>Defect age</td><td>How long bugs stay open</td><td>Today &minus; opened date; look at the oldest</td></tr>
+          <tr><td>Severity/priority distribution</td><td>Where the risk sits</td><td>Count of open bugs per severity and priority (see <a href="bug-report.html">bug report</a>)</td></tr>
+        </table>
+
+        <h2>Automation metrics</h2>
+        <ul>
+          <li><strong>Flakiness rate:</strong> tests that pass and fail without code changes / total runs or tests. Track it and fix flaky tests fast.</li>
+          <li><strong>Suite runtime:</strong> total time to feedback; slow suites are not run.</li>
+          <li><strong>Automation ROI:</strong> compare cost (building, maintaining, infrastructure) against the manual execution time and bugs saved over time. Simple example: a 30-minute manual check run 200 times is 100 hours, versus the cost of building and maintaining the script.</li>
+          <li><strong>Maintenance effort:</strong> time spent fixing tests instead of finding bugs.</li>
+          <li><strong>Automation share:</strong> useful for context only, never a goal by itself.</li>
+        </ul>
+
+        <h2>Relation to DORA metrics</h2>
+        <p>The DORA research program defines four software-delivery metrics: deployment frequency, lead time for changes, change failure rate and time to restore service (recent versions of the research also discuss rework rate). Quality work directly affects them: good automated tests and fast feedback shorten lead time; fewer escaped bugs lower the change failure rate; good monitoring and rollback plans reduce time to restore. See <a href="ci-cd.html">CI/CD</a> and <a href="observability.html">observability</a>.</p>
+
+        <h2>Vanity metrics and Goodhart's law</h2>
+        <p>Goodhart's law: <em>when a measure becomes a target, it ceases to be a good measure</em>. Examples:</p>
+        <ul>
+          <li>"Number of test cases" encourages many trivial tests.</li>
+          <li>"Bugs found per tester" encourages reporting duplicates and tiny issues, and creates conflict with developers.</li>
+          <li>"100% code coverage target" encourages assertion-free tests.</li>
+          <li>"Zero open bugs" encourages closing bugs without fixing them.</li>
+        </ul>
+        <p>Use metrics to ask questions and to see trends, not to rank people. Prefer a small set that links to decisions: <em>if this number changes, what would we do?</em> If nothing, drop it.</p>
+
+        <h2>Writing a test summary / status report</h2>
+        <p>A good report answers: where are we, what is the risk, what do you need from me? Keep it to one page, with a clear recommendation. Sample (release 1.4, day 7 of 10):</p>
+        <table>
+          <tr><th>Item</th><th>Status</th></tr>
+          <tr><td>Test cases planned / executed</td><td>120 / 96 (80%)</td></tr>
+          <tr><td>Passed / failed / blocked / not run</td><td>82 / 9 / 5 / 24</td></tr>
+          <tr><td>Pass rate of executed</td><td>85% (target 95%)</td></tr>
+          <tr><td>Open bugs by severity</td><td>Blocker 0, Critical 1, High 4, Medium 7, Low 6</td></tr>
+          <tr><td>Fixed this week / reopened</td><td>11 / 1</td></tr>
+          <tr><td>Automated regression</td><td>Green on last run; flakiness 2%</td></tr>
+          <tr><td>Main risks</td><td>Critical bug in reminder e-mails (BUG-231); 5 cases blocked by unstable e-mail sandbox</td></tr>
+          <tr><td>Recommendation</td><td>Not ready yet. Fix BUG-231 and unblock the sandbox; re-evaluate on day 9</td></tr>
+        </table>
+
+        <h2>Dashboards</h2>
+        <ul>
+          <li>Show trends over time (bugs opened vs. closed per week), not only a snapshot.</li>
+          <li>Few charts, each linked to a decision; label scales and sources.</li>
+          <li>Tools: the test management tool, Jira dashboards, Grafana, or the CI's own reports (see <a href="test-management.html">test management</a>).</li>
+          <li>Show context: a pass rate of 100% on 10 trivial tests means nothing.</li>
+        </ul>
+
+        <h2>Severity vs. priority distribution</h2>
+        <p>Severity is the technical impact; priority is the urgency to fix. A report that shows only the total number of open bugs hides what matters. Show the matrix: many low-severity bugs are fine; one open critical bug near a release is not. A trend of rising critical bugs late in the cycle is a strong warning sign.</p>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Reporting numbers without interpretation or recommendation.</li>
+          <li>Using metrics to compare individuals.</li>
+          <li>Measuring only what is easy (test case counts) instead of what is useful.</li>
+          <li>Ignoring the definition: agree how each metric is calculated before tracking it.</li>
+        </ul>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>Choose a few metrics that drive decisions; know the formula of each.</li>
+          <li>Coverage shows what is untested, not that tested things are correct.</li>
+          <li>DRE and escape rate show how well testing protects production.</li>
+          <li>Beware Goodhart's law; never turn a metric into a quota.</li>
+          <li>A good report ends with a risk statement and a recommendation.</li>
+        </ul>
+        <p>Next: <a href="usability.html">usability &amp; UX testing</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Métricas e Relatórios de QA</h1>
+        <p>Métricas transformam "acho que a qualidade está boa" em evidência. Bem usadas, mostram risco, progresso e onde melhorar. Mal usadas, geram medo, manipulação e falsa confiança. O QA precisa conhecer as principais métricas, o que cada uma realmente diz e como comunicá-las.</p>
+
+        <h2>Métricas de execução de testes</h2>
+        <ul>
+          <li><strong>Progresso da execução:</strong> casos executados / planejados (ex.: 80 de 120 = 67%).</li>
+          <li><strong>Taxa de aprovação (pass rate):</strong> passaram / executados. Mostre sempre também falhos, bloqueados e não executados.</li>
+          <li><strong>Taxa de bloqueio:</strong> testes que não puderam rodar (ambiente, bug bloqueante). Um número alto é risco do projeto, não falha do QA.</li>
+        </ul>
+
+        <h2>Cobertura</h2>
+        <ul>
+          <li><strong>Cobertura de requisitos:</strong> requisitos com ao menos um teste / total de requisitos (rastreabilidade).</li>
+          <li><strong>Cobertura de código:</strong> parcela de linhas, branches ou funções executadas pelos testes (ferramentas como JaCoCo, Istanbul/nyc, coverage.py).</li>
+          <li><strong>Cobertura de risco:</strong> as áreas de alto risco são as mais testadas a fundo? (veja <a href="risk-based.html">teste baseado em risco</a>)</li>
+        </ul>
+        <div class="callout"><p><strong>Limite da cobertura de código:</strong> ela mostra qual código <em>rodou</em>, não que foi <em>verificado</em>. Um teste sem asserções pode dar 100% de cobertura. Cobertura baixa revela áreas sem teste; cobertura alta não prova qualidade.</p></div>
+
+        <h2>Métricas de defeitos</h2>
+        <table>
+          <tr><th>Métrica</th><th>Significado</th><th>Fórmula / exemplo</th></tr>
+          <tr><td>Densidade de defeitos</td><td>Defeitos em relação ao tamanho</td><td>Defeitos / KLOC, ou por funcionalidade/story point</td></tr>
+          <tr><td>Vazamento de defeitos (escape rate)</td><td>Bugs achados após a release</td><td>Bugs de produção / (todos os bugs achados) &times; 100</td></tr>
+          <tr><td>DRE (Eficiência de Remoção de Defeitos)</td><td>Quanto o time captura antes da release</td><td>Bugs achados antes / (antes + depois) &times; 100. Exemplo: 45 antes, 5 depois = 90%</td></tr>
+          <tr><td>MTTR (tempo médio de reparo/resolução)</td><td>Tempo médio da detecção à correção</td><td>Tempo total de correção / número de bugs</td></tr>
+          <tr><td>Taxa de reabertura</td><td>Correções que não se sustentaram</td><td>Bugs reabertos / bugs corrigidos</td></tr>
+          <tr><td>Idade do defeito</td><td>Quanto tempo os bugs ficam abertos</td><td>Hoje &minus; data de abertura; olhe os mais antigos</td></tr>
+          <tr><td>Distribuição de severidade/prioridade</td><td>Onde está o risco</td><td>Quantidade de bugs abertos por severidade e prioridade (veja <a href="bug-report.html">relato de bug</a>)</td></tr>
+        </table>
+
+        <h2>Métricas de automação</h2>
+        <ul>
+          <li><strong>Taxa de flakiness (instabilidade):</strong> testes que passam e falham sem mudança de código / total de execuções ou testes. Acompanhe e conserte rápido.</li>
+          <li><strong>Tempo da suíte:</strong> tempo total até o feedback; suítes lentas deixam de ser rodadas.</li>
+          <li><strong>ROI da automação:</strong> compare o custo (construir, manter, infraestrutura) com o tempo de execução manual e os bugs evitados ao longo do tempo. Exemplo simples: uma checagem manual de 30 minutos rodada 200 vezes são 100 horas, contra o custo de construir e manter o script.</li>
+          <li><strong>Esforço de manutenção:</strong> tempo gasto consertando testes em vez de achar bugs.</li>
+          <li><strong>Percentual automatizado:</strong> serve só de contexto, nunca como meta em si.</li>
+        </ul>
+
+        <h2>Relação com as métricas DORA</h2>
+        <p>O programa de pesquisa DORA define quatro métricas de entrega de software: frequência de deploy, lead time de mudanças, taxa de falha de mudanças e tempo para restaurar o serviço (versões recentes da pesquisa também tratam do retrabalho). O trabalho de qualidade as afeta diretamente: bons testes automatizados e feedback rápido reduzem o lead time; menos bugs escapando reduz a taxa de falha de mudanças; bom monitoramento e plano de rollback reduzem o tempo de restauração. Veja <a href="ci-cd.html">CI/CD</a> e <a href="observability.html">observabilidade</a>.</p>
+
+        <h2>Métricas de vaidade e a lei de Goodhart</h2>
+        <p>Lei de Goodhart: <em>quando uma medida vira meta, ela deixa de ser uma boa medida</em>. Exemplos:</p>
+        <ul>
+          <li>"Número de casos de teste" incentiva muitos testes triviais.</li>
+          <li>"Bugs encontrados por testador" incentiva duplicatas e problemas minúsculos, e cria conflito com os desenvolvedores.</li>
+          <li>"Meta de 100% de cobertura" incentiva testes sem asserções.</li>
+          <li>"Zero bugs abertos" incentiva fechar bugs sem corrigir.</li>
+        </ul>
+        <p>Use métricas para fazer perguntas e ver tendências, não para ranquear pessoas. Prefira um conjunto pequeno ligado a decisões: <em>se este número mudar, o que faríamos?</em> Se nada, descarte-o.</p>
+
+        <h2>Escrevendo um relatório de testes / status</h2>
+        <p>Um bom relatório responde: onde estamos, qual o risco, o que você precisa de mim? Mantenha em uma página, com recomendação clara. Exemplo (release 1.4, dia 7 de 10):</p>
+        <table>
+          <tr><th>Item</th><th>Situação</th></tr>
+          <tr><td>Casos planejados / executados</td><td>120 / 96 (80%)</td></tr>
+          <tr><td>Passou / falhou / bloqueado / não executado</td><td>82 / 9 / 5 / 24</td></tr>
+          <tr><td>Taxa de aprovação dos executados</td><td>85% (meta 95%)</td></tr>
+          <tr><td>Bugs abertos por severidade</td><td>Bloqueante 0, Crítico 1, Alto 4, Médio 7, Baixo 6</td></tr>
+          <tr><td>Corrigidos na semana / reabertos</td><td>11 / 1</td></tr>
+          <tr><td>Regressão automatizada</td><td>Verde na última execução; flakiness 2%</td></tr>
+          <tr><td>Principais riscos</td><td>Bug crítico nos e-mails de lembrete (BUG-231); 5 casos bloqueados pela instabilidade do sandbox de e-mail</td></tr>
+          <tr><td>Recomendação</td><td>Ainda não está pronto. Corrigir o BUG-231 e destravar o sandbox; reavaliar no dia 9</td></tr>
+        </table>
+
+        <h2>Dashboards</h2>
+        <ul>
+          <li>Mostre tendências no tempo (bugs abertos x fechados por semana), não só uma foto do momento.</li>
+          <li>Poucos gráficos, cada um ligado a uma decisão; rotule escalas e fontes.</li>
+          <li>Ferramentas: a própria ferramenta de gestão de testes, dashboards do Jira, Grafana ou relatórios do CI (veja <a href="test-management.html">gestão de testes</a>).</li>
+          <li>Mostre contexto: 100% de aprovação em 10 testes triviais não significa nada.</li>
+        </ul>
+
+        <h2>Distribuição de severidade x prioridade</h2>
+        <p>Severidade é o impacto técnico; prioridade é a urgência de corrigir. Um relatório que mostra só o total de bugs abertos esconde o que importa. Mostre a matriz: muitos bugs de baixa severidade são aceitáveis; um bug crítico aberto perto da release não é. Uma tendência de bugs críticos crescendo no fim do ciclo é um forte sinal de alerta.</p>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Reportar números sem interpretação nem recomendação.</li>
+          <li>Usar métricas para comparar pessoas.</li>
+          <li>Medir só o que é fácil (contagem de casos) em vez do que é útil.</li>
+          <li>Ignorar a definição: combine como cada métrica é calculada antes de acompanhá-la.</li>
+        </ul>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>Escolha poucas métricas que movam decisões; conheça a fórmula de cada uma.</li>
+          <li>Cobertura mostra o que não foi testado, não que o testado está correto.</li>
+          <li>DRE e escape rate mostram o quanto o teste protege a produção.</li>
+          <li>Cuidado com a lei de Goodhart; nunca transforme métrica em cota.</li>
+          <li>Um bom relatório termina com uma avaliação de risco e uma recomendação.</li>
+        </ul>
+        <p>Próximo: <a href="usability.html">usabilidade e testes de UX</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

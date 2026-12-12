@@ -11,8 +11,202 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>Security testing</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>Testes de segurança</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>Security Testing for QAs</h1>
+        <p>Security testing looks for ways the system can be abused: reading data you should not see, acting as another user, or breaking the service. A QA is not expected to be a penetration tester, but a QA who knows the basics catches many serious flaws early, when they are cheap to fix.</p>
+
+        <div class="callout"><p><strong>Legal and ethical warning:</strong> only test systems you own or have <em>written authorisation</em> to test. Scanning or attacking someone else's site, even "just to see", can be a crime. Practise on purpose-built vulnerable apps such as <strong>OWASP Juice Shop</strong> or <strong>DVWA</strong> (Damn Vulnerable Web Application) running on your own machine, and on your company's test environment with permission.</p></div>
+
+        <h2>The CIA triad</h2>
+        <ul>
+          <li><strong>Confidentiality:</strong> only authorised people can read the data.</li>
+          <li><strong>Integrity:</strong> data cannot be changed without authorisation, and tampering is detectable.</li>
+          <li><strong>Availability:</strong> the system is there when legitimate users need it.</li>
+        </ul>
+        <p>Every security bug breaks at least one of the three. Ask which one when you write the report.</p>
+
+        <h2>OWASP Top 10 (2021 edition)</h2>
+        <p>OWASP (<a href="https://owasp.org">owasp.org</a>) publishes a list of the most critical web application risks. The 2021 edition is:</p>
+        <ol>
+          <li>A01 Broken Access Control</li>
+          <li>A02 Cryptographic Failures</li>
+          <li>A03 Injection</li>
+          <li>A04 Insecure Design</li>
+          <li>A05 Security Misconfiguration</li>
+          <li>A06 Vulnerable and Outdated Components</li>
+          <li>A07 Identification and Authentication Failures</li>
+          <li>A08 Software and Data Integrity Failures</li>
+          <li>A09 Security Logging and Monitoring Failures</li>
+          <li>A10 Server-Side Request Forgery (SSRF)</li>
+        </ol>
+        <p>A newer edition may have been published since; check owasp.org for the current list. OWASP also has the Web Security Testing Guide (WSTG) and the API Security Top 10, both useful for test ideas.</p>
+
+        <h2>Authentication, session and authorisation tests</h2>
+        <ul>
+          <li><strong>Password policy:</strong> minimum length, no trivially weak passwords, passwords never shown in clear text or returned by the API.</li>
+          <li><strong>Brute force / rate limiting:</strong> after N failed logins is the account or IP slowed or locked? Is the error message the same for "wrong user" and "wrong password" (avoids user enumeration)?</li>
+          <li><strong>Session:</strong> is the session invalidated on logout and on password change? Cookies flagged <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code>? Does the session ID change after login?</li>
+          <li><strong>JWT:</strong> has an expiry (<code>exp</code>); the signature is verified (a token with a changed payload is rejected); no sensitive data in the payload (it is only encoded, not encrypted); the <code>alg: none</code> trick is refused.</li>
+          <li><strong>Authorisation:</strong> being logged in is not the same as being allowed. Test every role against every important function.</li>
+        </ul>
+
+        <h3>Example: IDOR / broken access control</h3>
+        <p>IDOR (Insecure Direct Object Reference) happens when the server trusts an ID from the client without checking ownership. Log in as user A (id 101), then request user B's data:</p>
+<pre><code>GET /api/orders/5002 HTTP/1.1          # order 5002 belongs to user B
+Authorization: Bearer &lt;token of user A&gt;
+
+Expected: 403 Forbidden (or 404)
+Bug:      200 OK with user B's order and address</code></pre>
+        <p>Also try changing <code>/api/users/101/profile</code> to another id, calling admin endpoints with a normal user's token, and using <code>PUT</code>/<code>DELETE</code> on resources that only allow <code>GET</code> for your role. See <a href="api-testing.html">API testing</a>.</p>
+
+        <h2>Injection and XSS</h2>
+        <p>Injection happens when user input is treated as code or a command. Try these <strong>harmless</strong> probes in the fields of <em>your own test site</em>:</p>
+        <table>
+          <tr><th>Attack</th><th>Probe</th><th>Vulnerable if</th></tr>
+          <tr><td>SQL injection</td><td><code>' OR '1'='1</code> in a login/search field, or just a single quote <code>'</code></td><td>Login succeeds without a valid password, or a database error appears. See <a href="sql.html">SQL</a>.</td></tr>
+          <tr><td>Reflected / stored XSS</td><td><code>&lt;script&gt;alert(1)&lt;/script&gt;</code> in a comment or name field</td><td>A popup appears when the page (or another user's page) renders it, instead of showing the text.</td></tr>
+        </table>
+        <p>The fix belongs to developers (parameterised queries, output encoding), but QA finds the missing validation. Also test file upload (type and size limits) and long or special-character inputs.</p>
+
+        <h2>CSRF, headers and data exposure</h2>
+        <ul>
+          <li><strong>CSRF:</strong> a malicious page makes the logged-in user's browser send an unwanted request (e.g. change email). Check that state-changing requests need an anti-CSRF token or <code>SameSite</code> cookies.</li>
+          <li><strong>Security headers</strong> (inspect in <a href="devtools.html">DevTools</a> Network tab): <code>Content-Security-Policy</code> (limits where scripts load from, mitigates XSS), <code>Strict-Transport-Security</code> (HSTS, forces HTTPS), <code>X-Frame-Options</code> or CSP <code>frame-ancestors</code> (against clickjacking), <code>X-Content-Type-Options: nosniff</code>.</li>
+          <li><strong>Sensitive data exposure:</strong> HTTPS everywhere; no passwords, tokens or personal data in URLs, logs or error messages; stack traces hidden in production; API responses return only the fields needed; backups and debug endpoints not public. Related privacy rules (LGPD in Brazil, GDPR in Europe) make this a legal matter too.</li>
+        </ul>
+
+        <h2>SAST, DAST, SCA and pentest</h2>
+        <table>
+          <tr><th>Approach</th><th>What it does</th><th>Examples</th></tr>
+          <tr><td><strong>SAST</strong> (static)</td><td>Analyses source code without running it</td><td>SonarQube, CodeQL, Semgrep</td></tr>
+          <tr><td><strong>DAST</strong> (dynamic)</td><td>Attacks the running application from outside</td><td>OWASP ZAP, Burp Suite</td></tr>
+          <tr><td><strong>SCA</strong> (composition)</td><td>Finds known vulnerabilities in third-party libraries</td><td>Snyk, Dependabot, OWASP Dependency-Check</td></tr>
+          <tr><td><strong>Pentest</strong></td><td>Manual, goal-driven attack by security specialists, with scope and authorisation</td><td>Specialised team or vendor</td></tr>
+        </table>
+        <p><strong>OWASP ZAP</strong> (free) and <strong>Burp Suite Community</strong> work as an intercepting proxy: you browse the app, they record the requests, you modify and replay them, and ZAP can also run automated scans. Automated scanners give false positives and miss logic flaws like IDOR, so results need human review.</p>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Testing only with an admin account, never with low-privilege users.</li>
+          <li>Hiding a button in the UI and calling that "access control": the API must enforce it.</li>
+          <li>Trusting client-side validation only.</li>
+          <li>Running scanners against production or third-party systems without permission.</li>
+          <li>Putting real exploit details or real user data in a public bug report; use restricted visibility.</li>
+        </ul>
+
+        <h2>QA security checklist</h2>
+        <ul>
+          <li>Each role can do only what it should, checked at the API level.</li>
+          <li>Login: rate limiting, generic error messages, secure logout, session expiry.</li>
+          <li>All inputs tolerate quotes, scripts, long text and special characters without errors.</li>
+          <li>HTTPS only; cookies flagged; security headers present.</li>
+          <li>No sensitive data in URLs, logs, errors or API responses.</li>
+          <li>Dependencies scanned (SCA) in the pipeline (see <a href="ci-cd.html">CI/CD</a>).</li>
+        </ul>
+
+        <div class="callout"><p><strong>Key takeaways:</strong> think like an abuser, not a user; test authorisation on every endpoint; know the OWASP Top 10; use ZAP/Burp and SCA tools but verify manually; always have permission.</p></div>
+        <p>Next: <a href="accessibility.html">accessibility testing</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Testes de Segurança para QAs</h1>
+        <p>O teste de segurança procura formas de abusar do sistema: ler dados que não deveria ver, agir como outro usuário ou derrubar o serviço. Espera-se que o QA não seja um pentester, mas um QA que conhece o básico encontra cedo muitas falhas graves, quando são baratas de corrigir.</p>
+
+        <div class="callout"><p><strong>Aviso legal e ético:</strong> teste apenas sistemas que sejam seus ou para os quais você tenha <em>autorização por escrito</em>. Escanear ou atacar o site de outra pessoa, mesmo "só para ver", pode ser crime. Pratique em aplicações vulneráveis feitas para isso, como o <strong>OWASP Juice Shop</strong> ou o <strong>DVWA</strong> (Damn Vulnerable Web Application) rodando na sua própria máquina, e no ambiente de testes da sua empresa com permissão.</p></div>
+
+        <h2>A tríade CIA</h2>
+        <ul>
+          <li><strong>Confidencialidade:</strong> só pessoas autorizadas leem os dados.</li>
+          <li><strong>Integridade:</strong> os dados não podem ser alterados sem autorização, e a adulteração é detectável.</li>
+          <li><strong>Disponibilidade:</strong> o sistema está lá quando os usuários legítimos precisam.</li>
+        </ul>
+        <p>Todo bug de segurança quebra pelo menos um dos três. Pergunte qual deles ao escrever o relatório.</p>
+
+        <h2>OWASP Top 10 (edição 2021)</h2>
+        <p>A OWASP (<a href="https://owasp.org">owasp.org</a>) publica uma lista dos riscos mais críticos em aplicações web. A edição de 2021 é:</p>
+        <ol>
+          <li>A01 Broken Access Control (controle de acesso quebrado)</li>
+          <li>A02 Cryptographic Failures (falhas criptográficas)</li>
+          <li>A03 Injection (injeção)</li>
+          <li>A04 Insecure Design (design inseguro)</li>
+          <li>A05 Security Misconfiguration (configuração incorreta de segurança)</li>
+          <li>A06 Vulnerable and Outdated Components (componentes vulneráveis e desatualizados)</li>
+          <li>A07 Identification and Authentication Failures (falhas de identificação e autenticação)</li>
+          <li>A08 Software and Data Integrity Failures (falhas de integridade de software e dados)</li>
+          <li>A09 Security Logging and Monitoring Failures (falhas de log e monitoramento)</li>
+          <li>A10 Server-Side Request Forgery (SSRF)</li>
+        </ol>
+        <p>Uma edição mais nova pode ter sido publicada depois; confira a lista atual em owasp.org. A OWASP também tem o Web Security Testing Guide (WSTG) e o API Security Top 10, ambos ótimos para ideias de teste.</p>
+
+        <h2>Testes de autenticação, sessão e autorização</h2>
+        <ul>
+          <li><strong>Política de senha:</strong> tamanho mínimo, sem senhas triviais, senha nunca exibida em texto claro nem devolvida pela API.</li>
+          <li><strong>Força bruta / rate limiting:</strong> depois de N logins errados a conta ou o IP é desacelerado ou bloqueado? A mensagem de erro é a mesma para "usuário errado" e "senha errada" (evita enumeração de usuários)?</li>
+          <li><strong>Sessão:</strong> a sessão é invalidada no logout e na troca de senha? Cookies com <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code>? O ID de sessão muda após o login?</li>
+          <li><strong>JWT:</strong> tem expiração (<code>exp</code>); a assinatura é verificada (token com payload alterado é rejeitado); sem dados sensíveis no payload (ele é apenas codificado, não criptografado); o truque <code>alg: none</code> é recusado.</li>
+          <li><strong>Autorização:</strong> estar logado não é o mesmo que ter permissão. Teste cada perfil em cada função importante.</li>
+        </ul>
+
+        <h3>Exemplo: IDOR / controle de acesso quebrado</h3>
+        <p>IDOR (Insecure Direct Object Reference) acontece quando o servidor confia em um ID enviado pelo cliente sem verificar o dono. Entre como o usuário A (id 101) e peça os dados do usuário B:</p>
+<pre><code>GET /api/orders/5002 HTTP/1.1          # o pedido 5002 é do usuário B
+Authorization: Bearer &lt;token do usuário A&gt;
+
+Esperado: 403 Forbidden (ou 404)
+Bug:      200 OK com o pedido e o endereço do usuário B</code></pre>
+        <p>Tente também trocar <code>/api/users/101/profile</code> por outro id, chamar endpoints de admin com o token de um usuário comum e usar <code>PUT</code>/<code>DELETE</code> em recursos que só permitem <code>GET</code> para o seu perfil. Veja <a href="api-testing.html">testes de API</a>.</p>
+
+        <h2>Injeção e XSS</h2>
+        <p>Injeção acontece quando a entrada do usuário é tratada como código ou comando. Tente estes testes <strong>inofensivos</strong> nos campos do <em>seu próprio site de teste</em>:</p>
+        <table>
+          <tr><th>Ataque</th><th>Teste</th><th>Vulnerável se</th></tr>
+          <tr><td>SQL injection</td><td><code>' OR '1'='1</code> em um campo de login/busca, ou só uma aspa simples <code>'</code></td><td>O login funciona sem senha válida, ou aparece um erro de banco de dados. Veja <a href="sql.html">SQL</a>.</td></tr>
+          <tr><td>XSS refletido / armazenado</td><td><code>&lt;script&gt;alert(1)&lt;/script&gt;</code> em um campo de comentário ou nome</td><td>Aparece um popup quando a página (ou a de outro usuário) renderiza, em vez de mostrar o texto.</td></tr>
+        </table>
+        <p>A correção é dos desenvolvedores (queries parametrizadas, codificação de saída), mas o QA encontra a validação que falta. Teste também upload de arquivos (limites de tipo e tamanho) e entradas longas ou com caracteres especiais.</p>
+
+        <h2>CSRF, cabeçalhos e exposição de dados</h2>
+        <ul>
+          <li><strong>CSRF:</strong> uma página maliciosa faz o navegador do usuário logado enviar uma requisição indesejada (ex.: trocar o e-mail). Verifique se requisições que alteram estado exigem token anti-CSRF ou cookies <code>SameSite</code>.</li>
+          <li><strong>Cabeçalhos de segurança</strong> (inspecione na aba Network do <a href="devtools.html">DevTools</a>): <code>Content-Security-Policy</code> (limita de onde scripts carregam, mitiga XSS), <code>Strict-Transport-Security</code> (HSTS, força HTTPS), <code>X-Frame-Options</code> ou o <code>frame-ancestors</code> do CSP (contra clickjacking), <code>X-Content-Type-Options: nosniff</code>.</li>
+          <li><strong>Exposição de dados sensíveis:</strong> HTTPS em tudo; sem senhas, tokens ou dados pessoais em URLs, logs ou mensagens de erro; stack traces escondidos em produção; respostas da API só com os campos necessários; backups e endpoints de debug não públicos. Regras de privacidade (LGPD no Brasil, GDPR na Europa) tornam isso também uma questão legal.</li>
+        </ul>
+
+        <h2>SAST, DAST, SCA e pentest</h2>
+        <table>
+          <tr><th>Abordagem</th><th>O que faz</th><th>Exemplos</th></tr>
+          <tr><td><strong>SAST</strong> (estático)</td><td>Analisa o código-fonte sem executar</td><td>SonarQube, CodeQL, Semgrep</td></tr>
+          <tr><td><strong>DAST</strong> (dinâmico)</td><td>Ataca a aplicação em execução, por fora</td><td>OWASP ZAP, Burp Suite</td></tr>
+          <tr><td><strong>SCA</strong> (composição)</td><td>Encontra vulnerabilidades conhecidas em bibliotecas de terceiros</td><td>Snyk, Dependabot, OWASP Dependency-Check</td></tr>
+          <tr><td><strong>Pentest</strong></td><td>Ataque manual, orientado a objetivos, feito por especialistas, com escopo e autorização</td><td>Time ou fornecedor especializado</td></tr>
+        </table>
+        <p>O <strong>OWASP ZAP</strong> (gratuito) e o <strong>Burp Suite Community</strong> funcionam como proxy interceptador: você navega no app, eles registram as requisições, você as modifica e reenvia, e o ZAP também faz varreduras automáticas. Scanners automáticos geram falsos positivos e não pegam falhas de lógica como IDOR, então os resultados precisam de revisão humana.</p>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Testar só com conta de admin, nunca com usuários de baixo privilégio.</li>
+          <li>Esconder um botão na tela e chamar isso de "controle de acesso": a API é que tem de impor a regra.</li>
+          <li>Confiar apenas na validação do lado do cliente.</li>
+          <li>Rodar scanners em produção ou em sistemas de terceiros sem permissão.</li>
+          <li>Colocar detalhes reais de exploração ou dados reais de usuários em um bug report público; use visibilidade restrita.</li>
+        </ul>
+
+        <h2>Checklist de segurança para QA</h2>
+        <ul>
+          <li>Cada perfil faz só o que deve, verificado no nível da API.</li>
+          <li>Login: rate limiting, mensagens de erro genéricas, logout seguro, expiração de sessão.</li>
+          <li>Todos os campos toleram aspas, scripts, texto longo e caracteres especiais sem erros.</li>
+          <li>Somente HTTPS; cookies com flags; cabeçalhos de segurança presentes.</li>
+          <li>Nenhum dado sensível em URLs, logs, erros ou respostas de API.</li>
+          <li>Dependências verificadas (SCA) no pipeline (veja <a href="ci-cd.html">CI/CD</a>).</li>
+        </ul>
+
+        <div class="callout"><p><strong>Pontos-chave:</strong> pense como quem abusa, não como quem usa; teste a autorização em todo endpoint; conheça o OWASP Top 10; use ZAP/Burp e ferramentas de SCA, mas verifique manualmente; tenha sempre permissão.</p></div>
+        <p>Próximo: <a href="accessibility.html">testes de acessibilidade</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QA jobs & career paths</title>
+  <title>QA jobs &amp; career paths</title>
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
 </head>
@@ -11,8 +11,204 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>QA jobs & career paths</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>Vagas e trilhas de carreira em QA</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>QA Jobs &amp; Career Paths</h1>
+        <p>"QA" is a family of jobs, not one job. Titles vary a lot between companies, so learn what each role really does and which skills it needs. That way you can read a job ad correctly and plan your next step.</p>
+
+        <h2>The main roles</h2>
+        <table>
+          <tr><th>Role</th><th>Day to day</th><th>Skills &amp; tools usually expected</th></tr>
+          <tr><td><strong>Manual QA / tester</strong></td><td>Runs test cases, explores new features, reports bugs, retests fixes</td><td>Test design, bug reports, Jira-like tools, basic SQL and API (Postman), DevTools</td></tr>
+          <tr><td><strong>QA analyst</strong></td><td>Analyzes requirements, writes test cases and plans, tests, reports status</td><td>Requirements analysis, test techniques, documentation, communication</td></tr>
+          <tr><td><strong>QA engineer</strong></td><td>Mix: tests features, automates regression, helps with CI</td><td>One automation tool (Playwright, Cypress, Selenium), Git, API testing, CI basics</td></tr>
+          <tr><td><strong>SDET / automation engineer</strong></td><td>Writes and maintains frameworks, test infrastructure and tooling; reviews code</td><td>Strong programming (Java, Python, JS/TS, C#), design patterns, CI/CD, Docker</td></tr>
+          <tr><td><strong>Performance engineer</strong></td><td>Designs load/stress tests, analyzes bottlenecks, reports capacity</td><td>k6, JMeter or Gatling, monitoring, databases, networking basics</td></tr>
+          <tr><td><strong>Security tester</strong></td><td>Looks for vulnerabilities, runs scanners, supports pentests</td><td>OWASP Top 10, Burp Suite / ZAP, HTTP, authentication</td></tr>
+          <tr><td><strong>Accessibility specialist</strong></td><td>Audits against WCAG, tests with screen readers, advises designers/devs</td><td>WCAG, ARIA, NVDA/VoiceOver, axe</td></tr>
+          <tr><td><strong>Game QA</strong></td><td>Plays builds systematically, reports bugs with video/logs, checks platforms</td><td>Bug reports with evidence, platform knowledge, patience, attention to detail</td></tr>
+          <tr><td><strong>Mobile QA</strong></td><td>Tests apps on devices, OS versions, networks, store rules</td><td>Android/iOS specifics, emulators, Appium or native frameworks</td></tr>
+          <tr><td><strong>Data / ETL tester</strong></td><td>Validates pipelines, reports, data quality and migrations</td><td>Advanced SQL, data-warehouse concepts, scripting</td></tr>
+          <tr><td><strong>AI/ML QA</strong></td><td>Evaluates models and AI features: quality, bias, regressions, prompts</td><td>Evaluation datasets, Python, metrics, domain judgment</td></tr>
+          <tr><td><strong>Test lead / manager</strong></td><td>Plans, estimates, assigns, tracks metrics, talks to stakeholders, coaches</td><td>Test strategy, risk, metrics, people management</td></tr>
+          <tr><td><strong>QA architect</strong></td><td>Defines the quality strategy and tooling across teams</td><td>Broad technical depth, architecture, influence</td></tr>
+          <tr><td><strong>Quality / release engineer</strong></td><td>Owns pipelines, quality gates, environments and release safety</td><td>CI/CD, Docker, cloud, observability</td></tr>
+          <tr><td><strong>Business / UAT analyst</strong></td><td>Validates that the product meets business needs with real users</td><td>Domain knowledge, acceptance criteria, communication</td></tr>
+        </table>
+        <p>See also: <a href="game.html">game testing</a>, <a href="mobile.html">mobile</a>, <a href="performance.html">performance</a>, <a href="security.html">security</a>, <a href="accessibility.html">accessibility</a>, <a href="data-testing.html">data testing</a>, <a href="ai-testing.html">AI testing</a>.</p>
+
+        <div class="callout"><p><strong>Titles are not standards.</strong> One company's "QA analyst" automates with Cypress; another's "QA engineer" only runs manual regression. Always read the responsibilities, not the title.</p></div>
+
+        <h2>Typical career ladder</h2>
+        <table>
+          <tr><th>Level</th><th>What changes</th></tr>
+          <tr><td>Junior</td><td>Executes defined tests, reports bugs well, learns the product and tools, asks good questions</td></tr>
+          <tr><td>Mid (pleno)</td><td>Designs tests independently, owns a feature or area, starts automating, mentors juniors a little</td></tr>
+          <tr><td>Senior</td><td>Defines strategy for a team or product, chooses what to automate, drives quality conversations early (requirements, design), mentors</td></tr>
+          <tr><td>Lead</td><td>Coordinates several people or squads, handles planning, risk and reporting</td></tr>
+          <tr><td>Manager or Principal/Staff</td><td>Two tracks: managing people (manager) or deep technical influence without direct reports (principal/staff/architect)</td></tr>
+        </table>
+        <p>Not everyone wants to manage. A senior individual contributor track exists in many companies, but not all of them, so ask about it in interviews.</p>
+
+        <h2>Common transitions</h2>
+        <ul>
+          <li><strong>QA to SDET:</strong> learn one language well, then build a framework from scratch (see <a href="programming.html">programming</a>, <a href="web-automation.html">web automation</a>, <a href="ci-cd.html">CI/CD</a>).</li>
+          <li><strong>QA to developer:</strong> contribute fixes and tests in the product codebase, learn its architecture, ask devs for pair programming.</li>
+          <li><strong>QA to product/project:</strong> your knowledge of requirements, risk and users transfers well; practice writing acceptance criteria and prioritizing.</li>
+          <li><strong>QA to security:</strong> start with OWASP, practice on intentionally vulnerable apps (see <a href="exercises.html">exercises</a>), then deepen.</li>
+        </ul>
+
+        <h2>Building a portfolio</h2>
+        <ul>
+          <li>A GitHub repository with automated tests (UI with Playwright, API tests, a clear README, CI running them).</li>
+          <li>A repository of test documentation: test plan, test cases, bug reports for a public practice site (see <a href="examples.html">examples</a>).</li>
+          <li>Bug-hunting write-ups: short posts explaining how you found a real bug in a public app and how you would report it. Never publish vulnerabilities in systems you are not authorized to test; use practice targets.</li>
+          <li>Notes or a study site like this one, showing that you can explain what you learn.</li>
+        </ul>
+        <p>Quality beats quantity: two small, clean, well-documented projects are worth more than ten empty repositories.</p>
+
+        <h2>How to read a job ad</h2>
+        <ul>
+          <li>Split requirements into <strong>must have</strong> and <strong>nice to have</strong>. Ads often list every tool the company has ever heard of; applying with 60% of them is normal.</li>
+          <li>"Automation experience" usually means one tool plus the ability to learn others.</li>
+          <li>Look for clues about the real job: "regression", "exploratory", "pipeline", "API", "squad", "Scrum".</li>
+          <li>Ask in the interview how the team tests, what is automated, who owns quality and how bugs are handled.</li>
+        </ul>
+
+        <h2>Brazil, international and remote</h2>
+        <p>In Brazil, the market uses titles such as <em>analista de testes</em>, <em>analista de QA</em> and <em>engenheiro de qualidade</em>; many positions require ISTQB-style vocabulary and CLT or PJ contracts. Remote and international work usually demands solid written English, overlap with the team's time zone, and a stronger technical profile (automation and API). Check the legal and tax implications of each contract type yourself before accepting.</p>
+
+        <h2>CV and LinkedIn for juniors without experience</h2>
+        <ul>
+          <li>Put a "Projects" section first: link to repositories, test documents and write-ups.</li>
+          <li>Describe results, not tasks: "Wrote 25 automated tests running in GitHub Actions" is better than "knowledge of automation".</li>
+          <li>List tools you actually used and can discuss. Do not list a tool you only watched a video about.</li>
+          <li>Use a clear headline ("QA Analyst | API &amp; Web Automation | SQL") and a short summary in the language of the jobs you target.</li>
+          <li>Prior jobs matter: customer support, sales and operations give domain knowledge and user empathy.</li>
+        </ul>
+
+        <h2>Bootcamp, self-study or degree?</h2>
+        <p>There is no single answer. Degrees (computing or related) help with some employers and with fundamentals. Bootcamps offer structure and community but vary in quality; check their outcomes and syllabus. Self-study is cheapest and works if you keep discipline and produce proof (portfolio). Many people combine them. Employers care most about what you can demonstrate.</p>
+
+        <h2>Freelance and crowdtesting</h2>
+        <p>Crowdtesting platforms such as uTest (Applause) and Testbirds pay for per-bug or per-task testing. They are a way to practice on real products and build a track record, but pay and availability vary, so do not rely on them as the only path.</p>
+
+        <h2>First 90 days in a new QA job</h2>
+        <table>
+          <tr><th>Period</th><th>Focus</th></tr>
+          <tr><td>Days 1-30</td><td>Learn the product, users, environments and tools; read existing tests and bugs; meet developers and the product owner; deliver small, safe tasks</td></tr>
+          <tr><td>Days 31-60</td><td>Own testing of a feature; improve one thing (a template, a flaky test, a checklist); ask for feedback</td></tr>
+          <tr><td>Days 61-90</td><td>Propose one measurable improvement (faster regression, better bug triage); share what you learned with the team</td></tr>
+        </table>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>Learn the roles and choose a direction, but stay flexible: skills overlap.</li>
+          <li>A small, real portfolio beats a long list of tools.</li>
+          <li>Read job ads for responsibilities, not titles.</li>
+        </ul>
+        <p>Next: <a href="certifications.html">certifications</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Vagas e Trilhas de Carreira em QA</h1>
+        <p>"QA" é uma família de profissões, não uma só. Os títulos variam muito entre empresas; por isso, entenda o que cada papel realmente faz e quais habilidades exige. Assim você lê uma vaga corretamente e planeja o próximo passo.</p>
+
+        <h2>Os principais papéis</h2>
+        <table>
+          <tr><th>Papel</th><th>Dia a dia</th><th>Habilidades e ferramentas normalmente esperadas</th></tr>
+          <tr><td><strong>QA manual / testador</strong></td><td>Executa casos de teste, explora funcionalidades novas, reporta bugs, reteste correções</td><td>Design de testes, relatos de bug, ferramentas tipo Jira, SQL e API (Postman) básicos, DevTools</td></tr>
+          <tr><td><strong>Analista de QA</strong></td><td>Analisa requisitos, escreve casos e planos de teste, testa, reporta status</td><td>Análise de requisitos, técnicas de teste, documentação, comunicação</td></tr>
+          <tr><td><strong>Engenheiro de QA</strong></td><td>Misto: testa funcionalidades, automatiza regressão, ajuda no CI</td><td>Uma ferramenta de automação (Playwright, Cypress, Selenium), Git, testes de API, noções de CI</td></tr>
+          <tr><td><strong>SDET / engenheiro de automação</strong></td><td>Escreve e mantém frameworks, infraestrutura e ferramentas de teste; revisa código</td><td>Programação sólida (Java, Python, JS/TS, C#), padrões de projeto, CI/CD, Docker</td></tr>
+          <tr><td><strong>Engenheiro de performance</strong></td><td>Desenha testes de carga/estresse, analisa gargalos, reporta capacidade</td><td>k6, JMeter ou Gatling, monitoramento, bancos de dados, noções de redes</td></tr>
+          <tr><td><strong>Testador de segurança</strong></td><td>Busca vulnerabilidades, roda scanners, apoia pentests</td><td>OWASP Top 10, Burp Suite / ZAP, HTTP, autenticação</td></tr>
+          <tr><td><strong>Especialista em acessibilidade</strong></td><td>Audita conforme a WCAG, testa com leitores de tela, orienta designers e devs</td><td>WCAG, ARIA, NVDA/VoiceOver, axe</td></tr>
+          <tr><td><strong>QA de games</strong></td><td>Joga builds de forma sistemática, reporta bugs com vídeo/logs, verifica plataformas</td><td>Relatos com evidência, conhecimento de plataformas, paciência, atenção a detalhes</td></tr>
+          <tr><td><strong>QA mobile</strong></td><td>Testa apps em dispositivos, versões de SO, redes e regras das lojas</td><td>Particularidades de Android/iOS, emuladores, Appium ou frameworks nativos</td></tr>
+          <tr><td><strong>Testador de dados / ETL</strong></td><td>Valida pipelines, relatórios, qualidade de dados e migrações</td><td>SQL avançado, conceitos de data warehouse, scripts</td></tr>
+          <tr><td><strong>QA de IA/ML</strong></td><td>Avalia modelos e funcionalidades de IA: qualidade, viés, regressões, prompts</td><td>Conjuntos de avaliação, Python, métricas, julgamento de domínio</td></tr>
+          <tr><td><strong>Líder / gerente de testes</strong></td><td>Planeja, estima, distribui, acompanha métricas, conversa com stakeholders, orienta o time</td><td>Estratégia de testes, risco, métricas, gestão de pessoas</td></tr>
+          <tr><td><strong>Arquiteto de QA</strong></td><td>Define a estratégia de qualidade e as ferramentas entre times</td><td>Profundidade técnica ampla, arquitetura, influência</td></tr>
+          <tr><td><strong>Engenheiro de qualidade / release</strong></td><td>Cuida de pipelines, quality gates, ambientes e segurança de releases</td><td>CI/CD, Docker, nuvem, observabilidade</td></tr>
+          <tr><td><strong>Analista de negócio / UAT</strong></td><td>Valida com usuários reais se o produto atende às necessidades do negócio</td><td>Conhecimento do domínio, critérios de aceite, comunicação</td></tr>
+        </table>
+        <p>Veja também: <a href="game.html">testes de games</a>, <a href="mobile.html">mobile</a>, <a href="performance.html">performance</a>, <a href="security.html">segurança</a>, <a href="accessibility.html">acessibilidade</a>, <a href="data-testing.html">testes de dados</a>, <a href="ai-testing.html">testes de IA</a>.</p>
+
+        <div class="callout"><p><strong>Título não é padrão.</strong> O "analista de QA" de uma empresa automatiza com Cypress; o "engenheiro de QA" de outra só faz regressão manual. Leia sempre as responsabilidades, não o título.</p></div>
+
+        <h2>Escada de carreira típica</h2>
+        <table>
+          <tr><th>Nível</th><th>O que muda</th></tr>
+          <tr><td>Júnior</td><td>Executa testes já definidos, reporta bugs bem, aprende produto e ferramentas, faz boas perguntas</td></tr>
+          <tr><td>Pleno</td><td>Desenha testes com autonomia, é responsável por uma funcionalidade ou área, começa a automatizar, orienta um pouco os juniores</td></tr>
+          <tr><td>Sênior</td><td>Define a estratégia de um time ou produto, escolhe o que automatizar, leva a conversa sobre qualidade para o início (requisitos, design), orienta pessoas</td></tr>
+          <tr><td>Líder</td><td>Coordena várias pessoas ou squads, cuida de planejamento, risco e relatórios</td></tr>
+          <tr><td>Gerente ou Principal/Staff</td><td>Duas trilhas: gestão de pessoas (gerente) ou influência técnica profunda sem subordinados (principal/staff/arquiteto)</td></tr>
+        </table>
+        <p>Nem todo mundo quer gerenciar. Muitas empresas têm trilha de especialista sênior, mas nem todas; pergunte nas entrevistas.</p>
+
+        <h2>Transições comuns</h2>
+        <ul>
+          <li><strong>QA para SDET:</strong> aprenda bem uma linguagem e construa um framework do zero (veja <a href="programming.html">programação</a>, <a href="web-automation.html">automação web</a>, <a href="ci-cd.html">CI/CD</a>).</li>
+          <li><strong>QA para desenvolvedor:</strong> contribua com correções e testes no código do produto, aprenda a arquitetura, peça pair programming aos devs.</li>
+          <li><strong>QA para produto/projetos:</strong> seu conhecimento de requisitos, risco e usuários aproveita bem; pratique escrever critérios de aceite e priorizar.</li>
+          <li><strong>QA para segurança:</strong> comece pelo OWASP, pratique em aplicações propositalmente vulneráveis (veja <a href="exercises.html">exercícios</a>) e aprofunde depois.</li>
+        </ul>
+
+        <h2>Montando um portfólio</h2>
+        <ul>
+          <li>Um repositório no GitHub com testes automatizados (UI com Playwright, testes de API, README claro, CI rodando os testes).</li>
+          <li>Um repositório de documentação de testes: plano, casos de teste e relatos de bug de um site público de prática (veja <a href="examples.html">exemplos</a>).</li>
+          <li>Textos de caça a bugs: posts curtos explicando como você achou um bug real em um app público e como o reportaria. Nunca publique vulnerabilidades de sistemas que você não tem autorização para testar; use alvos de prática.</li>
+          <li>Anotações ou um site de estudos como este, mostrando que você sabe explicar o que aprende.</li>
+        </ul>
+        <p>Qualidade vence quantidade: dois projetos pequenos, limpos e bem documentados valem mais que dez repositórios vazios.</p>
+
+        <h2>Como ler uma vaga</h2>
+        <ul>
+          <li>Separe requisitos em <strong>obrigatórios</strong> e <strong>diferenciais</strong>. Vagas costumam listar toda ferramenta que a empresa já ouviu falar; candidatar-se com 60% é normal.</li>
+          <li>"Experiência com automação" geralmente significa uma ferramenta mais a capacidade de aprender outras.</li>
+          <li>Procure pistas do trabalho real: "regressão", "exploratório", "pipeline", "API", "squad", "Scrum".</li>
+          <li>Na entrevista, pergunte como o time testa, o que é automatizado, quem é dono da qualidade e como os bugs são tratados.</li>
+        </ul>
+
+        <h2>Brasil, internacional e remoto</h2>
+        <p>No Brasil, o mercado usa títulos como <em>analista de testes</em>, <em>analista de QA</em> e <em>engenheiro de qualidade</em>; muitas vagas pedem o vocabulário do ISTQB e contratos CLT ou PJ. Trabalho remoto e internacional costuma exigir inglês escrito sólido, sobreposição de fuso horário com o time e um perfil técnico mais forte (automação e API). Verifique por conta própria as implicações legais e tributárias de cada tipo de contrato antes de aceitar.</p>
+
+        <h2>Currículo e LinkedIn para júnior sem experiência</h2>
+        <ul>
+          <li>Coloque uma seção "Projetos" no topo: links para repositórios, documentos de teste e textos.</li>
+          <li>Descreva resultados, não tarefas: "Escrevi 25 testes automatizados rodando no GitHub Actions" é melhor que "conhecimento em automação".</li>
+          <li>Liste ferramentas que você realmente usou e consegue discutir. Não liste a que só viu em vídeo.</li>
+          <li>Use um título claro ("Analista de QA | Automação de API e Web | SQL") e um resumo curto na língua das vagas que busca.</li>
+          <li>Empregos anteriores contam: suporte, vendas e operações dão conhecimento de domínio e empatia com o usuário.</li>
+        </ul>
+
+        <h2>Bootcamp, autodidata ou faculdade?</h2>
+        <p>Não há resposta única. A faculdade (computação ou área próxima) ajuda com algumas empresas e com os fundamentos. Bootcamps oferecem estrutura e comunidade, mas a qualidade varia; confira conteúdo e resultados. O autodidatismo é o mais barato e funciona se você mantiver disciplina e gerar provas (portfólio). Muita gente combina os três. Empresas valorizam principalmente o que você consegue demonstrar.</p>
+
+        <h2>Freela e crowdtesting</h2>
+        <p>Plataformas de crowdtesting como uTest (Applause) e Testbirds pagam por bug ou por tarefa. São uma forma de praticar em produtos reais e criar histórico, mas pagamento e disponibilidade variam; não conte com elas como único caminho.</p>
+
+        <h2>Primeiros 90 dias em um novo emprego de QA</h2>
+        <table>
+          <tr><th>Período</th><th>Foco</th></tr>
+          <tr><td>Dias 1-30</td><td>Aprender produto, usuários, ambientes e ferramentas; ler testes e bugs existentes; conhecer devs e o product owner; entregar tarefas pequenas e seguras</td></tr>
+          <tr><td>Dias 31-60</td><td>Assumir o teste de uma funcionalidade; melhorar algo (um template, um teste instável, um checklist); pedir feedback</td></tr>
+          <tr><td>Dias 61-90</td><td>Propor uma melhoria mensurável (regressão mais rápida, triagem de bugs melhor); compartilhar o aprendizado com o time</td></tr>
+        </table>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>Conheça os papéis e escolha uma direção, mas mantenha flexibilidade: as habilidades se sobrepõem.</li>
+          <li>Um portfólio pequeno e real vale mais que uma lista longa de ferramentas.</li>
+          <li>Leia vagas pelas responsabilidades, não pelos títulos.</li>
+        </ul>
+        <p>Próximo: <a href="certifications.html">certificações</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

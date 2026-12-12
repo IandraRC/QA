@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Examples & templates</title>
+  <title>Examples &amp; templates</title>
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
 </head>
@@ -11,8 +11,444 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>Examples & templates</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>Exemplos e modelos</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>Examples &amp; Templates</h1>
+        <p>Copy-paste ready material for your daily work and your portfolio. Adapt every template to your team; a template is a starting point, not a rule. Each section links to the page that explains the topic.</p>
+
+        <h2>1. Bug report</h2>
+        <p>Explained in <a href="bug-report.html">bug report</a>.</p>
+        <h3>Template</h3>
+<pre><code>Title: [Area] Short description of what is wrong
+Environment: browser/OS/device, app version, environment (QA/staging)
+Severity / Priority:
+Preconditions:
+Steps to reproduce:
+  1.
+  2.
+  3.
+Expected result:
+Actual result:
+Reproducibility: always / sometimes (x of y) / once
+Evidence: screenshot, video, logs, request/response
+Notes: workaround, related tickets</code></pre>
+        <h3>Filled example</h3>
+<pre><code>Title: [Checkout] Total is not updated after removing a coupon
+Environment: Chrome 126 / Windows 11, web app v2.4.1, staging
+Severity / Priority: Major / High
+Preconditions: Cart with 2 items (total 100.00); coupon SAVE10 applied (total 90.00)
+Steps to reproduce:
+  1. Open the cart page
+  2. Click "Remove coupon"
+  3. Observe the order total
+Expected result: Total returns to 100.00
+Actual result: Coupon line disappears but total stays 90.00; payment is charged 90.00
+Reproducibility: Always (5 of 5)
+Evidence: video coupon-remove.mp4, network log (POST /cart/coupon returns 200)
+Notes: Reloading the page shows the correct total (100.00)</code></pre>
+
+        <h2>2. Test case template and three examples</h2>
+        <p>See <a href="test-cases.html">test cases</a>.</p>
+        <table>
+          <tr><th>ID</th><th>Title</th><th>Preconditions</th><th>Steps</th><th>Test data</th><th>Expected result</th></tr>
+          <tr><td>TC-001</td><td>Login with valid credentials</td><td>User exists and is active</td><td>1. Open login page. 2. Enter email and password. 3. Click "Sign in".</td><td>user@example.com / valid password</td><td>User lands on dashboard; name appears in header</td></tr>
+          <tr><td>TC-002</td><td>Login with wrong password</td><td>User exists</td><td>1. Open login page. 2. Enter email and a wrong password. 3. Click "Sign in".</td><td>user@example.com / wrong password</td><td>Generic error message; user stays on login page; no session created</td></tr>
+          <tr><td>TC-003</td><td>Age field boundary: 18 accepted, 17 rejected</td><td>Registration form open</td><td>1. Enter age 17, submit. 2. Change to 18, submit.</td><td>17; 18</td><td>17: validation error. 18: accepted</td></tr>
+        </table>
+
+        <h2>3. Test scenarios for a login page</h2>
+        <ul>
+          <li>Valid login, wrong password, unknown user, empty fields.</li>
+          <li>Case sensitivity of email and password; leading/trailing spaces.</li>
+          <li>Account lockout after repeated failures; unlock flow.</li>
+          <li>Forgot password: valid email, unknown email, expired link, reused link.</li>
+          <li>Remember me; session timeout; logout and browser back button.</li>
+          <li>Password field masked; show/hide toggle; paste allowed.</li>
+          <li>SQL/script characters in fields; HTTPS; error messages do not reveal whether the user exists.</li>
+          <li>Keyboard navigation, screen-reader labels, mobile layout, slow network.</li>
+        </ul>
+
+        <h2>4. Exploratory testing charter (session-based)</h2>
+        <p>See <a href="exploratorios.html">exploratory testing</a>.</p>
+<pre><code>Charter: Explore [area/feature]
+        with [resources: data, tools, personas]
+        to discover [information: risks, bugs, questions]
+Time-box: 60-90 minutes
+Tester / Date / Build:
+Notes (what was tested, observations):
+Bugs found:
+Questions / issues:
+Coverage (areas touched, areas not touched):
+Debrief: what to test next</code></pre>
+<pre><code>Example:
+Charter: Explore the cart and coupon feature
+        with expired, stacked and invalid coupons and a slow network
+        to discover pricing and state-consistency problems
+Time-box: 60 minutes
+Bugs found: 2 (coupon removal does not update total; expired coupon accepted at checkout)
+Questions: Can two coupons be combined? Is the rule documented?
+Next: payment with partial coupon on mobile</code></pre>
+
+        <h2>5. One-page test plan</h2>
+        <p>See <a href="test-plan.html">test plan</a>.</p>
+<pre><code>1. Objective and scope (in / out)
+2. Features to be tested and risks (high / medium / low)
+3. Test approach: levels, types, techniques, automation vs manual
+4. Environments, devices, browsers, test data
+5. Entry and exit criteria
+6. Roles and responsibilities
+7. Schedule and milestones
+8. Deliverables: test cases, reports, bug list
+9. Assumptions, dependencies, open questions</code></pre>
+
+        <h2>6. Test summary / status report</h2>
+        <p>See <a href="metrics.html">metrics</a>.</p>
+<pre><code>Release / sprint: ____     Period: ____
+Executive summary (2-3 lines): ready / ready with risks / not ready
+Test execution: planned __ | executed __ | passed __ | failed __ | blocked __
+Defects: opened __ | closed __ | open: critical __ major __ minor __
+Coverage: requirements/user stories covered __%
+Top risks and open issues:
+Not tested / known limitations:
+Recommendation:</code></pre>
+
+        <h2>7. Release readiness (go / no-go) checklist</h2>
+        <ul>
+          <li>All planned tests executed; exit criteria met.</li>
+          <li>No open critical or major defects (or each one accepted by the product owner in writing).</li>
+          <li>Regression and smoke suites green on the release candidate.</li>
+          <li>Non-functional checks done where relevant (performance, security, accessibility).</li>
+          <li>Data migrations and rollbacks tested.</li>
+          <li>Monitoring, alerts and logs ready; rollback plan documented.</li>
+          <li>Release notes and known issues reviewed; stakeholders informed.</li>
+        </ul>
+
+        <h2>8. Regression checklist for a web app</h2>
+        <ul>
+          <li>Sign up, login, logout, password reset.</li>
+          <li>Main business flow end to end (for example search, add to cart, pay).</li>
+          <li>Create, edit, delete of main entities; permission checks by role.</li>
+          <li>Forms and validations; file upload/download.</li>
+          <li>Emails/notifications triggered by key actions.</li>
+          <li>Latest browsers and main mobile viewport.</li>
+          <li>Areas that share code with the changed features; every bug fixed in recent releases.</li>
+        </ul>
+
+        <h2>9. API test checklist</h2>
+        <p>See <a href="api-testing.html">API testing</a>.</p>
+        <ul>
+          <li>Correct status code for success and for each error (400, 401, 403, 404, 409, 500).</li>
+          <li>Response body: fields, types, required values, schema.</li>
+          <li>Headers (content type, cache, CORS) and response time.</li>
+          <li>Authentication and authorization (no token, expired, other user's data).</li>
+          <li>Input validation: missing, wrong type, too long, special characters.</li>
+          <li>Idempotency of PUT/DELETE; duplicate POST behavior.</li>
+          <li>Side effects in the database; pagination, sorting, filtering.</li>
+        </ul>
+
+        <h2>10. Smoke-test checklist</h2>
+        <p>See <a href="regressao.html">regression, smoke and sanity</a>.</p>
+        <ul>
+          <li>Application opens; no console or server errors on load.</li>
+          <li>Login works with a valid user.</li>
+          <li>Main page or dashboard loads with data.</li>
+          <li>One key transaction completes (create and save a record).</li>
+          <li>Connection to database and main integrations is healthy.</li>
+        </ul>
+
+        <h2>11. Acceptance criteria in Gherkin</h2>
+        <p>See <a href="bdd.html">BDD</a>.</p>
+<pre><code>Feature: Coupon at checkout
+  As a customer
+  I want to apply a discount coupon
+  So that I pay less
+
+  Scenario: Valid coupon reduces the total
+    Given my cart total is 100.00
+    When I apply the coupon "SAVE10"
+    Then the total should be 90.00
+
+  Scenario: Expired coupon is rejected
+    Given my cart total is 100.00
+    When I apply the coupon "OLD2020"
+    Then I should see the message "Coupon expired"
+    And the total should remain 100.00</code></pre>
+
+        <h2>12. Defect triage meeting agenda (30 minutes)</h2>
+        <ol>
+          <li>Review new and unassigned defects (QA presents, 10 minutes).</li>
+          <li>Confirm severity and set priority with the product owner.</li>
+          <li>Assign an owner and a target release or sprint.</li>
+          <li>Decide on duplicates, rejects and "won't fix" with a reason.</li>
+          <li>Review blocked and aging defects.</li>
+          <li>Record decisions; send a short summary.</li>
+        </ol>
+
+        <h2>13. Requirement review checklist</h2>
+        <ul>
+          <li>Is it clear, specific and unambiguous (no "fast", "user friendly" without numbers)?</li>
+          <li>Is it testable? What is the expected result?</li>
+          <li>Are limits, error cases and permissions defined?</li>
+          <li>Does it conflict with other requirements?</li>
+          <li>Are non-functional needs stated (performance, security, accessibility)?</li>
+          <li>Are dependencies and data needs known?</li>
+        </ul>
+
+        <h2>14. Postman test script</h2>
+<pre><code>// Tests tab of a request, for example GET /posts/1
+pm.test("Status is 200", function () {
+  pm.response.to.have.status(200);
+});
+
+pm.test("Response time is under 800 ms", function () {
+  pm.expect(pm.response.responseTime).to.be.below(800);
+});
+
+pm.test("Body has expected fields", function () {
+  const body = pm.response.json();
+  pm.expect(body).to.have.property("id", 1);
+  pm.expect(body.title).to.be.a("string").and.not.empty;
+});
+
+// Save a value for the next request
+pm.collectionVariables.set("postId", pm.response.json().id);</code></pre>
+
+        <h2>15. Small Playwright test</h2>
+        <p>See <a href="web-automation.html">web automation</a>.</p>
+<pre><code>import { test, expect } from '@playwright/test';
+
+test('standard user can log in', async ({ page }) =&gt; {
+  await page.goto('https://www.saucedemo.com');
+  await page.getByPlaceholder('Username').fill('standard_user');
+  await page.getByPlaceholder('Password').fill('secret_sauce');
+  await page.getByRole('button', { name: 'Login' }).click();
+  await expect(page).toHaveURL(/inventory/);
+  await expect(page.locator('.inventory_item').first()).toBeVisible();
+});</code></pre>
+        <div class="callout"><p>The credentials above are the public demo credentials displayed on the Sauce Demo page itself. Never put real credentials in test code or in a repository.</p></div>
+
+        <p>Next: <a href="exercises.html">exercises and practice sites</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Exemplos e Templates</h1>
+        <p>Material pronto para copiar e usar no dia a dia e no portfólio. Adapte cada template ao seu time; um template é um ponto de partida, não uma regra. Cada seção aponta para a página que explica o tema.</p>
+
+        <h2>1. Relato de bug</h2>
+        <p>Explicado em <a href="bug-report.html">relato de bug</a>.</p>
+        <h3>Template</h3>
+<pre><code>Título: [Área] Descrição curta do que está errado
+Ambiente: navegador/SO/dispositivo, versão do app, ambiente (QA/homologação)
+Severidade / Prioridade:
+Pré-condições:
+Passos para reproduzir:
+  1.
+  2.
+  3.
+Resultado esperado:
+Resultado atual:
+Reprodutibilidade: sempre / às vezes (x de y) / uma vez
+Evidências: print, vídeo, logs, request/response
+Observações: contorno, tickets relacionados</code></pre>
+        <h3>Exemplo preenchido</h3>
+<pre><code>Título: [Checkout] Total não é atualizado após remover o cupom
+Ambiente: Chrome 126 / Windows 11, app web v2.4.1, homologação
+Severidade / Prioridade: Maior / Alta
+Pré-condições: Carrinho com 2 itens (total 100,00); cupom SAVE10 aplicado (total 90,00)
+Passos para reproduzir:
+  1. Abrir a página do carrinho
+  2. Clicar em "Remover cupom"
+  3. Observar o total do pedido
+Resultado esperado: Total volta para 100,00
+Resultado atual: A linha do cupom some mas o total continua 90,00; o pagamento é cobrado em 90,00
+Reprodutibilidade: Sempre (5 de 5)
+Evidências: vídeo coupon-remove.mp4, log de rede (POST /cart/coupon retorna 200)
+Observações: Recarregar a página mostra o total correto (100,00)</code></pre>
+
+        <h2>2. Template de caso de teste e três exemplos</h2>
+        <p>Veja <a href="test-cases.html">casos de teste</a>.</p>
+        <table>
+          <tr><th>ID</th><th>Título</th><th>Pré-condições</th><th>Passos</th><th>Dados de teste</th><th>Resultado esperado</th></tr>
+          <tr><td>CT-001</td><td>Login com credenciais válidas</td><td>Usuário existe e está ativo</td><td>1. Abrir a página de login. 2. Informar e-mail e senha. 3. Clicar em "Entrar".</td><td>user@example.com / senha válida</td><td>Usuário vai ao painel; nome aparece no cabeçalho</td></tr>
+          <tr><td>CT-002</td><td>Login com senha errada</td><td>Usuário existe</td><td>1. Abrir a página de login. 2. Informar e-mail e uma senha errada. 3. Clicar em "Entrar".</td><td>user@example.com / senha errada</td><td>Mensagem de erro genérica; usuário permanece no login; nenhuma sessão criada</td></tr>
+          <tr><td>CT-003</td><td>Limite do campo idade: 18 aceito, 17 rejeitado</td><td>Formulário de cadastro aberto</td><td>1. Informar idade 17 e enviar. 2. Trocar para 18 e enviar.</td><td>17; 18</td><td>17: erro de validação. 18: aceito</td></tr>
+        </table>
+
+        <h2>3. Cenários de teste para uma página de login</h2>
+        <ul>
+          <li>Login válido, senha errada, usuário desconhecido, campos vazios.</li>
+          <li>Diferença entre maiúsculas/minúsculas em e-mail e senha; espaços no início/fim.</li>
+          <li>Bloqueio de conta após falhas repetidas; fluxo de desbloqueio.</li>
+          <li>Esqueci a senha: e-mail válido, e-mail desconhecido, link expirado, link reutilizado.</li>
+          <li>Lembrar-me; expiração de sessão; logout e botão voltar do navegador.</li>
+          <li>Campo de senha mascarado; botão mostrar/ocultar; colar permitido.</li>
+          <li>Caracteres de SQL/script nos campos; HTTPS; mensagens de erro não revelam se o usuário existe.</li>
+          <li>Navegação por teclado, rótulos para leitor de tela, layout mobile, rede lenta.</li>
+        </ul>
+
+        <h2>4. Charter de teste exploratório (baseado em sessão)</h2>
+        <p>Veja <a href="exploratorios.html">testes exploratórios</a>.</p>
+<pre><code>Charter: Explorar [área/funcionalidade]
+        com [recursos: dados, ferramentas, personas]
+        para descobrir [informação: riscos, bugs, dúvidas]
+Tempo: 60-90 minutos
+Testador / Data / Build:
+Notas (o que foi testado, observações):
+Bugs encontrados:
+Dúvidas / problemas:
+Cobertura (áreas tocadas, áreas não tocadas):
+Debrief: o que testar a seguir</code></pre>
+<pre><code>Exemplo:
+Charter: Explorar o carrinho e a funcionalidade de cupom
+        com cupons expirados, acumulados e inválidos e rede lenta
+        para descobrir problemas de preço e de consistência de estado
+Tempo: 60 minutos
+Bugs encontrados: 2 (remover cupom não atualiza o total; cupom expirado aceito no checkout)
+Dúvidas: Dois cupons podem ser combinados? A regra está documentada?
+Próximo: pagamento com cupom parcial no mobile</code></pre>
+
+        <h2>5. Plano de teste de uma página</h2>
+        <p>Veja <a href="test-plan.html">plano de teste</a>.</p>
+<pre><code>1. Objetivo e escopo (dentro / fora)
+2. Funcionalidades a testar e riscos (alto / médio / baixo)
+3. Abordagem: níveis, tipos, técnicas, automação vs manual
+4. Ambientes, dispositivos, navegadores, dados de teste
+5. Critérios de entrada e de saída
+6. Papéis e responsabilidades
+7. Cronograma e marcos
+8. Entregas: casos de teste, relatórios, lista de bugs
+9. Premissas, dependências, perguntas em aberto</code></pre>
+
+        <h2>6. Relatório de resumo / status de testes</h2>
+        <p>Veja <a href="metrics.html">métricas</a>.</p>
+<pre><code>Release / sprint: ____     Período: ____
+Resumo executivo (2-3 linhas): pronto / pronto com riscos / não pronto
+Execução: planejados __ | executados __ | passaram __ | falharam __ | bloqueados __
+Defeitos: abertos __ | fechados __ | em aberto: críticos __ maiores __ menores __
+Cobertura: requisitos/histórias cobertos __%
+Principais riscos e pendências:
+Não testado / limitações conhecidas:
+Recomendação:</code></pre>
+
+        <h2>7. Checklist de prontidão para release (go / no-go)</h2>
+        <ul>
+          <li>Todos os testes planejados executados; critérios de saída atendidos.</li>
+          <li>Nenhum defeito crítico ou maior em aberto (ou cada um aceito por escrito pelo product owner).</li>
+          <li>Suítes de regressão e smoke verdes no release candidate.</li>
+          <li>Verificações não funcionais feitas quando relevante (performance, segurança, acessibilidade).</li>
+          <li>Migrações de dados e rollback testados.</li>
+          <li>Monitoramento, alertas e logs prontos; plano de rollback documentado.</li>
+          <li>Release notes e problemas conhecidos revisados; stakeholders informados.</li>
+        </ul>
+
+        <h2>8. Checklist de regressão para app web</h2>
+        <ul>
+          <li>Cadastro, login, logout, recuperação de senha.</li>
+          <li>Fluxo principal do negócio de ponta a ponta (por exemplo buscar, adicionar ao carrinho, pagar).</li>
+          <li>Criar, editar e excluir as principais entidades; verificação de permissões por perfil.</li>
+          <li>Formulários e validações; upload/download de arquivos.</li>
+          <li>E-mails/notificações disparados por ações-chave.</li>
+          <li>Navegadores mais recentes e viewport mobile principal.</li>
+          <li>Áreas que compartilham código com as funcionalidades alteradas; todo bug corrigido em releases recentes.</li>
+        </ul>
+
+        <h2>9. Checklist de teste de API</h2>
+        <p>Veja <a href="api-testing.html">testes de API</a>.</p>
+        <ul>
+          <li>Status code correto para sucesso e para cada erro (400, 401, 403, 404, 409, 500).</li>
+          <li>Corpo da resposta: campos, tipos, valores obrigatórios, schema.</li>
+          <li>Headers (content type, cache, CORS) e tempo de resposta.</li>
+          <li>Autenticação e autorização (sem token, expirado, dados de outro usuário).</li>
+          <li>Validação de entrada: ausente, tipo errado, muito longo, caracteres especiais.</li>
+          <li>Idempotência de PUT/DELETE; comportamento de POST duplicado.</li>
+          <li>Efeitos colaterais no banco; paginação, ordenação, filtros.</li>
+        </ul>
+
+        <h2>10. Checklist de smoke test</h2>
+        <p>Veja <a href="regressao.html">regressão, smoke e sanity</a>.</p>
+        <ul>
+          <li>A aplicação abre; sem erros de console ou de servidor ao carregar.</li>
+          <li>Login funciona com um usuário válido.</li>
+          <li>A página principal ou o painel carrega com dados.</li>
+          <li>Uma transação-chave é concluída (criar e salvar um registro).</li>
+          <li>Conexão com o banco e as principais integrações está saudável.</li>
+        </ul>
+
+        <h2>11. Critérios de aceite em Gherkin</h2>
+        <p>Veja <a href="bdd.html">BDD</a>.</p>
+<pre><code>Funcionalidade: Cupom no checkout
+  Como cliente
+  Quero aplicar um cupom de desconto
+  Para pagar menos
+
+  Cenário: Cupom válido reduz o total
+    Dado que o total do meu carrinho é 100,00
+    Quando eu aplico o cupom "SAVE10"
+    Então o total deve ser 90,00
+
+  Cenário: Cupom expirado é rejeitado
+    Dado que o total do meu carrinho é 100,00
+    Quando eu aplico o cupom "OLD2020"
+    Então devo ver a mensagem "Cupom expirado"
+    E o total deve continuar 100,00</code></pre>
+
+        <h2>12. Pauta de reunião de triagem de defeitos (30 minutos)</h2>
+        <ol>
+          <li>Revisar defeitos novos e sem responsável (QA apresenta, 10 minutos).</li>
+          <li>Confirmar severidade e definir prioridade com o product owner.</li>
+          <li>Atribuir responsável e release ou sprint alvo.</li>
+          <li>Decidir duplicados, rejeitados e "não será corrigido" com justificativa.</li>
+          <li>Revisar defeitos bloqueados e antigos.</li>
+          <li>Registrar decisões; enviar um resumo curto.</li>
+        </ol>
+
+        <h2>13. Checklist de revisão de requisitos</h2>
+        <ul>
+          <li>Está claro, específico e sem ambiguidade (sem "rápido" ou "amigável" sem números)?</li>
+          <li>É testável? Qual é o resultado esperado?</li>
+          <li>Limites, casos de erro e permissões estão definidos?</li>
+          <li>Entra em conflito com outros requisitos?</li>
+          <li>Necessidades não funcionais estão descritas (performance, segurança, acessibilidade)?</li>
+          <li>Dependências e necessidades de dados são conhecidas?</li>
+        </ul>
+
+        <h2>14. Script de teste no Postman</h2>
+<pre><code>// Aba Tests de uma requisição, por exemplo GET /posts/1
+pm.test("Status is 200", function () {
+  pm.response.to.have.status(200);
+});
+
+pm.test("Response time is under 800 ms", function () {
+  pm.expect(pm.response.responseTime).to.be.below(800);
+});
+
+pm.test("Body has expected fields", function () {
+  const body = pm.response.json();
+  pm.expect(body).to.have.property("id", 1);
+  pm.expect(body.title).to.be.a("string").and.not.empty;
+});
+
+// Guardar um valor para a próxima requisição
+pm.collectionVariables.set("postId", pm.response.json().id);</code></pre>
+
+        <h2>15. Pequeno teste em Playwright</h2>
+        <p>Veja <a href="web-automation.html">automação web</a>.</p>
+<pre><code>import { test, expect } from '@playwright/test';
+
+test('standard user can log in', async ({ page }) =&gt; {
+  await page.goto('https://www.saucedemo.com');
+  await page.getByPlaceholder('Username').fill('standard_user');
+  await page.getByPlaceholder('Password').fill('secret_sauce');
+  await page.getByRole('button', { name: 'Login' }).click();
+  await expect(page).toHaveURL(/inventory/);
+  await expect(page.locator('.inventory_item').first()).toBeVisible();
+});</code></pre>
+        <div class="callout"><p>As credenciais acima são as credenciais públicas de demonstração exibidas na própria página do Sauce Demo. Nunca coloque credenciais reais em código de teste ou em repositório.</p></div>
+
+        <p>Próximo: <a href="exercises.html">exercícios e sites de prática</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

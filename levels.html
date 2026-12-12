@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Test levels & the pyramid</title>
+  <title>Test levels &amp; the test pyramid</title>
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
 </head>
@@ -11,8 +11,142 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>Test levels & the pyramid</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>Níveis de teste e a pirâmide</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>Test Levels &amp; the Test Pyramid</h1>
+        <p>A test level is a group of test activities organised around the same stage of the software: from a single function up to the whole product in the hands of the customer. Knowing the levels tells you where a bug should have been caught, who should catch it, and how expensive it is to catch it late.</p>
+
+        <h2>The four classic levels</h2>
+        <table>
+          <tr><th>Level</th><th>What is tested</th><th>Typical owner</th><th>Speed / cost</th></tr>
+          <tr><td><strong>Unit (component)</strong></td><td>One function, class or component in isolation.</td><td>Developers</td><td>Milliseconds, very cheap</td></tr>
+          <tr><td><strong>Integration</strong></td><td>Interaction between components, modules, services, database, third parties.</td><td>Developers and QA together</td><td>Seconds, moderate</td></tr>
+          <tr><td><strong>System</strong></td><td>The complete, integrated product against the requirements, end to end, in a production-like environment.</td><td>QA / test team</td><td>Seconds to minutes, expensive</td></tr>
+          <tr><td><strong>Acceptance</strong></td><td>Does it meet the business need and is it ready for use or release?</td><td>Business, product owner, users, with QA support</td><td>Slowest, involves people</td></tr>
+        </table>
+
+        <h3>Acceptance testing flavours</h3>
+        <ul>
+          <li><strong>UAT (user acceptance testing):</strong> real users or their representatives check the system supports their work.</li>
+          <li><strong>Operational acceptance:</strong> backup, restore, monitoring, maintenance procedures.</li>
+          <li><strong>Contractual / regulatory acceptance:</strong> criteria written in a contract or required by law.</li>
+          <li><strong>Alpha testing:</strong> done by internal staff or a selected group, at the developing organisation's site, before release.</li>
+          <li><strong>Beta testing:</strong> done by real external users in their own environment, to collect feedback and find problems that the lab missed.</li>
+        </ul>
+
+        <h2>Test pyramid, trophy and ice-cream cone</h2>
+        <p>The <strong>test pyramid</strong> (Mike Cohn) recommends many fast unit tests at the base, fewer integration/service tests in the middle, and only a few slow UI end-to-end tests at the top. The reason is feedback speed and stability: UI tests are slow, brittle and hard to debug.</p>
+        <p>The <strong>testing trophy</strong> (popularised in the front-end community) puts the weight on integration tests, with static analysis at the base and a small number of unit and E2E tests; the argument is that integration tests give the best confidence per unit of cost. Both shapes agree on one thing: avoid relying mainly on slow UI tests.</p>
+        <p>The <strong>ice-cream cone</strong> is the anti-pattern: few unit tests, many slow UI tests, and a large layer of manual testing on top. Symptoms: builds that take hours, flaky tests, bugs found late. Teams usually end up there when automation is added by QA after development, only through the UI.</p>
+
+        <div class="callout"><p>The exact proportions are a guideline, not a law. What matters: push each check to the lowest level that can detect the problem.</p></div>
+
+        <h2>One feature across all levels: "apply a discount coupon"</h2>
+        <table>
+          <tr><th>Level</th><th>Example test</th></tr>
+          <tr><td>Unit</td><td><code>calculateDiscount(100, "SAVE10")</code> returns 10; expired coupon throws an error; percentage over 100 is rejected.</td></tr>
+          <tr><td>Integration</td><td>The cart service calls the coupon service and the database: coupon marked as used after a valid order; API returns 422 for an unknown code.</td></tr>
+          <tr><td>System</td><td>In a browser: add item, enter coupon, total changes, pay, confirmation e-mail shows the discounted price.</td></tr>
+          <tr><td>Acceptance</td><td>The marketing team runs the real campaign scenario in staging and confirms the rules match what they planned.</td></tr>
+        </table>
+
+        <h2>Test doubles</h2>
+        <p>To test a component in isolation you replace its collaborators (database, payment gateway, e-mail service) with test doubles:</p>
+        <table>
+          <tr><th>Double</th><th>What it does</th><th>Example</th></tr>
+          <tr><td><strong>Stub</strong></td><td>Returns canned answers; no logic, no verification.</td><td>A currency service stub that always returns 5.00.</td></tr>
+          <tr><td><strong>Mock</strong></td><td>Pre-programmed with expectations; you verify it was called as expected.</td><td>Assert that <code>sendEmail</code> was called once with the user's address.</td></tr>
+          <tr><td><strong>Fake</strong></td><td>A simplified but working implementation.</td><td>An in-memory database instead of PostgreSQL.</td></tr>
+          <tr><td><strong>Spy</strong></td><td>A real or stub object that records how it was used.</td><td>Count how many times a retry happened.</td></tr>
+        </table>
+        <p>Beware of over-mocking: if everything is mocked, the test passes while the real integration is broken. That is why integration and <a href="contract-testing.html">contract tests</a> exist.</p>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Testing business rules through the UI when a unit or API test would do.</li>
+          <li>Skipping the integration level and discovering interface mismatches only in system testing.</li>
+          <li>Treating UAT as the place to find ordinary bugs; it should confirm fitness for the business.</li>
+          <li>QA working alone at the top of the pyramid instead of helping developers with the lower levels.</li>
+        </ul>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>Unit, integration, system, acceptance: each answers a different question.</li>
+          <li>Prefer many fast low-level tests and few slow end-to-end ones; avoid the ice-cream cone.</li>
+          <li>Use doubles for isolation, but verify the real integrations somewhere.</li>
+          <li>The QA's job includes shaping the levels, not only running the top one.</li>
+        </ul>
+        <p>Next: <a href="quality-models.html">quality models</a>. See also <a href="api-testing.html">API testing</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Níveis de Teste e a Pirâmide de Testes</h1>
+        <p>Um nível de teste é um grupo de atividades de teste organizado em torno da mesma etapa do software: de uma única função até o produto completo nas mãos do cliente. Conhecer os níveis diz onde um bug deveria ter sido pego, quem deveria pegá-lo e quanto custa pegá-lo tarde.</p>
+
+        <h2>Os quatro níveis clássicos</h2>
+        <table>
+          <tr><th>Nível</th><th>O que é testado</th><th>Responsável típico</th><th>Velocidade / custo</th></tr>
+          <tr><td><strong>Unitário (componente)</strong></td><td>Uma função, classe ou componente isolado.</td><td>Desenvolvedores</td><td>Milissegundos, muito barato</td></tr>
+          <tr><td><strong>Integração</strong></td><td>Interação entre componentes, módulos, serviços, banco de dados e terceiros.</td><td>Devs e QA juntos</td><td>Segundos, custo moderado</td></tr>
+          <tr><td><strong>Sistema</strong></td><td>O produto completo e integrado contra os requisitos, de ponta a ponta, em ambiente parecido com produção.</td><td>QA / time de testes</td><td>Segundos a minutos, caro</td></tr>
+          <tr><td><strong>Aceite</strong></td><td>Atende à necessidade do negócio e está pronto para uso ou release?</td><td>Negócio, product owner, usuários, com apoio do QA</td><td>Mais lento, envolve pessoas</td></tr>
+        </table>
+
+        <h3>Tipos de teste de aceite</h3>
+        <ul>
+          <li><strong>UAT (teste de aceite do usuário):</strong> usuários reais ou seus representantes verificam se o sistema apoia o trabalho deles.</li>
+          <li><strong>Aceite operacional:</strong> backup, restauração, monitoramento, procedimentos de manutenção.</li>
+          <li><strong>Aceite contratual / regulatório:</strong> critérios escritos em contrato ou exigidos por lei.</li>
+          <li><strong>Teste alfa:</strong> feito por funcionários internos ou um grupo selecionado, nas instalações da organização que desenvolve, antes do lançamento.</li>
+          <li><strong>Teste beta:</strong> feito por usuários externos reais, no ambiente deles, para coletar feedback e achar problemas que o laboratório não viu.</li>
+        </ul>
+
+        <h2>Pirâmide, troféu e casquinha de sorvete</h2>
+        <p>A <strong>pirâmide de testes</strong> (Mike Cohn) recomenda muitos testes unitários rápidos na base, menos testes de integração/serviço no meio e apenas alguns testes E2E de UI, lentos, no topo. O motivo é velocidade de feedback e estabilidade: testes de UI são lentos, frágeis e difíceis de depurar.</p>
+        <p>O <strong>troféu de testes</strong> (popularizado na comunidade front-end) coloca o peso nos testes de integração, com análise estática na base e poucos testes unitários e E2E; o argumento é que testes de integração dão a melhor confiança por custo. As duas formas concordam em um ponto: evite depender principalmente de testes lentos de UI.</p>
+        <p>O <strong>cone de sorvete</strong> é o antipadrão: poucos testes unitários, muitos testes de UI lentos e uma camada grande de teste manual por cima. Sintomas: builds que levam horas, testes instáveis, bugs achados tarde. Times costumam cair nele quando a automação é feita pelo QA depois do desenvolvimento, só pela UI.</p>
+
+        <div class="callout"><p>As proporções exatas são uma orientação, não uma lei. O que importa: leve cada verificação para o nível mais baixo que consegue detectar o problema.</p></div>
+
+        <h2>Uma funcionalidade em todos os níveis: "aplicar cupom de desconto"</h2>
+        <table>
+          <tr><th>Nível</th><th>Exemplo de teste</th></tr>
+          <tr><td>Unitário</td><td><code>calculateDiscount(100, "SAVE10")</code> retorna 10; cupom expirado lança erro; percentual acima de 100 é rejeitado.</td></tr>
+          <tr><td>Integração</td><td>O serviço de carrinho chama o serviço de cupons e o banco: cupom marcado como usado após pedido válido; a API retorna 422 para código desconhecido.</td></tr>
+          <tr><td>Sistema</td><td>No navegador: adiciona item, digita o cupom, o total muda, paga, o e-mail de confirmação mostra o preço com desconto.</td></tr>
+          <tr><td>Aceite</td><td>O time de marketing roda o cenário real da campanha em staging e confirma que as regras são as que planejaram.</td></tr>
+        </table>
+
+        <h2>Test doubles (dublês de teste)</h2>
+        <p>Para testar um componente isoladamente, você troca seus colaboradores (banco, gateway de pagamento, serviço de e-mail) por dublês:</p>
+        <table>
+          <tr><th>Dublê</th><th>O que faz</th><th>Exemplo</th></tr>
+          <tr><td><strong>Stub</strong></td><td>Devolve respostas prontas; sem lógica, sem verificação.</td><td>Um stub de câmbio que sempre retorna 5,00.</td></tr>
+          <tr><td><strong>Mock</strong></td><td>Programado com expectativas; você verifica se foi chamado como esperado.</td><td>Verificar que <code>sendEmail</code> foi chamado uma vez com o endereço do usuário.</td></tr>
+          <tr><td><strong>Fake</strong></td><td>Implementação simplificada, porém funcional.</td><td>Um banco em memória no lugar do PostgreSQL.</td></tr>
+          <tr><td><strong>Spy</strong></td><td>Objeto real ou stub que registra como foi usado.</td><td>Contar quantas vezes houve retentativa.</td></tr>
+        </table>
+        <p>Cuidado com o excesso de mocks: se tudo é simulado, o teste passa enquanto a integração real está quebrada. Por isso existem testes de integração e <a href="contract-testing.html">de contrato</a>.</p>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Testar regra de negócio pela UI quando um teste unitário ou de API resolveria.</li>
+          <li>Pular o nível de integração e só descobrir incompatibilidades de interface no teste de sistema.</li>
+          <li>Usar o UAT para achar bugs comuns; ele deve confirmar a adequação ao negócio.</li>
+          <li>QA trabalhando sozinho no topo da pirâmide em vez de ajudar os devs nos níveis baixos.</li>
+        </ul>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>Unitário, integração, sistema, aceite: cada um responde a uma pergunta diferente.</li>
+          <li>Prefira muitos testes rápidos de baixo nível e poucos E2E lentos; evite o cone de sorvete.</li>
+          <li>Use dublês para isolar, mas verifique as integrações reais em algum lugar.</li>
+          <li>O trabalho do QA inclui moldar os níveis, não só rodar o do topo.</li>
+        </ul>
+        <p>Próximo: <a href="quality-models.html">modelos de qualidade</a>. Veja também <a href="api-testing.html">teste de API</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

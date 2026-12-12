@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docker &amp; cloud basics</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="docker-cloud">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>Docker &amp; Cloud Basics for QA</h1>
+        <p>Modern applications run in containers and in the cloud. A QA who can start an environment with one command, run tests in a clean container and understand where the system is hosted is far more independent and productive.</p>
+
+        <h2>Why testers need it</h2>
+        <ul>
+          <li>Spin up the app, database and dependencies locally in minutes, with the exact version you need to test.</li>
+          <li>Get a <strong>clean, reproducible</strong> environment: no "works on my machine".</li>
+          <li>Run test runners and browsers in CI with the same setup as locally.</li>
+          <li>Reproduce bugs with a specific version of a service or database.</li>
+          <li>Understand deployment topics (staging, regions, secrets) when discussing bugs with DevOps.</li>
+        </ul>
+
+        <h2>Containers vs virtual machines</h2>
+        <table>
+          <tr><th></th><th>Virtual machine</th><th>Container</th></tr>
+          <tr><td><strong>Includes</strong></td><td>A full guest operating system</td><td>The app and its dependencies; shares the host OS kernel</td></tr>
+          <tr><td><strong>Size / start</strong></td><td>Gigabytes, slower to start</td><td>Usually much smaller, starts in seconds</td></tr>
+          <tr><td><strong>Isolation</strong></td><td>Stronger</td><td>Good, but lighter</td></tr>
+          <tr><td><strong>Typical use</strong></td><td>Different OS, legacy systems</td><td>Microservices, test environments, CI jobs</td></tr>
+        </table>
+
+        <h2>Core Docker concepts</h2>
+        <ul>
+          <li><strong>Image:</strong> a read-only template (app + dependencies), built from a <code>Dockerfile</code> or pulled from a registry such as Docker Hub.</li>
+          <li><strong>Container:</strong> a running instance of an image.</li>
+          <li><strong>Volume:</strong> storage that survives after the container is removed (database files, for example).</li>
+          <li><strong>Network:</strong> lets containers talk to each other by service name.</li>
+          <li><strong>Port mapping:</strong> <code>-p 8080:80</code> exposes container port 80 on host port 8080.</li>
+        </ul>
+
+        <h2>Essential commands</h2>
+<pre><code>docker pull postgres:16            # download an image
+docker run -d --name db -p 5432:5432 \
+  -e POSTGRES_PASSWORD=test postgres:16   # start a container in background
+docker ps                          # list running containers (-a = all)
+docker logs -f db                  # follow the logs
+docker exec -it db psql -U postgres   # open a shell/command inside it
+docker stop db                     # stop it
+docker rm db                       # remove it
+docker images                      # list local images
+
+docker compose up -d               # start everything in docker-compose.yml
+docker compose ps
+docker compose logs -f app
+docker compose down                # stop and remove containers
+docker compose down -v             # ...and delete volumes (wipes data)</code></pre>
+
+        <h2>Example: a test environment with app + Postgres</h2>
+        <p>A <code>docker-compose.yml</code> that starts the application and its database. The data is loaded from SQL scripts, so every run starts from the same known state.</p>
+<pre><code>services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop_test
+      POSTGRES_DB: shop
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./seed:/docker-entrypoint-initdb.d   # *.sql run on first start
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop"]
+      interval: 5s
+      retries: 10
+
+  app:
+    image: mycompany/shop-app:1.4.2          # the version under test
+    environment:
+      DATABASE_URL: postgres://shop:shop_test@db:5432/shop
+      APP_ENV: test
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dbdata:</code></pre>
+        <p>Run <code>docker compose up -d</code>, point your tests at <code>http://localhost:8080</code>, and <code>docker compose down -v</code> afterwards to throw everything away. Note that inside the network the app reaches the database as host <code>db</code>, not <code>localhost</code>.</p>
+
+        <h2>Test runners and browsers in containers</h2>
+        <p>Many tools publish official images, for example Playwright (see the Docker section of <a href="https://playwright.dev">playwright.dev</a>), Selenium (Selenium Grid with browser containers) and k6. Running tests in a container gives every machine, including CI, the same browser versions and fonts, which removes a common source of "passes locally, fails in CI". Use the image tag that matches your tool version.</p>
+
+        <h2>Cloud basics</h2>
+        <table>
+          <tr><th>Model</th><th>You manage</th><th>Example</th></tr>
+          <tr><td><strong>IaaS</strong></td><td>OS, runtime, app (provider gives virtual machines, network, disks)</td><td>AWS EC2, Azure Virtual Machines, Google Compute Engine</td></tr>
+          <tr><td><strong>PaaS</strong></td><td>Only the app and data</td><td>Azure App Service, Google App Engine, AWS Elastic Beanstalk</td></tr>
+          <tr><td><strong>SaaS</strong></td><td>Just use it</td><td>Jira, Gmail, Salesforce</td></tr>
+        </table>
+        <p>The big three providers are <strong>AWS</strong>, <strong>Microsoft Azure</strong> and <strong>Google Cloud (GCP)</strong>. Concepts a QA meets often:</p>
+        <ul>
+          <li><strong>Regions and availability zones:</strong> where the system runs geographically; affects latency, data-residency rules and failover tests.</li>
+          <li><strong>Object storage</strong> (AWS S3, Azure Blob Storage, Google Cloud Storage): files, uploads, exports, backups.</li>
+          <li><strong>Queues and messaging</strong> (AWS SQS, Azure Service Bus, Google Pub/Sub, Kafka, RabbitMQ): asynchronous processing; test delays, retries and duplicates.</li>
+          <li><strong>Serverless</strong> (AWS Lambda, Azure Functions, Google Cloud Functions): code that runs on demand; watch cold starts and timeouts.</li>
+          <li><strong>Managed databases</strong> and <strong>load balancers</strong>, <strong>autoscaling</strong>: behaviour changes under load.</li>
+        </ul>
+
+        <h2>Cloud device and browser farms</h2>
+        <p>Services such as <strong>BrowserStack</strong>, <strong>Sauce Labs</strong> and <strong>LambdaTest</strong> offer real browsers, operating systems and mobile devices on demand. Your Selenium/Playwright/Appium tests connect to their remote grid. They are useful for cross-browser and cross-device coverage without owning dozens of devices. Remember to check data policy, cost and how to reach staging environments that are behind a firewall (usually via a tunnel feature).</p>
+
+        <h2>Kubernetes awareness</h2>
+        <p>Kubernetes (K8s) is an orchestrator that runs many containers across a cluster: it schedules them, restarts failed ones, scales them and routes traffic. A QA rarely builds clusters but should know the words: <em>pod</em> (one or more containers), <em>deployment</em>, <em>service</em>, <em>namespace</em> (often one per environment) and basic commands like <code>kubectl get pods</code> and <code>kubectl logs &lt;pod&gt;</code> to check why a test environment is failing.</p>
+
+        <h2>Environment variables, secrets and cost</h2>
+        <ul>
+          <li>Configuration (URLs, flags) goes in environment variables or <code>.env</code> files; <strong>never commit real secrets</strong>. Add <code>.env</code> to <code>.gitignore</code> and use the CI or cloud secret store.</li>
+          <li>Test credentials and keys should be test-only and revocable.</li>
+          <li><strong>Cost awareness:</strong> cloud is billed by use. Turn off or destroy test environments you do not need, delete old images and volumes, avoid leaving device-farm sessions or load tests running, and ask before launching expensive resources.</li>
+        </ul>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Using the <code>latest</code> tag, so the environment changes silently. Pin versions.</li>
+          <li>Using <code>localhost</code> inside a container to reach another container.</li>
+          <li>Forgetting volumes and carrying old data into a new test run (or wiping data you needed).</li>
+          <li>Starting the tests before the database is ready (use health checks).</li>
+          <li>Leaving cloud resources running.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Key takeaways:</strong> containers give reproducible environments; learn <code>run</code>, <code>ps</code>, <code>logs</code>, <code>exec</code> and <code>compose up/down</code>; pin image versions; keep secrets out of the repo; know the cloud vocabulary (regions, storage, queues, serverless); watch costs.</p></div>
+        <p>Next: <a href="test-management.html">Jira &amp; test management</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Docker e Noções de Nuvem para QA</h1>
+        <p>Aplicações modernas rodam em containers e na nuvem. Um QA que consegue subir um ambiente com um comando, rodar testes em um container limpo e entender onde o sistema está hospedado é muito mais independente e produtivo.</p>
+
+        <h2>Por que testers precisam disso</h2>
+        <ul>
+          <li>Subir app, banco e dependências localmente em minutos, com a versão exata que você precisa testar.</li>
+          <li>Ter um ambiente <strong>limpo e reproduzível</strong>: chega de "na minha máquina funciona".</li>
+          <li>Rodar runners de teste e navegadores no CI com o mesmo setup do ambiente local.</li>
+          <li>Reproduzir bugs com uma versão específica de um serviço ou banco.</li>
+          <li>Entender temas de deploy (staging, regiões, secrets) ao conversar sobre bugs com DevOps.</li>
+        </ul>
+
+        <h2>Containers vs máquinas virtuais</h2>
+        <table>
+          <tr><th></th><th>Máquina virtual</th><th>Container</th></tr>
+          <tr><td><strong>Contém</strong></td><td>Um sistema operacional convidado completo</td><td>O app e suas dependências; compartilha o kernel do SO do host</td></tr>
+          <tr><td><strong>Tamanho / início</strong></td><td>Gigabytes, início mais lento</td><td>Em geral bem menor, inicia em segundos</td></tr>
+          <tr><td><strong>Isolamento</strong></td><td>Mais forte</td><td>Bom, porém mais leve</td></tr>
+          <tr><td><strong>Uso típico</strong></td><td>Outro SO, sistemas legados</td><td>Microsserviços, ambientes de teste, jobs de CI</td></tr>
+        </table>
+
+        <h2>Conceitos centrais do Docker</h2>
+        <ul>
+          <li><strong>Imagem:</strong> um modelo somente leitura (app + dependências), construído a partir de um <code>Dockerfile</code> ou baixado de um registry como o Docker Hub.</li>
+          <li><strong>Container:</strong> uma instância em execução de uma imagem.</li>
+          <li><strong>Volume:</strong> armazenamento que sobrevive depois que o container é removido (arquivos do banco, por exemplo).</li>
+          <li><strong>Rede (network):</strong> permite que containers conversem entre si pelo nome do serviço.</li>
+          <li><strong>Mapeamento de portas:</strong> <code>-p 8080:80</code> expõe a porta 80 do container na porta 8080 do host.</li>
+        </ul>
+
+        <h2>Comandos essenciais</h2>
+<pre><code>docker pull postgres:16            # baixa uma imagem
+docker run -d --name db -p 5432:5432 \
+  -e POSTGRES_PASSWORD=test postgres:16   # inicia um container em segundo plano
+docker ps                          # lista containers em execução (-a = todos)
+docker logs -f db                  # acompanha os logs
+docker exec -it db psql -U postgres   # abre shell/comando dentro dele
+docker stop db                     # para o container
+docker rm db                       # remove o container
+docker images                      # lista imagens locais
+
+docker compose up -d               # sobe tudo do docker-compose.yml
+docker compose ps
+docker compose logs -f app
+docker compose down                # para e remove os containers
+docker compose down -v             # ...e apaga os volumes (apaga os dados)</code></pre>
+
+        <h2>Exemplo: ambiente de teste com app + Postgres</h2>
+        <p>Um <code>docker-compose.yml</code> que sobe a aplicação e o banco. Os dados vêm de scripts SQL, então toda execução começa do mesmo estado conhecido.</p>
+<pre><code>services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop_test
+      POSTGRES_DB: shop
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./seed:/docker-entrypoint-initdb.d   # *.sql rodam na primeira inicialização
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop"]
+      interval: 5s
+      retries: 10
+
+  app:
+    image: mycompany/shop-app:1.4.2          # a versão sob teste
+    environment:
+      DATABASE_URL: postgres://shop:shop_test@db:5432/shop
+      APP_ENV: test
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dbdata:</code></pre>
+        <p>Rode <code>docker compose up -d</code>, aponte seus testes para <code>http://localhost:8080</code> e depois use <code>docker compose down -v</code> para jogar tudo fora. Repare que, dentro da rede, o app acessa o banco pelo host <code>db</code>, não por <code>localhost</code>.</p>
+
+        <h2>Runners de teste e navegadores em containers</h2>
+        <p>Muitas ferramentas publicam imagens oficiais, por exemplo o Playwright (veja a seção sobre Docker em <a href="https://playwright.dev">playwright.dev</a>), o Selenium (Selenium Grid com containers de navegador) e o k6. Rodar testes em container dá a toda máquina, inclusive ao CI, as mesmas versões de navegador e fontes, o que elimina uma fonte comum de "passa local, falha no CI". Use a tag de imagem compatível com a versão da sua ferramenta.</p>
+
+        <h2>Noções de nuvem</h2>
+        <table>
+          <tr><th>Modelo</th><th>Você gerencia</th><th>Exemplo</th></tr>
+          <tr><td><strong>IaaS</strong></td><td>SO, runtime, app (o provedor entrega máquinas virtuais, rede, discos)</td><td>AWS EC2, Azure Virtual Machines, Google Compute Engine</td></tr>
+          <tr><td><strong>PaaS</strong></td><td>Apenas o app e os dados</td><td>Azure App Service, Google App Engine, AWS Elastic Beanstalk</td></tr>
+          <tr><td><strong>SaaS</strong></td><td>Só usa</td><td>Jira, Gmail, Salesforce</td></tr>
+        </table>
+        <p>Os três grandes provedores são <strong>AWS</strong>, <strong>Microsoft Azure</strong> e <strong>Google Cloud (GCP)</strong>. Conceitos que o QA encontra com frequência:</p>
+        <ul>
+          <li><strong>Regiões e zonas de disponibilidade:</strong> onde o sistema roda geograficamente; afeta latência, regras de residência de dados e testes de failover.</li>
+          <li><strong>Armazenamento de objetos</strong> (AWS S3, Azure Blob Storage, Google Cloud Storage): arquivos, uploads, exportações, backups.</li>
+          <li><strong>Filas e mensageria</strong> (AWS SQS, Azure Service Bus, Google Pub/Sub, Kafka, RabbitMQ): processamento assíncrono; teste atrasos, retentativas e duplicidades.</li>
+          <li><strong>Serverless</strong> (AWS Lambda, Azure Functions, Google Cloud Functions): código executado sob demanda; atenção a cold starts e timeouts.</li>
+          <li><strong>Bancos gerenciados</strong>, <strong>load balancers</strong> e <strong>autoscaling</strong>: o comportamento muda sob carga.</li>
+        </ul>
+
+        <h2>Fazendas de dispositivos e navegadores na nuvem</h2>
+        <p>Serviços como <strong>BrowserStack</strong>, <strong>Sauce Labs</strong> e <strong>LambdaTest</strong> oferecem navegadores, sistemas operacionais e dispositivos móveis reais sob demanda. Seus testes Selenium/Playwright/Appium se conectam ao grid remoto deles. São úteis para cobertura cross-browser e cross-device sem ter dezenas de aparelhos. Lembre de verificar a política de dados, o custo e como alcançar ambientes de staging atrás de firewall (normalmente por um recurso de túnel).</p>
+
+        <h2>Noções de Kubernetes</h2>
+        <p>Kubernetes (K8s) é um orquestrador que roda muitos containers em um cluster: ele agenda, reinicia os que falham, escala e roteia o tráfego. O QA raramente monta clusters, mas deve conhecer os termos: <em>pod</em> (um ou mais containers), <em>deployment</em>, <em>service</em>, <em>namespace</em> (muitas vezes um por ambiente) e comandos básicos como <code>kubectl get pods</code> e <code>kubectl logs &lt;pod&gt;</code> para descobrir por que um ambiente de teste está falhando.</p>
+
+        <h2>Variáveis de ambiente, secrets e custo</h2>
+        <ul>
+          <li>Configurações (URLs, flags) ficam em variáveis de ambiente ou arquivos <code>.env</code>; <strong>nunca faça commit de secrets reais</strong>. Coloque o <code>.env</code> no <code>.gitignore</code> e use o cofre de secrets do CI ou da nuvem.</li>
+          <li>Credenciais e chaves de teste devem ser só para teste e revogáveis.</li>
+          <li><strong>Consciência de custo:</strong> a nuvem é cobrada por uso. Desligue ou destrua ambientes de teste que não precisa mais, apague imagens e volumes antigos, evite deixar sessões de device farm ou testes de carga rodando e pergunte antes de criar recursos caros.</li>
+        </ul>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Usar a tag <code>latest</code>, e o ambiente mudar silenciosamente. Fixe as versões.</li>
+          <li>Usar <code>localhost</code> dentro de um container para alcançar outro container.</li>
+          <li>Esquecer dos volumes e levar dados antigos para uma nova execução (ou apagar dados que você precisava).</li>
+          <li>Iniciar os testes antes de o banco estar pronto (use health checks).</li>
+          <li>Deixar recursos de nuvem ligados.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Pontos-chave:</strong> containers dão ambientes reproduzíveis; aprenda <code>run</code>, <code>ps</code>, <code>logs</code>, <code>exec</code> e <code>compose up/down</code>; fixe as versões das imagens; mantenha secrets fora do repositório; conheça o vocabulário de nuvem (regiões, storage, filas, serverless); fique de olho nos custos.</p></div>
+        <p>Próximo: <a href="test-management.html">Jira e gestão de testes</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

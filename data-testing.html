@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Data / ETL testing</title>
+  <title>Data &amp; ETL testing</title>
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
 </head>
@@ -11,8 +11,234 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>Data / ETL testing</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>Testes de dados / ETL</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>Data and ETL Testing</h1>
+        <p>Companies make decisions from reports and dashboards. If the data behind them is wrong (missing rows, duplicated customers, a currency conversion applied twice), the decisions are wrong, and nobody sees a crash. Data testing verifies that data is moved and transformed correctly and is fit for use. Good SQL is the main tool here (see <a href="sql.html">SQL for QA</a>).</p>
+
+        <h2>Concepts: warehouse, ETL and ELT</h2>
+        <ul>
+          <li><strong>Source systems:</strong> operational databases, files, APIs, apps.</li>
+          <li><strong>ETL</strong> (Extract, Transform, Load): data is extracted, transformed in a processing layer, then loaded into the target. <strong>ELT</strong> loads raw data first and transforms inside the warehouse (common with cloud warehouses).</li>
+          <li><strong>Staging area:</strong> temporary or raw copy of source data before transformation.</li>
+          <li><strong>Data warehouse:</strong> central, historical, analytical database, often with fact tables (events, amounts) and dimension tables (customer, product, date).</li>
+          <li><strong>Data mart:</strong> a subset of the warehouse for one business area (sales, finance).</li>
+          <li><strong>BI / reports:</strong> dashboards that read from the warehouse or marts.</li>
+        </ul>
+
+        <h2>What to test</h2>
+        <table>
+          <tr><th>Check</th><th>Question</th></tr>
+          <tr><td>Completeness</td><td>Did all rows arrive? Source count equals target count (after expected filters).</td></tr>
+          <tr><td>Accuracy / transformation rules</td><td>Are calculations, mappings and conversions right (e.g. status code 1 becomes "Active")?</td></tr>
+          <tr><td>Duplicates</td><td>Does any key appear more than once when it should be unique?</td></tr>
+          <tr><td>Nulls</td><td>Are mandatory columns filled? Are nulls handled by a default as specified?</td></tr>
+          <tr><td>Data types and formats</td><td>Dates, decimals, text length, encoding (accents!), time zones.</td></tr>
+          <tr><td>Referential integrity</td><td>Does every fact row point to an existing dimension row (no orphans)?</td></tr>
+          <tr><td>Schema changes</td><td>What happens when a source column is added, renamed or removed?</td></tr>
+          <tr><td>Incremental loads</td><td>Are only new/changed rows loaded, with no gaps or double loading? Are updates and deletes handled?</td></tr>
+          <tr><td>Late-arriving data</td><td>Is data that arrives after its period still loaded correctly?</td></tr>
+          <tr><td>Reconciliation</td><td>Do totals in the target match the source (counts, sums)?</td></tr>
+        </table>
+
+        <h2>Data quality dimensions</h2>
+        <p><strong>Completeness</strong> (nothing missing), <strong>validity</strong> (values follow format and rules), <strong>uniqueness</strong> (no unwanted duplicates), <strong>consistency</strong> (same fact agrees across systems), <strong>timeliness</strong> (data is fresh enough) and <strong>accuracy</strong> (reflects the real world). Use these words in bug reports to be precise.</p>
+
+        <h2>SQL examples for each check</h2>
+        <p>Assume tables <code>src.orders</code> (source) and <code>dw.fact_orders</code> (target), plus <code>dw.dim_customer</code>.</p>
+<pre><code>-- 1. Completeness: row counts
+SELECT (SELECT COUNT(*) FROM src.orders)     AS source_count,
+       (SELECT COUNT(*) FROM dw.fact_orders) AS target_count;
+
+-- 2. Rows in source missing from target (EXCEPT; use MINUS on Oracle)
+SELECT order_id FROM src.orders
+EXCEPT
+SELECT order_id FROM dw.fact_orders;
+
+-- 3. Duplicates
+SELECT order_id, COUNT(*) AS qty
+FROM dw.fact_orders
+GROUP BY order_id
+HAVING COUNT(*) &gt; 1;
+
+-- 4. Orphans (facts without a customer)
+SELECT f.order_id
+FROM dw.fact_orders f
+LEFT JOIN dw.dim_customer c ON c.customer_id = f.customer_id
+WHERE c.customer_id IS NULL;
+
+-- 5. Reconciliation: sums must match
+SELECT (SELECT SUM(amount) FROM src.orders)      AS source_total,
+       (SELECT SUM(amount_brl) FROM dw.fact_orders) AS target_total;
+
+-- 6. Nulls in mandatory columns
+SELECT COUNT(*) FROM dw.fact_orders
+WHERE customer_id IS NULL OR order_date IS NULL;
+
+-- 7. Transformation rule: status 1 must become 'Active'
+SELECT s.order_id
+FROM src.orders s
+JOIN dw.fact_orders f ON f.order_id = s.order_id
+WHERE s.status = 1 AND f.status_name &lt;&gt; 'Active';</code></pre>
+        <p>An empty result for queries 2, 3, 4, 6 and 7 means the check passes; for 1 and 5 compare the two numbers. Counts can differ legitimately (filters, rejected rows): always confirm the expected rule from the mapping document first.</p>
+
+        <h2>Tools</h2>
+        <ul>
+          <li><strong>dbt tests:</strong> declare tests such as <code>unique</code>, <code>not_null</code>, <code>relationships</code> and <code>accepted_values</code> on models; they run as SQL.</li>
+          <li><strong>Great Expectations</strong> and <strong>Soda:</strong> define "expectations"/checks on datasets (null rates, ranges, freshness) and run them in pipelines.</li>
+          <li><strong>Apache Airflow:</strong> schedules and orchestrates pipelines; you test job status, retries and dependencies. <strong>Informatica</strong> is a widely used commercial ETL tool; others exist.</li>
+          <li><strong>SQL clients</strong> and Python (pandas) for custom comparisons of large result sets.</li>
+        </ul>
+
+        <h2>BI and report testing</h2>
+        <p>Compare dashboard numbers with a SQL query against the source or warehouse for the same filters and period. Check filters, drill-down, totals vs. sub-totals, rounding, time zones, permissions (does each user see only their data?) and refresh time.</p>
+
+        <h2>Performance and test data strategy</h2>
+        <ul>
+          <li><strong>Load performance:</strong> time the ETL job with production-like volumes; check it finishes inside the batch window and that incremental runs stay fast as data grows.</li>
+          <li><strong>Test data:</strong> use a small, hand-built dataset with known edge cases (nulls, duplicates, special characters, boundary dates, late records) so expected results can be calculated by hand, plus a larger masked copy of production for volume. Never use real personal data without masking (LGPD/GDPR). See <a href="test-data.html">test data</a>.</li>
+          <li><strong>Idempotency:</strong> running the same load twice must not duplicate data.</li>
+        </ul>
+
+        <h2>Sample test plan: job "load_fact_orders"</h2>
+        <table>
+          <tr><th>ID</th><th>Scenario</th><th>Input</th><th>Expected</th></tr>
+          <tr><td>ETL-01</td><td>Full load counts</td><td>10,000 source orders</td><td>10,000 rows in fact table (minus documented rejects)</td></tr>
+          <tr><td>ETL-02</td><td>Amount conversion</td><td>USD order of 100.00, rate 5.00</td><td>amount_brl = 500.00</td></tr>
+          <tr><td>ETL-03</td><td>Duplicate source row</td><td>Same order_id twice</td><td>One row loaded, one logged as reject</td></tr>
+          <tr><td>ETL-04</td><td>Missing customer</td><td>Order with unknown customer_id</td><td>Rejected or mapped to "Unknown" per spec; no orphan</td></tr>
+          <tr><td>ETL-05</td><td>Incremental load</td><td>5 new + 2 updated orders</td><td>Only 7 rows touched; totals reconcile</td></tr>
+          <tr><td>ETL-06</td><td>Re-run (idempotency)</td><td>Run job twice</td><td>No duplicates</td></tr>
+          <tr><td>ETL-07</td><td>Late-arriving order</td><td>Order dated yesterday arrives today</td><td>Loaded into yesterday's period</td></tr>
+          <tr><td>ETL-08</td><td>Special characters</td><td>Customer name "José D'Ávila"</td><td>Stored intact, no garbled characters</td></tr>
+        </table>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Checking only row counts: counts can match while values are wrong.</li>
+          <li>Testing without the mapping/specification document, so "expected" is a guess.</li>
+          <li>Ignoring time zones, rounding and character encoding.</li>
+          <li>Testing only the first full load, never incremental runs or failures mid-job.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Key takeaways:</strong> reconcile counts and sums, then verify values and rules; test duplicates, nulls, orphans and incremental/late data; automate checks with dbt, Great Expectations or Soda; always compare dashboards to the source.</p></div>
+        <p>Next: <a href="sql.html">SQL for QA</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Testes de Dados e ETL</h1>
+        <p>As empresas tomam decisões a partir de relatórios e dashboards. Se os dados por trás deles estão errados (linhas faltando, clientes duplicados, uma conversão de moeda aplicada duas vezes), as decisões estão erradas, e ninguém vê um crash. O teste de dados verifica se os dados são movidos e transformados corretamente e se servem para o uso. SQL é a principal ferramenta aqui (veja <a href="sql.html">SQL para QA</a>).</p>
+
+        <h2>Conceitos: data warehouse, ETL e ELT</h2>
+        <ul>
+          <li><strong>Sistemas de origem (source):</strong> bancos operacionais, arquivos, APIs, aplicações.</li>
+          <li><strong>ETL</strong> (Extract, Transform, Load): os dados são extraídos, transformados em uma camada de processamento e depois carregados no destino. <strong>ELT</strong> carrega os dados brutos primeiro e transforma dentro do warehouse (comum em warehouses na nuvem).</li>
+          <li><strong>Área de staging:</strong> cópia temporária ou bruta dos dados de origem antes da transformação.</li>
+          <li><strong>Data warehouse:</strong> banco central, histórico e analítico, geralmente com tabelas fato (eventos, valores) e tabelas dimensão (cliente, produto, data).</li>
+          <li><strong>Data mart:</strong> um subconjunto do warehouse para uma área de negócio (vendas, financeiro).</li>
+          <li><strong>BI / relatórios:</strong> dashboards que leem do warehouse ou dos marts.</li>
+        </ul>
+
+        <h2>O que testar</h2>
+        <table>
+          <tr><th>Verificação</th><th>Pergunta</th></tr>
+          <tr><td>Completude</td><td>Todas as linhas chegaram? A contagem da origem é igual à do destino (após os filtros esperados).</td></tr>
+          <tr><td>Precisão / regras de transformação</td><td>Cálculos, mapeamentos e conversões estão certos (ex.: código de status 1 vira "Ativo")?</td></tr>
+          <tr><td>Duplicidade</td><td>Alguma chave aparece mais de uma vez quando deveria ser única?</td></tr>
+          <tr><td>Nulos</td><td>As colunas obrigatórias estão preenchidas? Os nulos são tratados com um valor padrão conforme a especificação?</td></tr>
+          <tr><td>Tipos e formatos de dados</td><td>Datas, decimais, tamanho de texto, codificação (acentos!), fusos horários.</td></tr>
+          <tr><td>Integridade referencial</td><td>Toda linha de fato aponta para uma linha de dimensão existente (sem órfãos)?</td></tr>
+          <tr><td>Mudanças de schema</td><td>O que acontece quando uma coluna da origem é adicionada, renomeada ou removida?</td></tr>
+          <tr><td>Cargas incrementais</td><td>Só as linhas novas/alteradas são carregadas, sem lacunas nem carga dupla? Atualizações e exclusões são tratadas?</td></tr>
+          <tr><td>Dados que chegam atrasados</td><td>Dados que chegam depois do seu período são carregados corretamente?</td></tr>
+          <tr><td>Reconciliação</td><td>Os totais no destino batem com a origem (contagens, somas)?</td></tr>
+        </table>
+
+        <h2>Dimensões da qualidade de dados</h2>
+        <p><strong>Completude</strong> (nada faltando), <strong>validade</strong> (valores seguem formato e regras), <strong>unicidade</strong> (sem duplicados indesejados), <strong>consistência</strong> (o mesmo fato concorda entre sistemas), <strong>atualidade</strong> (os dados são recentes o bastante) e <strong>acurácia</strong> (reflete o mundo real). Use essas palavras nos bug reports para ser preciso.</p>
+
+        <h2>Exemplos de SQL para cada verificação</h2>
+        <p>Considere as tabelas <code>src.orders</code> (origem) e <code>dw.fact_orders</code> (destino), mais <code>dw.dim_customer</code>.</p>
+<pre><code>-- 1. Completude: contagem de linhas
+SELECT (SELECT COUNT(*) FROM src.orders)     AS source_count,
+       (SELECT COUNT(*) FROM dw.fact_orders) AS target_count;
+
+-- 2. Linhas da origem que faltam no destino (EXCEPT; use MINUS no Oracle)
+SELECT order_id FROM src.orders
+EXCEPT
+SELECT order_id FROM dw.fact_orders;
+
+-- 3. Duplicados
+SELECT order_id, COUNT(*) AS qty
+FROM dw.fact_orders
+GROUP BY order_id
+HAVING COUNT(*) &gt; 1;
+
+-- 4. Órfãos (fatos sem cliente)
+SELECT f.order_id
+FROM dw.fact_orders f
+LEFT JOIN dw.dim_customer c ON c.customer_id = f.customer_id
+WHERE c.customer_id IS NULL;
+
+-- 5. Reconciliação: as somas devem bater
+SELECT (SELECT SUM(amount) FROM src.orders)      AS source_total,
+       (SELECT SUM(amount_brl) FROM dw.fact_orders) AS target_total;
+
+-- 6. Nulos em colunas obrigatórias
+SELECT COUNT(*) FROM dw.fact_orders
+WHERE customer_id IS NULL OR order_date IS NULL;
+
+-- 7. Regra de transformação: status 1 deve virar 'Active'
+SELECT s.order_id
+FROM src.orders s
+JOIN dw.fact_orders f ON f.order_id = s.order_id
+WHERE s.status = 1 AND f.status_name &lt;&gt; 'Active';</code></pre>
+        <p>Resultado vazio nas consultas 2, 3, 4, 6 e 7 significa que a verificação passou; nas 1 e 5, compare os dois números. As contagens podem diferir legitimamente (filtros, linhas rejeitadas): confirme sempre a regra esperada no documento de mapeamento antes.</p>
+
+        <h2>Ferramentas</h2>
+        <ul>
+          <li><strong>dbt tests:</strong> declare testes como <code>unique</code>, <code>not_null</code>, <code>relationships</code> e <code>accepted_values</code> nos modelos; eles rodam como SQL.</li>
+          <li><strong>Great Expectations</strong> e <strong>Soda:</strong> definem "expectativas"/verificações sobre os datasets (taxa de nulos, faixas de valores, atualidade) e rodam nos pipelines.</li>
+          <li><strong>Apache Airflow:</strong> agenda e orquestra pipelines; você testa status dos jobs, novas tentativas e dependências. O <strong>Informatica</strong> é uma ferramenta de ETL comercial muito usada; existem outras.</li>
+          <li><strong>Clientes SQL</strong> e Python (pandas) para comparações customizadas de grandes conjuntos de resultados.</li>
+        </ul>
+
+        <h2>Testes de BI e relatórios</h2>
+        <p>Compare os números do dashboard com uma consulta SQL na origem ou no warehouse, com os mesmos filtros e período. Verifique filtros, drill-down, totais x subtotais, arredondamento, fusos horários, permissões (cada usuário vê só os seus dados?) e tempo de atualização.</p>
+
+        <h2>Performance e estratégia de dados de teste</h2>
+        <ul>
+          <li><strong>Performance da carga:</strong> meça o tempo do job de ETL com volumes parecidos com produção; veja se termina dentro da janela de batch e se as execuções incrementais continuam rápidas conforme os dados crescem.</li>
+          <li><strong>Dados de teste:</strong> use um conjunto pequeno, montado à mão, com casos de borda conhecidos (nulos, duplicados, caracteres especiais, datas-limite, registros atrasados) para calcular o resultado esperado na mão, mais uma cópia maior e mascarada de produção para volume. Nunca use dados pessoais reais sem mascarar (LGPD/GDPR). Veja <a href="test-data.html">dados de teste</a>.</li>
+          <li><strong>Idempotência:</strong> rodar a mesma carga duas vezes não pode duplicar dados.</li>
+        </ul>
+
+        <h2>Exemplo de plano de teste: job "load_fact_orders"</h2>
+        <table>
+          <tr><th>ID</th><th>Cenário</th><th>Entrada</th><th>Esperado</th></tr>
+          <tr><td>ETL-01</td><td>Contagem na carga completa</td><td>10.000 pedidos na origem</td><td>10.000 linhas na tabela fato (menos rejeições documentadas)</td></tr>
+          <tr><td>ETL-02</td><td>Conversão de valor</td><td>Pedido em USD de 100,00, cotação 5,00</td><td>amount_brl = 500,00</td></tr>
+          <tr><td>ETL-03</td><td>Linha duplicada na origem</td><td>Mesmo order_id duas vezes</td><td>Uma linha carregada, uma registrada como rejeitada</td></tr>
+          <tr><td>ETL-04</td><td>Cliente inexistente</td><td>Pedido com customer_id desconhecido</td><td>Rejeitado ou mapeado para "Unknown" conforme a especificação; sem órfão</td></tr>
+          <tr><td>ETL-05</td><td>Carga incremental</td><td>5 pedidos novos + 2 atualizados</td><td>Apenas 7 linhas afetadas; totais reconciliam</td></tr>
+          <tr><td>ETL-06</td><td>Nova execução (idempotência)</td><td>Rodar o job duas vezes</td><td>Sem duplicados</td></tr>
+          <tr><td>ETL-07</td><td>Pedido que chega atrasado</td><td>Pedido de ontem chega hoje</td><td>Carregado no período de ontem</td></tr>
+          <tr><td>ETL-08</td><td>Caracteres especiais</td><td>Nome de cliente "José D'Ávila"</td><td>Armazenado intacto, sem caracteres corrompidos</td></tr>
+        </table>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Conferir só a contagem de linhas: a contagem pode bater e os valores estarem errados.</li>
+          <li>Testar sem o documento de mapeamento/especificação, deixando o "esperado" no chute.</li>
+          <li>Ignorar fusos horários, arredondamento e codificação de caracteres.</li>
+          <li>Testar só a primeira carga completa, nunca execuções incrementais nem falhas no meio do job.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Pontos-chave:</strong> reconcilie contagens e somas, depois verifique valores e regras; teste duplicados, nulos, órfãos e dados incrementais/atrasados; automatize as verificações com dbt, Great Expectations ou Soda; compare sempre os dashboards com a origem.</p></div>
+        <p>Próximo: <a href="sql.html">SQL para QA</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

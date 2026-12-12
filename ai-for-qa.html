@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Using AI as a QA</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="ai-for-qa">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>Using AI as a QA</h1>
+        <p>LLM assistants (ChatGPT, Claude, Gemini, Copilot and others) are a fast, tireless junior colleague: great at drafts, brainstorming and boilerplate, unreliable as a source of truth. The QA who learns to use them well saves hours; the one who trusts them blindly ships mistakes faster.</p>
+
+        <h2>Practical uses</h2>
+        <table>
+          <tr><th>Task</th><th>How AI helps</th><th>What you must check</th></tr>
+          <tr><td>Test ideas from a user story</td><td>Lists scenarios, edge cases, negative paths, risks</td><td>Relevance to your product; missing business rules</td></tr>
+          <tr><td>Test cases</td><td>Drafts structured cases (steps, expected results)</td><td>Expected results match the real requirement</td></tr>
+          <tr><td>Edge cases and test data</td><td>Boundary values, unusual characters, invalid formats, realistic fake data</td><td>Data is fake and valid for your rules</td></tr>
+          <tr><td>SQL queries</td><td>Writes or explains queries</td><td>Run on a test database first; check joins and filters</td></tr>
+          <tr><td>Automation scripts</td><td>Page objects, API tests, helper functions</td><td>The API/version exists; code runs; no hard-coded waits</td></tr>
+          <tr><td>Bug-report cleanup</td><td>Turns rough notes into clear steps/expected/actual</td><td>It did not invent steps or details you did not observe</td></tr>
+          <tr><td>Explaining code or logs</td><td>Summarises what a function or stack trace means</td><td>The explanation matches the real code</td></tr>
+          <tr><td>Requirement review</td><td>Finds ambiguity, contradictions, missing cases</td><td>Questions are real, not noise</td></tr>
+        </table>
+
+        <h2>Prompt patterns that work</h2>
+        <p>Good prompts give <strong>role, context, task, constraints and output format</strong>. Then iterate.</p>
+
+        <h3>1. Test ideas from a story</h3>
+<pre><code>You are a senior QA. User story: "As a customer I can apply one discount
+code at checkout; codes are case-insensitive, expire at 23:59 on the end
+date and cannot be combined with other codes."
+List test scenarios grouped as: happy path, boundaries, negative,
+state/timing, security. Table with columns: ID, scenario, expected result.
+List any assumptions you made as questions for the product owner.</code></pre>
+        <p><strong>Check:</strong> are the expected results consistent with the story? Which assumptions are wrong? What business rules does the model not know (rounding, minimum order)?</p>
+
+        <h3>2. Requirement review</h3>
+<pre><code>Review the requirement below for ambiguity, contradictions, untestable
+words and missing cases. For each issue quote the text and propose a
+clarifying question. Do not rewrite the requirement.
+[paste requirement]</code></pre>
+        <p><strong>Check:</strong> keep only questions that matter; verify the quoted text really exists.</p>
+
+        <h3>3. Test data</h3>
+<pre><code>Generate 15 FAKE customer records as CSV (name, email, birth_date,
+postcode) for Brazil: include valid ones, plus 5 invalid (bad email, future
+birth date, postcode with letters, empty name, 300-character name).
+Mark each row valid/invalid. Use only example.com e-mails.</code></pre>
+        <p><strong>Check:</strong> valid rows really are valid under your rules; no real people or real e-mails; character encoding (accents, emojis) survives import.</p>
+
+        <h3>4. Script and bug cleanup</h3>
+<pre><code>Write a Playwright test in TypeScript for: log in, add the first product
+to the cart, check the cart badge shows 1. Use getByRole/getByLabel
+locators, no fixed sleeps, base URL from an environment variable.</code></pre>
+        <p><strong>Check:</strong> run it; confirm every locator exists on the real page; compare the API with the current Playwright documentation. For a bug-note cleanup, ask: "Rewrite as steps, expected, actual. Do not add anything I did not write; mark gaps as [missing]."</p>
+
+        <h2>Limits and risks</h2>
+        <ul>
+          <li><strong>Hallucination:</strong> confident, plausible, wrong output, including invented functions, options and facts.</li>
+          <li><strong>Outdated knowledge:</strong> APIs and libraries change; code may use deprecated or non-existent methods.</li>
+          <li><strong>Missing context:</strong> it does not know your product, users or hidden rules unless you say so.</li>
+          <li><strong>Inconsistency:</strong> the same prompt can give different answers.</li>
+          <li><strong>Privacy and confidentiality:</strong> text you paste may be stored or processed by a third party. Follow your company's AI policy and use approved tools.</li>
+        </ul>
+        <div class="callout"><p><strong>Never paste</strong> passwords, API keys, tokens, customer personal data, production database dumps or confidential source code into an AI tool unless your company has explicitly approved that tool for it. Mask or invent data instead.</p></div>
+
+        <h2>AI-assisted test automation tools (awareness)</h2>
+        <ul>
+          <li><strong>Code assistants</strong> such as GitHub Copilot suggest code inside the editor.</li>
+          <li><strong>Self-healing locators:</strong> some tools try to find an element again when its locator breaks. Useful, but it can silently hide a real UI change, so review what was healed.</li>
+          <li><strong>AI test generation:</strong> tools that propose tests from requirements, recordings or page exploration; treat output as a draft.</li>
+          <li><strong>Browser agents and MCP:</strong> the Model Context Protocol lets AI assistants call tools (for example a browser) so an agent can explore or script a page. Powerful for exploration, but non-deterministic, so do not use it as your only regression safety net.</li>
+        </ul>
+        <p>Features and quality differ widely between tools; evaluate each on your own application before relying on it.</p>
+
+        <h2>How AI changes the QA role</h2>
+        <p>Writing boilerplate gets cheaper; judgement gets more valuable. The QA focuses more on risk analysis, asking the right questions, designing what to test, reviewing generated tests, exploratory testing, and testing AI-powered features themselves (see <a href="ai-testing.html">testing AI systems</a>). Fundamentals (techniques, requirements, bug reports) matter more, not less, because you need them to judge the output.</p>
+
+        <h2>Verification checklist for AI-generated tests</h2>
+        <ol>
+          <li>Does each test trace to a real requirement or risk?</li>
+          <li>Are the expected results correct according to the specification, not just "plausible"?</li>
+          <li>Does it run, and does it <strong>fail</strong> when the behaviour is broken? (Break the code on purpose, or mutate the assertion.)</li>
+          <li>Are there real assertions, not only "page loads" or "no error"?</li>
+          <li>Are locators stable and APIs current? No fixed sleeps?</li>
+          <li>Is data independent, fake and cleaned up?</li>
+          <li>Any duplicates, or missing negative and boundary cases?</li>
+          <li>No secrets or personal data in the code?</li>
+          <li>Is it readable and maintainable by the team?</li>
+        </ol>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Copying output without running or reading it.</li>
+          <li>Vague prompts ("write tests") and accepting the first answer.</li>
+          <li>Treating AI answers as facts about your own system.</li>
+          <li>Sharing confidential data with unapproved tools.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Key takeaways:</strong> use AI for drafts and ideas, not for decisions; give context and a format; always run, read and verify; protect confidential data; your judgement and domain knowledge are the real value.</p></div>
+        <p>Next: <a href="ai-testing.html">Testing AI systems</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Usando IA como QA</h1>
+        <p>Assistentes baseados em LLM (ChatGPT, Claude, Gemini, Copilot e outros) são como um colega júnior rápido e incansável: ótimos para rascunhos, brainstorming e código repetitivo, mas pouco confiáveis como fonte de verdade. O QA que aprende a usá-los bem economiza horas; quem confia cegamente entrega erros mais rápido.</p>
+
+        <h2>Usos práticos</h2>
+        <table>
+          <tr><th>Tarefa</th><th>Como a IA ajuda</th><th>O que você deve conferir</th></tr>
+          <tr><td>Ideias de teste a partir de uma história</td><td>Lista cenários, casos de borda, caminhos negativos, riscos</td><td>Relevância para o seu produto; regras de negócio que faltam</td></tr>
+          <tr><td>Casos de teste</td><td>Rascunha casos estruturados (passos, resultados esperados)</td><td>Os resultados esperados batem com o requisito real</td></tr>
+          <tr><td>Casos de borda e dados de teste</td><td>Valores-limite, caracteres incomuns, formatos inválidos, dados fictícios realistas</td><td>Os dados são fictícios e válidos para as suas regras</td></tr>
+          <tr><td>Consultas SQL</td><td>Escreve ou explica queries</td><td>Rode antes em banco de teste; confira joins e filtros</td></tr>
+          <tr><td>Scripts de automação</td><td>Page objects, testes de API, funções auxiliares</td><td>A API/versão existe; o código roda; sem esperas fixas</td></tr>
+          <tr><td>Limpeza de relato de bug</td><td>Transforma anotações soltas em passos/esperado/obtido claros</td><td>Não inventou passos ou detalhes que você não observou</td></tr>
+          <tr><td>Explicar código ou logs</td><td>Resume o que uma função ou stack trace significa</td><td>A explicação corresponde ao código real</td></tr>
+          <tr><td>Revisão de requisitos</td><td>Encontra ambiguidades, contradições, casos faltantes</td><td>As perguntas são reais, não ruído</td></tr>
+        </table>
+
+        <h2>Padrões de prompt que funcionam</h2>
+        <p>Bons prompts trazem <strong>papel, contexto, tarefa, restrições e formato de saída</strong>. Depois, itere.</p>
+
+        <h3>1. Ideias de teste a partir de uma história</h3>
+<pre><code>Você é um QA sênior. História: "Como cliente, posso aplicar um cupom de
+desconto no checkout; os cupons não diferenciam maiúsculas de minúsculas,
+expiram às 23:59 da data final e não podem ser combinados com outros."
+Liste cenários de teste agrupados em: caminho feliz, limites, negativos,
+estado/tempo, segurança. Tabela com colunas: ID, cenário, resultado esperado.
+Liste as suposições que você fez como perguntas para o product owner.</code></pre>
+        <p><strong>Confira:</strong> os resultados esperados são coerentes com a história? Quais suposições estão erradas? Que regras de negócio o modelo desconhece (arredondamento, pedido mínimo)?</p>
+
+        <h3>2. Revisão de requisito</h3>
+<pre><code>Revise o requisito abaixo quanto a ambiguidade, contradições, palavras
+não testáveis e casos faltantes. Para cada problema, cite o trecho e
+proponha uma pergunta de esclarecimento. Não reescreva o requisito.
+[cole o requisito]</code></pre>
+        <p><strong>Confira:</strong> fique só com as perguntas que importam; verifique se o trecho citado realmente existe.</p>
+
+        <h3>3. Dados de teste</h3>
+<pre><code>Gere 15 registros FICTÍCIOS de clientes em CSV (nome, email, data_nascimento,
+cep) para o Brasil: inclua válidos e 5 inválidos (e-mail ruim, data de
+nascimento no futuro, CEP com letras, nome vazio, nome com 300 caracteres).
+Marque cada linha como válida/inválida. Use apenas e-mails @example.com.</code></pre>
+        <p><strong>Confira:</strong> as linhas válidas são mesmo válidas pelas suas regras; sem pessoas ou e-mails reais; a codificação (acentos, emojis) sobrevive à importação.</p>
+
+        <h3>4. Script e limpeza de bug</h3>
+<pre><code>Escreva um teste Playwright em TypeScript para: fazer login, adicionar o
+primeiro produto ao carrinho, verificar que o contador do carrinho mostra 1.
+Use locators getByRole/getByLabel, sem sleeps fixos, URL base vinda de
+variável de ambiente.</code></pre>
+        <p><strong>Confira:</strong> execute; confirme que cada locator existe na página real; compare a API com a documentação atual do Playwright. Para limpar uma anotação de bug, peça: "Reescreva como passos, esperado, obtido. Não acrescente nada que eu não escrevi; marque lacunas como [faltando]."</p>
+
+        <h2>Limites e riscos</h2>
+        <ul>
+          <li><strong>Alucinação:</strong> resposta confiante, plausível e errada, incluindo funções, opções e fatos inventados.</li>
+          <li><strong>Conhecimento desatualizado:</strong> APIs e bibliotecas mudam; o código pode usar métodos obsoletos ou inexistentes.</li>
+          <li><strong>Falta de contexto:</strong> ela não conhece seu produto, usuários ou regras ocultas se você não contar.</li>
+          <li><strong>Inconsistência:</strong> o mesmo prompt pode dar respostas diferentes.</li>
+          <li><strong>Privacidade e confidencialidade:</strong> o texto que você cola pode ser armazenado ou processado por terceiros. Siga a política de IA da empresa e use ferramentas aprovadas.</li>
+        </ul>
+        <div class="callout"><p><strong>Nunca cole</strong> senhas, chaves de API, tokens, dados pessoais de clientes, dumps do banco de produção ou código-fonte confidencial em uma ferramenta de IA, a menos que a empresa tenha aprovado explicitamente aquela ferramenta para isso. Mascare ou invente os dados.</p></div>
+
+        <h2>Ferramentas de automação com IA (visão geral)</h2>
+        <ul>
+          <li><strong>Assistentes de código</strong>, como o GitHub Copilot, sugerem código dentro do editor.</li>
+          <li><strong>Locators que se auto-corrigem (self-healing):</strong> algumas ferramentas tentam achar o elemento de novo quando o locator quebra. Útil, mas pode esconder em silêncio uma mudança real na interface; revise o que foi "curado".</li>
+          <li><strong>Geração de testes por IA:</strong> ferramentas que propõem testes a partir de requisitos, gravações ou exploração da página; trate a saída como rascunho.</li>
+          <li><strong>Agentes de navegador e MCP:</strong> o Model Context Protocol permite que assistentes de IA chamem ferramentas (por exemplo um navegador) para explorar ou automatizar uma página. Poderoso para exploração, mas não determinístico; não use como única rede de segurança de regressão.</li>
+        </ul>
+        <p>Recursos e qualidade variam muito entre as ferramentas; avalie cada uma na sua própria aplicação antes de depender dela.</p>
+
+        <h2>Como a IA muda o papel do QA</h2>
+        <p>Escrever código repetitivo fica mais barato; o julgamento fica mais valioso. O QA foca mais em análise de risco, em fazer as perguntas certas, em desenhar o que testar, em revisar testes gerados, em testes exploratórios e em testar as próprias funcionalidades com IA (veja <a href="ai-testing.html">testando sistemas de IA</a>). Os fundamentos (técnicas, requisitos, relatos de bug) importam mais, não menos, porque você precisa deles para julgar a saída.</p>
+
+        <h2>Checklist de verificação para testes gerados por IA</h2>
+        <ol>
+          <li>Cada teste se liga a um requisito ou risco real?</li>
+          <li>Os resultados esperados estão corretos segundo a especificação, e não só "plausíveis"?</li>
+          <li>Ele roda e <strong>falha</strong> quando o comportamento está quebrado? (Quebre o código de propósito ou altere a assertion.)</li>
+          <li>Há assertions reais, e não só "a página carrega" ou "sem erro"?</li>
+          <li>Os locators são estáveis e as APIs atuais? Sem sleeps fixos?</li>
+          <li>Os dados são independentes, fictícios e limpos ao final?</li>
+          <li>Há duplicatas ou faltam casos negativos e de limite?</li>
+          <li>Sem secrets ou dados pessoais no código?</li>
+          <li>É legível e de fácil manutenção para o time?</li>
+        </ol>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Copiar a saída sem executar nem ler.</li>
+          <li>Prompts vagos ("escreva testes") e aceitar a primeira resposta.</li>
+          <li>Tratar respostas da IA como fatos sobre o seu próprio sistema.</li>
+          <li>Compartilhar dados confidenciais com ferramentas não aprovadas.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Pontos-chave:</strong> use IA para rascunhos e ideias, não para decisões; dê contexto e um formato; sempre execute, leia e verifique; proteja dados confidenciais; seu julgamento e conhecimento do domínio são o valor real.</p></div>
+        <p>Próximo: <a href="ai-testing.html">Testando sistemas de IA</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

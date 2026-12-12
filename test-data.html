@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test data &amp; test environments</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="test-data">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>Test Data &amp; Test Environments</h1>
+        <p>A great test case is useless without the right data and a place to run it. Many "bugs" are really bad data or a broken environment, and many real bugs hide because the data was too clean. Handling data and environments well is a core QA skill.</p>
+
+        <h2>Types of test data</h2>
+        <table>
+          <tr><th>Type</th><th>What it is</th><th>Pros</th><th>Cons</th></tr>
+          <tr><td><strong>Synthetic</strong></td><td>Generated artificially (scripts, libraries)</td><td>No privacy risk, unlimited volume, controllable</td><td>May miss the "messiness" of real data</td></tr>
+          <tr><td><strong>Masked / anonymised production copy</strong></td><td>Real data with personal fields replaced or scrambled</td><td>Realistic distribution and edge cases</td><td>Masking can be incomplete; heavy to refresh; legal risk if done badly</td></tr>
+          <tr><td><strong>Seed / fixtures</strong></td><td>Small known dataset loaded before tests</td><td>Deterministic, fast, versioned in the repository</td><td>Needs maintenance as the schema changes</td></tr>
+          <tr><td><strong>Created by the test itself</strong></td><td>Test creates its own data via API/UI (factories)</td><td>Independent tests, parallel-friendly</td><td>Slower; depends on the creation API working</td></tr>
+        </table>
+
+        <h2>Privacy: LGPD and GDPR</h2>
+        <p>Using real personal data in test environments is a legal and security risk. Brazil's LGPD (Lei Geral de Proteção de Dados) and the EU's GDPR regulate personal data processing, and test environments are usually less protected than production (wider access, weaker controls, data in logs and screenshots).</p>
+        <ul>
+          <li>Prefer synthetic data. If you need production-like data, <strong>anonymise or mask</strong> it before it leaves production: names, e-mails, CPF, phones, addresses, free-text fields.</li>
+          <li>Keep referential integrity when masking (the same customer must map to the same fake value everywhere).</li>
+          <li>Remember copies: database dumps on laptops, bug-report screenshots, logs, analytics tools.</li>
+          <li>Ask your security/legal team for the rules of your company. This page is not legal advice.</li>
+        </ul>
+
+        <h2>Generating data</h2>
+        <ul>
+          <li><strong>Faker libraries:</strong> Faker (JavaScript: <code>@faker-js/faker</code>; Python: <code>Faker</code>) generate names, addresses, e-mails, dates. Supports locales such as <code>pt_BR</code>.</li>
+          <li><strong>Factories/builders:</strong> code that creates valid objects with sensible defaults that tests can override (e.g. <code>buildUser({ role: 'admin' })</code>).</li>
+          <li><strong>SQL seeds / migrations:</strong> scripts that load a baseline dataset.</li>
+          <li><strong>API setup:</strong> create records through the application's own API in a <code>beforeEach</code>.</li>
+          <li><strong>Boundary values on purpose:</strong> long strings, accents, emojis, empty values, maximum numbers, dates such as 29 February (see <a href="techniques.html">techniques</a>).</li>
+        </ul>
+
+        <h3>Sample seed SQL</h3>
+<pre><code>-- seed.sql: baseline for the QA database
+INSERT INTO users (id, name, email, role, active) VALUES
+  (1, 'Admin Test',     'admin@example.test',    'admin',    true),
+  (2, 'Maria Silva',    'maria@example.test',    'customer', true),
+  (3, 'Inactive User',  'inactive@example.test', 'customer', false);
+
+INSERT INTO products (id, name, price_cents, stock) VALUES
+  (10, 'Notebook',       450000, 5),
+  (11, 'Out of stock',     9900, 0),   -- edge case: no stock
+  (12, 'Max price item', 99999999, 1); -- edge case: large value</code></pre>
+
+        <h3>Sample Faker snippet (JavaScript)</h3>
+<pre><code>import { fakerPT_BR as faker } from '@faker-js/faker';
+
+faker.seed(123); // same seed = same data: reproducible failures
+
+export function buildCustomer(overrides = {}) {
+  return {
+    name: faker.person.fullName(),
+    email: faker.internet.email({ provider: 'example.test' }),
+    phone: faker.phone.number(),
+    city: faker.location.city(),
+    ...overrides,
+  };
+}
+
+const customers = Array.from({ length: 20 }, () =&gt; buildCustomer());</code></pre>
+        <p>Note: Faker produces plausible, but not always valid, documents (such as CPF). If your app validates them, use a dedicated generator that follows the check-digit algorithm.</p>
+
+        <h2>Isolation and cleanup</h2>
+        <ul>
+          <li>Each test should create (or own) its data and not depend on data left by another test.</li>
+          <li>Use unique values (timestamp or random suffix in e-mails) to avoid collisions in shared environments.</li>
+          <li>Clean up after the test (delete via API, rollback a transaction) or reset the database to the seed state before the run.</li>
+          <li>Never run destructive tests against shared data you do not own.</li>
+          <li>In parallel runs, give each worker its own data or its own schema/database.</li>
+        </ul>
+
+        <h2>Test environments</h2>
+        <table>
+          <tr><th>Environment</th><th>Purpose</th><th>Notes</th></tr>
+          <tr><td>Local / dev</td><td>Developers' machines, quick feedback</td><td>Unstable, fastest changes</td></tr>
+          <tr><td>QA / test</td><td>Main QA testing of each build</td><td>Auto-deployed; test data allowed</td></tr>
+          <tr><td>Staging / UAT / pre-prod</td><td>Final check, business acceptance, release rehearsal</td><td>Should mimic production (prod-like)</td></tr>
+          <tr><td>Production</td><td>Real users</td><td>Only safe, read-only checks or monitoring (see <a href="observability.html">observability</a>)</td></tr>
+        </table>
+
+        <h2>Typical environment problems</h2>
+        <ul>
+          <li><strong>Shared and flaky:</strong> many people deploying and changing data at once, so tests fail for reasons unrelated to the code.</li>
+          <li><strong>Configuration drift:</strong> QA slowly differs from production (versions, settings, data volume), so bugs appear only after release.</li>
+          <li><strong>Unavailable dependencies:</strong> third-party sandboxes down, rate-limited or different from real behaviour.</li>
+          <li><strong>Stale data:</strong> expired tokens, accounts locked after many runs, data consumed by earlier tests.</li>
+        </ul>
+        <p>Mitigations: infrastructure as code, ephemeral environments created per pull request (see <a href="docker-cloud.html">Docker &amp; cloud</a>), a clear deploy calendar, health-check pages, and an owner for every environment.</p>
+
+        <h2>Feature flags, mocks and service virtualization</h2>
+        <ul>
+          <li><strong>Feature flags:</strong> switch features on or off per environment or user. Test both states, and test that disabling the flag leaves the old behaviour intact.</li>
+          <li><strong>Mocks/stubs:</strong> replace a dependency (payment, e-mail, maps) with a fake that returns controlled responses, including errors and timeouts, which are hard to trigger on the real service.</li>
+          <li><strong>Service virtualization:</strong> a standalone simulated service (tools such as WireMock) that records or defines responses for APIs not yet built or too costly to call. See also <a href="contract-testing.html">contract testing</a> so mocks do not drift from the real API.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Rule of thumb:</strong> the more your test depends on shared, uncontrolled data, the less trustworthy a failure is. Control the data and you control the signal.</p></div>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Copying production data without masking.</li>
+          <li>Hard-coding IDs that exist only on one machine.</li>
+          <li>Tests that pass only in a specific order.</li>
+          <li>Testing only "happy" data: no accents, long names, or empty optional fields.</li>
+          <li>Reporting environment problems as product bugs (always check the environment first).</li>
+        </ul>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>Prefer synthetic or properly anonymised data; respect LGPD/GDPR.</li>
+          <li>Make tests independent: own your data, use seeds and factories, clean up.</li>
+          <li>Keep QA/staging close to production and fight configuration drift.</li>
+          <li>Use mocks and feature flags to control what you cannot control otherwise.</li>
+        </ul>
+        <p>Next: <a href="metrics.html">QA metrics &amp; reporting</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Dados e Ambientes de Teste</h1>
+        <p>Um ótimo caso de teste é inútil sem os dados certos e um lugar para rodar. Muitos "bugs" são na verdade dados ruins ou ambiente quebrado, e muitos bugs reais se escondem porque os dados eram limpos demais. Lidar bem com dados e ambientes é uma habilidade central do QA.</p>
+
+        <h2>Tipos de dados de teste</h2>
+        <table>
+          <tr><th>Tipo</th><th>O que é</th><th>Vantagens</th><th>Desvantagens</th></tr>
+          <tr><td><strong>Sintéticos</strong></td><td>Gerados artificialmente (scripts, bibliotecas)</td><td>Sem risco de privacidade, volume ilimitado, controláveis</td><td>Podem não ter a "bagunça" dos dados reais</td></tr>
+          <tr><td><strong>Cópia de produção mascarada / anonimizada</strong></td><td>Dados reais com campos pessoais trocados ou embaralhados</td><td>Distribuição e casos de borda realistas</td><td>A máscara pode ser incompleta; atualização pesada; risco legal se mal feita</td></tr>
+          <tr><td><strong>Seed / fixtures</strong></td><td>Pequeno conjunto conhecido carregado antes dos testes</td><td>Determinístico, rápido, versionado no repositório</td><td>Exige manutenção quando o schema muda</td></tr>
+          <tr><td><strong>Criados pelo próprio teste</strong></td><td>O teste cria seus dados via API/UI (factories)</td><td>Testes independentes, bons para paralelismo</td><td>Mais lento; depende da API de criação funcionar</td></tr>
+        </table>
+
+        <h2>Privacidade: LGPD e GDPR</h2>
+        <p>Usar dados pessoais reais em ambientes de teste é um risco legal e de segurança. A LGPD (Lei Geral de Proteção de Dados) no Brasil e o GDPR na União Europeia regulam o tratamento de dados pessoais, e ambientes de teste costumam ser menos protegidos que a produção (acesso mais amplo, controles mais fracos, dados em logs e prints).</p>
+        <ul>
+          <li>Prefira dados sintéticos. Se precisar de dados parecidos com produção, <strong>anonimize ou mascare</strong> antes de saírem da produção: nomes, e-mails, CPF, telefones, endereços, campos de texto livre.</li>
+          <li>Preserve a integridade referencial ao mascarar (o mesmo cliente deve virar o mesmo valor falso em todos os lugares).</li>
+          <li>Lembre das cópias: dumps de banco em notebooks, prints em relatos de bug, logs, ferramentas de analytics.</li>
+          <li>Pergunte ao time de segurança/jurídico as regras da sua empresa. Esta página não é aconselhamento jurídico.</li>
+        </ul>
+
+        <h2>Gerando dados</h2>
+        <ul>
+          <li><strong>Bibliotecas Faker:</strong> Faker (JavaScript: <code>@faker-js/faker</code>; Python: <code>Faker</code>) geram nomes, endereços, e-mails, datas. Suportam locales como <code>pt_BR</code>.</li>
+          <li><strong>Factories/builders:</strong> código que cria objetos válidos com padrões sensatos que os testes podem sobrescrever (ex.: <code>buildUser({ role: 'admin' })</code>).</li>
+          <li><strong>Seeds SQL / migrations:</strong> scripts que carregam um conjunto-base de dados.</li>
+          <li><strong>Preparação via API:</strong> criar registros pela API da própria aplicação em um <code>beforeEach</code>.</li>
+          <li><strong>Valores-limite de propósito:</strong> textos longos, acentos, emojis, vazios, números máximos, datas como 29 de fevereiro (veja <a href="techniques.html">técnicas</a>).</li>
+        </ul>
+
+        <h3>Exemplo de seed SQL</h3>
+<pre><code>-- seed.sql: base para o banco de QA
+INSERT INTO users (id, name, email, role, active) VALUES
+  (1, 'Admin Test',     'admin@example.test',    'admin',    true),
+  (2, 'Maria Silva',    'maria@example.test',    'customer', true),
+  (3, 'Inactive User',  'inactive@example.test', 'customer', false);
+
+INSERT INTO products (id, name, price_cents, stock) VALUES
+  (10, 'Notebook',       450000, 5),
+  (11, 'Out of stock',     9900, 0),   -- caso de borda: sem estoque
+  (12, 'Max price item', 99999999, 1); -- caso de borda: valor alto</code></pre>
+
+        <h3>Exemplo de Faker (JavaScript)</h3>
+<pre><code>import { fakerPT_BR as faker } from '@faker-js/faker';
+
+faker.seed(123); // mesma semente = mesmos dados: falhas reproduzíveis
+
+export function buildCustomer(overrides = {}) {
+  return {
+    name: faker.person.fullName(),
+    email: faker.internet.email({ provider: 'example.test' }),
+    phone: faker.phone.number(),
+    city: faker.location.city(),
+    ...overrides,
+  };
+}
+
+const customers = Array.from({ length: 20 }, () =&gt; buildCustomer());</code></pre>
+        <p>Atenção: o Faker gera documentos plausíveis, mas nem sempre válidos (como CPF). Se o seu app valida, use um gerador específico que siga o algoritmo dos dígitos verificadores.</p>
+
+        <h2>Isolamento e limpeza</h2>
+        <ul>
+          <li>Cada teste deve criar (ou ser dono de) seus dados e não depender de dados deixados por outro teste.</li>
+          <li>Use valores únicos (timestamp ou sufixo aleatório nos e-mails) para evitar colisões em ambientes compartilhados.</li>
+          <li>Limpe depois do teste (apagar via API, rollback de transação) ou restaure o banco ao estado do seed antes da execução.</li>
+          <li>Nunca rode testes destrutivos em dados compartilhados que não são seus.</li>
+          <li>Em execuções paralelas, dê a cada worker seus próprios dados ou seu próprio schema/banco.</li>
+        </ul>
+
+        <h2>Ambientes de teste</h2>
+        <table>
+          <tr><th>Ambiente</th><th>Finalidade</th><th>Observações</th></tr>
+          <tr><td>Local / dev</td><td>Máquinas dos desenvolvedores, feedback rápido</td><td>Instável, mudanças mais rápidas</td></tr>
+          <tr><td>QA / teste</td><td>Teste principal de cada build</td><td>Deploy automático; dados de teste permitidos</td></tr>
+          <tr><td>Staging / UAT / pré-produção</td><td>Checagem final, aceite do negócio, ensaio da release</td><td>Deve imitar a produção (prod-like)</td></tr>
+          <tr><td>Produção</td><td>Usuários reais</td><td>Só checagens seguras e de leitura, ou monitoramento (veja <a href="observability.html">observabilidade</a>)</td></tr>
+        </table>
+
+        <h2>Problemas típicos de ambiente</h2>
+        <ul>
+          <li><strong>Compartilhado e instável:</strong> várias pessoas fazendo deploy e mudando dados ao mesmo tempo, então os testes falham por motivos alheios ao código.</li>
+          <li><strong>Deriva de configuração (config drift):</strong> o QA vai se afastando da produção (versões, configurações, volume de dados), e os bugs só aparecem depois da release.</li>
+          <li><strong>Dependências indisponíveis:</strong> sandboxes de terceiros fora do ar, com limite de requisições ou diferentes do comportamento real.</li>
+          <li><strong>Dados velhos:</strong> tokens expirados, contas bloqueadas após muitas execuções, dados consumidos por testes anteriores.</li>
+        </ul>
+        <p>Mitigações: infraestrutura como código, ambientes efêmeros criados por pull request (veja <a href="docker-cloud.html">Docker e nuvem</a>), calendário claro de deploys, páginas de health-check e um responsável para cada ambiente.</p>
+
+        <h2>Feature flags, mocks e virtualização de serviços</h2>
+        <ul>
+          <li><strong>Feature flags:</strong> ligam ou desligam funcionalidades por ambiente ou usuário. Teste os dois estados, e teste que desligar a flag mantém o comportamento antigo intacto.</li>
+          <li><strong>Mocks/stubs:</strong> substituem uma dependência (pagamento, e-mail, mapas) por um falso que devolve respostas controladas, inclusive erros e timeouts, difíceis de provocar no serviço real.</li>
+          <li><strong>Virtualização de serviços:</strong> um serviço simulado independente (ferramentas como o WireMock) que grava ou define respostas para APIs ainda não prontas ou caras de chamar. Veja também <a href="contract-testing.html">testes de contrato</a>, para os mocks não se afastarem da API real.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Regra prática:</strong> quanto mais o teste depende de dados compartilhados e sem controle, menos confiável é uma falha. Controle os dados e você controla o sinal.</p></div>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Copiar dados de produção sem mascarar.</li>
+          <li>Fixar IDs que só existem em uma máquina.</li>
+          <li>Testes que só passam em uma ordem específica.</li>
+          <li>Testar só dados "felizes": sem acentos, nomes longos ou campos opcionais vazios.</li>
+          <li>Reportar problemas de ambiente como bugs do produto (sempre confira o ambiente primeiro).</li>
+        </ul>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>Prefira dados sintéticos ou bem anonimizados; respeite a LGPD/GDPR.</li>
+          <li>Torne os testes independentes: seja dono dos seus dados, use seeds e factories, limpe depois.</li>
+          <li>Mantenha QA/staging próximos da produção e combata a deriva de configuração.</li>
+          <li>Use mocks e feature flags para controlar o que não dá para controlar de outro jeito.</li>
+        </ul>
+        <p>Próximo: <a href="metrics.html">métricas e relatórios de QA</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

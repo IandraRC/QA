@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BDD & Gherkin</title>
+  <title>BDD &amp; Gherkin</title>
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
 </head>
@@ -11,8 +11,350 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>BDD & Gherkin</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>BDD e Gherkin</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>BDD &amp; Gherkin</h1>
+        <p><strong>Behaviour-Driven Development (BDD)</strong> is first of all a <em>conversation</em>: product, development and QA agree on how a feature should behave, with concrete examples, before it is built. Those examples are then written in a structured plain-language format (<strong>Gherkin</strong>) and can optionally be turned into automated tests. The tool is secondary; the shared understanding is the point.</p>
+
+        <h2>The three practices</h2>
+        <ol>
+          <li><strong>Discovery:</strong> the "three amigos" (business/product, developer, tester) discuss a story and explore it with examples and questions. QA brings the "what if...?" thinking.</li>
+          <li><strong>Formulation:</strong> the agreed examples are written as scenarios in Gherkin.</li>
+          <li><strong>Automation:</strong> scenarios are connected to code (step definitions) and run as tests. This is optional and comes last.</li>
+        </ol>
+
+        <h2>Gherkin syntax</h2>
+        <table>
+          <tr><th>Keyword</th><th>Meaning</th></tr>
+          <tr><td><code>Feature</code></td><td>The capability being described; a short description may follow</td></tr>
+          <tr><td><code>Scenario</code></td><td>One concrete example of behaviour</td></tr>
+          <tr><td><code>Given</code></td><td>Context / starting state</td></tr>
+          <tr><td><code>When</code></td><td>The action or event</td></tr>
+          <tr><td><code>Then</code></td><td>The observable outcome</td></tr>
+          <tr><td><code>And</code>, <code>But</code></td><td>Continue the previous step type</td></tr>
+          <tr><td><code>Background</code></td><td>Steps shared by every scenario in the file</td></tr>
+          <tr><td><code>Scenario Outline</code> + <code>Examples</code></td><td>Same scenario run with a table of data</td></tr>
+          <tr><td><code>@tags</code></td><td>Labels to select or group scenarios (<code>@smoke</code>, <code>@wip</code>)</td></tr>
+        </table>
+
+        <h2>Example: login</h2>
+        <pre><code>@smoke
+Feature: Login
+  Registered customers sign in to see their orders
+
+  Background:
+    Given a registered customer "ana@example.com" with password "S3cret!"
+
+  Scenario: Successful login
+    When she signs in with her correct credentials
+    Then she sees her account page
+
+  Scenario: Wrong password
+    When she signs in with a wrong password
+    Then she sees the message "Invalid email or password"
+    And she is not signed in
+
+  Scenario Outline: Blocked after repeated failures
+    When she enters a wrong password &lt;times&gt; times
+    Then her account is &lt;state&gt;
+
+    Examples:
+      | times | state   |
+      | 2     | active  |
+      | 3     | locked  |</code></pre>
+        <p>The lock rule (3 attempts) is illustrative; the numbers in your product come from the business.</p>
+
+        <h2>Example: shopping cart</h2>
+        <pre><code>Feature: Shopping cart discount
+  Orders above 100 get 10% off
+
+  Scenario: Discount applies above the threshold
+    Given a cart with items worth 120.00
+    When the customer views the cart
+    Then the total is 108.00
+
+  Scenario: No discount at the threshold
+    Given a cart with items worth 100.00
+    When the customer views the cart
+    Then the total is 100.00
+
+  Scenario: Removing an item can remove the discount
+    Given a cart with items worth 120.00
+    When the customer removes an item worth 30.00
+    Then the total is 90.00</code></pre>
+
+        <h2>Declarative vs imperative scenarios</h2>
+        <p>Good scenarios describe <strong>what</strong> the business cares about, not <strong>how</strong> the screen works.</p>
+        <div class="grid2">
+          <div class="card">
+            <p><strong>Imperative (bad)</strong></p>
+            <pre><code>Scenario: Login
+  Given I open "http://app/login"
+  When I type "ana@example.com" in field "email"
+  And I type "S3cret!" in field "password"
+  And I click the button "#btn-login"
+  Then I should see the element ".welcome"</code></pre>
+          </div>
+          <div class="card">
+            <p><strong>Declarative (good)</strong></p>
+            <pre><code>Scenario: Login
+  Given a registered customer
+  When she signs in with valid credentials
+  Then she sees her account page</code></pre>
+          </div>
+        </div>
+        <p>The declarative version survives a redesign, is readable by the business and moves the UI details into step definitions or page objects.</p>
+
+        <h2>Example mapping</h2>
+        <p>A 25-minute workshop technique using four colours of cards: a <strong>story</strong> (yellow), the <strong>rules</strong> (blue) that govern it, <strong>examples</strong> (green) that illustrate each rule, and <strong>questions</strong> (red) nobody could answer yet. Many red cards means the story is not ready. Many rules means it is too big: split it. Green cards become your scenarios.</p>
+
+        <h2>Tools</h2>
+        <ul>
+          <li><strong>Cucumber</strong> (Java, JavaScript/Cucumber.js, Ruby and others), <strong>SpecFlow</strong> (.NET; its successor is Reqnroll), <strong>Behave</strong> and <strong>pytest-bdd</strong> (Python), and BDD integrations for Playwright (for example the playwright-bdd package) or Cypress.</li>
+        </ul>
+        <p>Step definitions in Cucumber.js:</p>
+        <pre><code>// features/step_definitions/cart.steps.js
+const { Given, When, Then } = require('@cucumber/cucumber');
+const assert = require('node:assert');
+
+Given('a cart with items worth {float}', function (amount) {
+  this.cart = { items: [amount] };
+});
+
+When('the customer views the cart', function () {
+  const sum = this.cart.items.reduce((a, b) =&gt; a + b, 0);
+  this.total = sum &gt; 100 ? sum * 0.9 : sum;
+});
+
+Then('the total is {float}', function (expected) {
+  assert.ok(Math.abs(this.total - expected) &lt; 0.001);
+});</code></pre>
+        <p>Same idea in Python with behave:</p>
+        <pre><code># features/steps/cart_steps.py
+from behave import given, when, then
+
+@given('a cart with items worth {amount:f}')
+def step_cart(context, amount):
+    context.items = [amount]
+
+@when('the customer views the cart')
+def step_view(context):
+    s = sum(context.items)
+    context.total = s * 0.9 if s &gt; 100 else s
+
+@then('the total is {expected:f}')
+def step_total(context, expected):
+    assert abs(context.total - expected) &lt; 0.001</code></pre>
+        <p>In real tests the steps would call the application (API or UI), not re-implement its logic as the sketch above does for brevity.</p>
+
+        <h2>Gherkin in Portuguese</h2>
+        <p>Gherkin supports many languages. Add <code># language: pt</code> on the first line and use Portuguese keywords: <code>Funcionalidade</code>, <code>Contexto</code>, <code>Cenário</code>, <code>Esquema do Cenário</code>, <code>Exemplos</code>, <code>Dado</code>, <code>Quando</code>, <code>Então</code>, <code>E</code>, <code>Mas</code>.</p>
+        <pre><code># language: pt
+Funcionalidade: Desconto no carrinho
+  Pedidos acima de 100 reais ganham 10% de desconto
+
+  Cenário: Desconto aplicado acima do limite
+    Dado um carrinho com itens no valor de 120,00
+    Quando o cliente visualiza o carrinho
+    Então o total é 108,00</code></pre>
+
+        <h2>Living documentation</h2>
+        <p>If scenarios are kept in the repository and executed in the pipeline, they cannot silently drift from the product: a failing scenario means either the code or the documentation is wrong. Readable reports then serve as always-current documentation of the behaviour.</p>
+
+        <h2>Anti-patterns</h2>
+        <ul>
+          <li><strong>UI-scripted scenarios</strong> (clicks and selectors in Gherkin): see the bad example above.</li>
+          <li><strong>Too many scenarios:</strong> one per field combination. Keep the key examples; use techniques such as boundaries for the rest (see <a href="techniques.html">techniques</a>).</li>
+          <li><strong>Written by QA or devs alone</strong> after the fact: you pay for the tool and miss the conversation.</li>
+          <li><strong>Scenarios that depend on each other</strong> or on data left by a previous scenario.</li>
+          <li><strong>Long scenarios</strong> with 15 steps; aim for 3 to 7 and one behaviour each.</li>
+        </ul>
+
+        <h2>When BDD is not worth it</h2>
+        <p>If the team will not collaborate on examples, if the product has little business logic (a pure technical component, a library, a purely visual change), or if only testers read the files, plain automated tests in a normal framework are cheaper. You can still hold the discovery conversations and write examples without automating them with Cucumber.</p>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>BDD = collaboration first, Gherkin second, automation third.</li>
+          <li>Write declarative scenarios in business language; keep UI detail out.</li>
+          <li>Use Example Mapping to find rules, examples and open questions early.</li>
+          <li>Few, focused, independent scenarios beat hundreds of detailed ones.</li>
+        </ul>
+        <p>Docs: <a href="https://cucumber.io/docs/gherkin/">cucumber.io/docs/gherkin</a>. Next: <a href="contract-testing.html">contract testing</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>BDD e Gherkin</h1>
+        <p><strong>Behaviour-Driven Development (BDD)</strong> é antes de tudo uma <em>conversa</em>: produto, desenvolvimento e QA combinam como a funcionalidade deve se comportar, com exemplos concretos, antes de ela ser construída. Esses exemplos são então escritos em um formato estruturado em linguagem natural (<strong>Gherkin</strong>) e, opcionalmente, transformados em testes automatizados. A ferramenta é secundária; o entendimento compartilhado é o objetivo.</p>
+
+        <h2>As três práticas</h2>
+        <ol>
+          <li><strong>Descoberta (discovery):</strong> os "três amigos" (negócio/produto, desenvolvedor, tester) discutem uma história e a exploram com exemplos e perguntas. O QA traz o pensamento do "e se...?".</li>
+          <li><strong>Formulação:</strong> os exemplos combinados são escritos como cenários em Gherkin.</li>
+          <li><strong>Automação:</strong> os cenários são ligados ao código (step definitions) e rodam como testes. É opcional e vem por último.</li>
+        </ol>
+
+        <h2>Sintaxe do Gherkin</h2>
+        <table>
+          <tr><th>Palavra-chave</th><th>Significado</th></tr>
+          <tr><td><code>Feature</code> (Funcionalidade)</td><td>A capacidade descrita; pode ter uma breve descrição</td></tr>
+          <tr><td><code>Scenario</code> (Cenário)</td><td>Um exemplo concreto de comportamento</td></tr>
+          <tr><td><code>Given</code> (Dado)</td><td>Contexto / estado inicial</td></tr>
+          <tr><td><code>When</code> (Quando)</td><td>A ação ou evento</td></tr>
+          <tr><td><code>Then</code> (Então)</td><td>O resultado observável</td></tr>
+          <tr><td><code>And</code>, <code>But</code> (E, Mas)</td><td>Continuam o tipo do passo anterior</td></tr>
+          <tr><td><code>Background</code> (Contexto)</td><td>Passos comuns a todos os cenários do arquivo</td></tr>
+          <tr><td><code>Scenario Outline</code> + <code>Examples</code> (Esquema do Cenário + Exemplos)</td><td>O mesmo cenário rodado com uma tabela de dados</td></tr>
+          <tr><td><code>@tags</code></td><td>Etiquetas para selecionar ou agrupar cenários (<code>@smoke</code>, <code>@wip</code>)</td></tr>
+        </table>
+
+        <h2>Exemplo: login</h2>
+        <pre><code>@smoke
+Feature: Login
+  Registered customers sign in to see their orders
+
+  Background:
+    Given a registered customer "ana@example.com" with password "S3cret!"
+
+  Scenario: Successful login
+    When she signs in with her correct credentials
+    Then she sees her account page
+
+  Scenario: Wrong password
+    When she signs in with a wrong password
+    Then she sees the message "Invalid email or password"
+    And she is not signed in
+
+  Scenario Outline: Blocked after repeated failures
+    When she enters a wrong password &lt;times&gt; times
+    Then her account is &lt;state&gt;
+
+    Examples:
+      | times | state   |
+      | 2     | active  |
+      | 3     | locked  |</code></pre>
+        <p>A regra de bloqueio (3 tentativas) é ilustrativa; os números do seu produto vêm do negócio.</p>
+
+        <h2>Exemplo: carrinho de compras</h2>
+        <pre><code>Feature: Shopping cart discount
+  Orders above 100 get 10% off
+
+  Scenario: Discount applies above the threshold
+    Given a cart with items worth 120.00
+    When the customer views the cart
+    Then the total is 108.00
+
+  Scenario: No discount at the threshold
+    Given a cart with items worth 100.00
+    When the customer views the cart
+    Then the total is 100.00
+
+  Scenario: Removing an item can remove the discount
+    Given a cart with items worth 120.00
+    When the customer removes an item worth 30.00
+    Then the total is 90.00</code></pre>
+
+        <h2>Cenários declarativos vs imperativos</h2>
+        <p>Bons cenários descrevem <strong>o quê</strong> importa para o negócio, não <strong>como</strong> a tela funciona.</p>
+        <div class="grid2">
+          <div class="card">
+            <p><strong>Imperativo (ruim)</strong></p>
+            <pre><code>Scenario: Login
+  Given I open "http://app/login"
+  When I type "ana@example.com" in field "email"
+  And I type "S3cret!" in field "password"
+  And I click the button "#btn-login"
+  Then I should see the element ".welcome"</code></pre>
+          </div>
+          <div class="card">
+            <p><strong>Declarativo (bom)</strong></p>
+            <pre><code>Scenario: Login
+  Given a registered customer
+  When she signs in with valid credentials
+  Then she sees her account page</code></pre>
+          </div>
+        </div>
+        <p>A versão declarativa sobrevive a um redesign, é legível pelo negócio e leva os detalhes de UI para as step definitions ou page objects.</p>
+
+        <h2>Example mapping</h2>
+        <p>Uma técnica de oficina de uns 25 minutos com quatro cores de cartões: uma <strong>história</strong> (amarelo), as <strong>regras</strong> (azul) que a governam, os <strong>exemplos</strong> (verde) que ilustram cada regra e as <strong>perguntas</strong> (vermelho) que ninguém soube responder ainda. Muitos cartões vermelhos significam que a história não está pronta. Muitas regras significam que ela é grande demais: divida. Os cartões verdes viram seus cenários.</p>
+
+        <h2>Ferramentas</h2>
+        <ul>
+          <li><strong>Cucumber</strong> (Java, JavaScript/Cucumber.js, Ruby e outras), <strong>SpecFlow</strong> (.NET; o sucessor é o Reqnroll), <strong>Behave</strong> e <strong>pytest-bdd</strong> (Python), e integrações de BDD para Playwright (por exemplo o pacote playwright-bdd) ou Cypress.</li>
+        </ul>
+        <p>Step definitions no Cucumber.js:</p>
+        <pre><code>// features/step_definitions/cart.steps.js
+const { Given, When, Then } = require('@cucumber/cucumber');
+const assert = require('node:assert');
+
+Given('a cart with items worth {float}', function (amount) {
+  this.cart = { items: [amount] };
+});
+
+When('the customer views the cart', function () {
+  const sum = this.cart.items.reduce((a, b) =&gt; a + b, 0);
+  this.total = sum &gt; 100 ? sum * 0.9 : sum;
+});
+
+Then('the total is {float}', function (expected) {
+  assert.ok(Math.abs(this.total - expected) &lt; 0.001);
+});</code></pre>
+        <p>A mesma ideia em Python com behave:</p>
+        <pre><code># features/steps/cart_steps.py
+from behave import given, when, then
+
+@given('a cart with items worth {amount:f}')
+def step_cart(context, amount):
+    context.items = [amount]
+
+@when('the customer views the cart')
+def step_view(context):
+    s = sum(context.items)
+    context.total = s * 0.9 if s &gt; 100 else s
+
+@then('the total is {expected:f}')
+def step_total(context, expected):
+    assert abs(context.total - expected) &lt; 0.001</code></pre>
+        <p>Em testes reais os passos chamariam a aplicação (API ou UI), e não reimplementariam a lógica dela como o esboço acima faz por brevidade.</p>
+
+        <h2>Gherkin em português</h2>
+        <p>O Gherkin suporta vários idiomas. Coloque <code># language: pt</code> na primeira linha e use as palavras-chave em português: <code>Funcionalidade</code>, <code>Contexto</code>, <code>Cenário</code>, <code>Esquema do Cenário</code>, <code>Exemplos</code>, <code>Dado</code>, <code>Quando</code>, <code>Então</code>, <code>E</code>, <code>Mas</code>.</p>
+        <pre><code># language: pt
+Funcionalidade: Desconto no carrinho
+  Pedidos acima de 100 reais ganham 10% de desconto
+
+  Cenário: Desconto aplicado acima do limite
+    Dado um carrinho com itens no valor de 120,00
+    Quando o cliente visualiza o carrinho
+    Então o total é 108,00</code></pre>
+
+        <h2>Documentação viva</h2>
+        <p>Se os cenários ficam no repositório e são executados no pipeline, eles não se afastam do produto em silêncio: um cenário que falha significa que o código ou a documentação está errado. Relatórios legíveis passam então a servir como documentação sempre atual do comportamento.</p>
+
+        <h2>Antipadrões</h2>
+        <ul>
+          <li><strong>Cenários roteirizados pela UI</strong> (cliques e seletores no Gherkin): veja o exemplo ruim acima.</li>
+          <li><strong>Cenários demais:</strong> um por combinação de campos. Mantenha os exemplos-chave; use técnicas como valores-limite para o resto (veja <a href="techniques.html">técnicas</a>).</li>
+          <li><strong>Escritos só por QA ou devs</strong> depois do fato: você paga pela ferramenta e perde a conversa.</li>
+          <li><strong>Cenários dependentes</strong> entre si ou de dados deixados por um cenário anterior.</li>
+          <li><strong>Cenários longos</strong> com 15 passos; mire em 3 a 7 e um comportamento cada.</li>
+        </ul>
+
+        <h2>Quando o BDD não vale a pena</h2>
+        <p>Se o time não vai colaborar nos exemplos, se o produto tem pouca regra de negócio (um componente puramente técnico, uma biblioteca, uma mudança só visual) ou se apenas testers leem os arquivos, testes automatizados comuns em um framework normal saem mais baratos. Você ainda pode fazer as conversas de descoberta e escrever exemplos sem automatizá-los com Cucumber.</p>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>BDD = colaboração primeiro, Gherkin depois, automação por último.</li>
+          <li>Escreva cenários declarativos na linguagem do negócio; deixe o detalhe de UI de fora.</li>
+          <li>Use o Example Mapping para achar regras, exemplos e dúvidas cedo.</li>
+          <li>Poucos cenários focados e independentes valem mais que centenas detalhados.</li>
+        </ul>
+        <p>Documentação: <a href="https://cucumber.io/docs/gherkin/">cucumber.io/docs/gherkin</a>. Próximo: <a href="contract-testing.html">teste de contrato</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

@@ -11,8 +11,188 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>Accessibility testing</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>Testes de acessibilidade</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>Accessibility Testing</h1>
+        <p>Accessibility (often written a11y) means that people with disabilities can perceive, understand, navigate and use the product: blind users with screen readers, people who cannot use a mouse, people with low vision or colour blindness, deaf users, and people with cognitive or motor difficulties. It also helps everyone else: someone on a phone in bright sunlight, with a broken arm, or in a noisy room.</p>
+
+        <h2>Why it matters to a QA</h2>
+        <ul>
+          <li><strong>People:</strong> a large share of the population has some disability; an inaccessible product simply excludes them.</li>
+          <li><strong>Legal:</strong> in Brazil the Lei Brasileira de Inclusão (LBI, Lei 13.146/2015) covers accessibility, including in digital environments. Elsewhere, be aware of the ADA in the USA and the European Accessibility Act (EAA) in the EU. Laws and deadlines change, so confirm the details for your market.</li>
+          <li><strong>Business and quality:</strong> accessible markup tends to be cleaner, more testable (good labels make automation easier, see <a href="web-automation.html">web automation</a>) and friendlier to search engines.</li>
+        </ul>
+
+        <h2>WCAG: the standard</h2>
+        <p>The Web Content Accessibility Guidelines (WCAG, from the W3C, see <a href="https://www.w3.org/WAI/">w3.org/WAI</a>) are the reference. Version 2.2 is the latest 2.x release. Four principles, known as <strong>POUR</strong>:</p>
+        <ul>
+          <li><strong>Perceivable:</strong> information can be presented in ways users can perceive (text alternatives, captions, contrast).</li>
+          <li><strong>Operable:</strong> all functions work with keyboard and other inputs; enough time; no seizure-inducing flashes.</li>
+          <li><strong>Understandable:</strong> readable text, predictable behaviour, help with input errors.</li>
+          <li><strong>Robust:</strong> works with current and future assistive technologies (valid, semantic markup).</li>
+        </ul>
+        <p>Conformance levels: <strong>A</strong> (minimum), <strong>AA</strong> (the usual legal and contractual target), <strong>AAA</strong> (highest, not required for whole sites).</p>
+
+        <h2>Key success criteria with examples</h2>
+        <table>
+          <tr><th>Topic</th><th>Criterion</th><th>What to check</th></tr>
+          <tr><td>Alt text</td><td>1.1.1 Non-text Content (A)</td><td>Informative images have meaningful <code>alt</code>; decorative ones use <code>alt=""</code>. "image1.png" is not alt text.</td></tr>
+          <tr><td>Contrast</td><td>1.4.3 Contrast Minimum (AA)</td><td>Normal text at least <strong>4.5:1</strong> against its background; large text and UI components at least 3:1.</td></tr>
+          <tr><td>Structure</td><td>1.3.1 Info and Relationships (A)</td><td>Real headings (h1, h2...) in logical order, lists, tables with header cells; not just bold text.</td></tr>
+          <tr><td>Keyboard</td><td>2.1.1 Keyboard (A)</td><td>Everything usable with Tab, Shift+Tab, Enter, Space, arrows; no keyboard traps.</td></tr>
+          <tr><td>Focus</td><td>2.4.7 Focus Visible (AA)</td><td>You can always see which element has focus; never remove the outline without a replacement.</td></tr>
+          <tr><td>Labels</td><td>3.3.2 Labels or Instructions (A)</td><td>Every input has a visible, programmatically associated label; placeholder is not a label.</td></tr>
+          <tr><td>Errors</td><td>3.3.1 Error Identification (A)</td><td>Errors are described in text (not colour only) and tied to the field.</td></tr>
+          <tr><td>Target size</td><td>2.5.8 Target Size Minimum (AA, new in 2.2)</td><td>Click/tap targets are large enough (at least 24x24 CSS pixels, with exceptions).</td></tr>
+          <tr><td>Zoom / reflow</td><td>1.4.4, 1.4.10 (AA)</td><td>At 200% zoom text stays readable; at 320 px wide there is no horizontal scrolling.</td></tr>
+        </table>
+
+        <h2>ARIA basics</h2>
+        <p>ARIA attributes (<code>role</code>, <code>aria-label</code>, <code>aria-expanded</code>...) add semantics for assistive technology. The <strong>first rule of ARIA: if a native HTML element does the job, use it</strong>. A <code>&lt;button&gt;</code> is keyboard-focusable and announced as a button for free; a <code>&lt;div role="button"&gt;</code> needs extra code and often ships broken. Bad ARIA is worse than no ARIA.</p>
+
+        <h2>Manual checks (the most valuable ones)</h2>
+        <ol>
+          <li><strong>Keyboard-only walkthrough:</strong> put the mouse away. Tab through the page: is the order logical, is focus always visible, can you open menus, close modals (Esc), submit forms?</li>
+          <li><strong>Zoom to 200%</strong> (and resize to a narrow window): nothing cut off or overlapping.</li>
+          <li><strong>Screen reader:</strong> NVDA (free, Windows), JAWS (Windows), VoiceOver (macOS/iOS), TalkBack (Android). Listen: are buttons, fields, images and errors announced meaningfully?</li>
+          <li><strong>Colour:</strong> check it is not the only way to convey information; simulate colour blindness with browser DevTools rendering emulation.</li>
+          <li><strong>Media:</strong> captions or transcripts for video, no autoplay audio that cannot be stopped.</li>
+        </ol>
+
+        <h2>Automated tools</h2>
+        <p><strong>axe DevTools</strong> (browser extension), <strong>Lighthouse</strong> (accessibility audit in Chrome DevTools) and <strong>WAVE</strong> quickly find missing alt text, low contrast, missing labels and invalid ARIA. Important: <strong>automated tools catch only a part of the problems</strong> (commonly cited as roughly a third or less); they cannot judge whether alt text is meaningful or the focus order makes sense. Always combine them with manual checks.</p>
+        <p>An illustrative axe check inside a Playwright test (package <code>@axe-core/playwright</code>), good for a CI regression gate:</p>
+<pre><code>import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('login page has no detectable a11y violations', async ({ page }) =&gt; {
+  await page.goto('https://test.example.com/login');
+
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa'])   // limit to WCAG A and AA rules
+    .analyze();
+
+  expect(results.violations).toEqual([]);
+});</code></pre>
+
+        <h2>Example: accessible form</h2>
+<pre><code>&lt;!-- Bad: no label, colour-only error, div as button --&gt;
+&lt;input placeholder="Email" style="border:1px solid red"&gt;
+&lt;div class="btn" onclick="send()"&gt;Send&lt;/div&gt;
+
+&lt;!-- Good: label, described error, native button --&gt;
+&lt;label for="email"&gt;Email&lt;/label&gt;
+&lt;input id="email" type="email" autocomplete="email"
+       aria-invalid="true" aria-describedby="email-error"&gt;
+&lt;p id="email-error"&gt;Enter an email like name@example.com&lt;/p&gt;
+&lt;button type="submit"&gt;Send&lt;/button&gt;</code></pre>
+
+        <h2>Reporting an accessibility bug</h2>
+        <p>Use the normal <a href="bug-report.html">bug report</a> structure and add: the <strong>WCAG criterion</strong> (e.g. "1.4.3 Contrast Minimum, AA"), the element and page, how you found it (keyboard, NVDA + Firefox, axe), the user impact ("a screen-reader user cannot tell what this field is for"), and a suggested fix. Example title: "Search field has no accessible name (WCAG 1.3.1 / 3.3.2)".</p>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Relying only on an automated score ("Lighthouse 100") and calling it accessible.</li>
+          <li>Removing the focus outline for looks (<code>outline: none</code>).</li>
+          <li>Using placeholders as labels; colour-only error states; clickable <code>div</code>s.</li>
+          <li>Testing accessibility only at the end instead of in design and component reviews.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Checklist:</strong> keyboard works everywhere; focus always visible; every image and input has a text alternative or label; contrast at least 4.5:1; headings in order; errors in text; zoom 200% OK; automated scan clean and a screen-reader pass on key flows.</p></div>
+        <p>Next: <a href="mobile.html">mobile testing</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Testes de Acessibilidade</h1>
+        <p>Acessibilidade (muitas vezes escrita a11y) significa que pessoas com deficiência conseguem perceber, entender, navegar e usar o produto: usuários cegos com leitores de tela, pessoas que não conseguem usar mouse, pessoas com baixa visão ou daltonismo, usuários surdos e pessoas com dificuldades cognitivas ou motoras. Também ajuda todo mundo: alguém no celular sob sol forte, com o braço quebrado ou em um ambiente barulhento.</p>
+
+        <h2>Por que importa para o QA</h2>
+        <ul>
+          <li><strong>Pessoas:</strong> uma parcela grande da população tem alguma deficiência; um produto inacessível simplesmente as exclui.</li>
+          <li><strong>Legal:</strong> no Brasil a Lei Brasileira de Inclusão (LBI, Lei 13.146/2015) trata da acessibilidade, inclusive em ambientes digitais. Em outros lugares, conheça a ADA nos EUA e o European Accessibility Act (EAA) na União Europeia. Leis e prazos mudam, então confirme os detalhes do seu mercado.</li>
+          <li><strong>Negócio e qualidade:</strong> marcação acessível tende a ser mais limpa, mais testável (bons rótulos facilitam a automação, veja <a href="web-automation.html">automação web</a>) e mais amigável para buscadores.</li>
+        </ul>
+
+        <h2>WCAG: o padrão</h2>
+        <p>As Web Content Accessibility Guidelines (WCAG, do W3C, veja <a href="https://www.w3.org/WAI/">w3.org/WAI</a>) são a referência. A versão 2.2 é a mais recente da série 2.x. Quatro princípios, conhecidos pela sigla em inglês <strong>POUR</strong> (Perceivable, Operable, Understandable, Robust):</p>
+        <ul>
+          <li><strong>Perceptível:</strong> a informação pode ser apresentada de formas que o usuário perceba (alternativas em texto, legendas, contraste).</li>
+          <li><strong>Operável:</strong> todas as funções funcionam com teclado e outras entradas; tempo suficiente; sem flashes que causem convulsões.</li>
+          <li><strong>Compreensível:</strong> texto legível, comportamento previsível, ajuda para erros de entrada.</li>
+          <li><strong>Robusto:</strong> funciona com tecnologias assistivas atuais e futuras (marcação válida e semântica).</li>
+        </ul>
+        <p>Níveis de conformidade: <strong>A</strong> (mínimo), <strong>AA</strong> (a meta usual em lei e contrato), <strong>AAA</strong> (o mais alto, não exigido para sites inteiros).</p>
+
+        <h2>Critérios de sucesso principais com exemplos</h2>
+        <table>
+          <tr><th>Tema</th><th>Critério</th><th>O que verificar</th></tr>
+          <tr><td>Texto alternativo</td><td>1.1.1 Conteúdo não textual (A)</td><td>Imagens informativas têm <code>alt</code> com significado; decorativas usam <code>alt=""</code>. "image1.png" não é texto alternativo.</td></tr>
+          <tr><td>Contraste</td><td>1.4.3 Contraste mínimo (AA)</td><td>Texto normal com pelo menos <strong>4,5:1</strong> contra o fundo; texto grande e componentes de interface com pelo menos 3:1.</td></tr>
+          <tr><td>Estrutura</td><td>1.3.1 Informações e relações (A)</td><td>Títulos reais (h1, h2...) em ordem lógica, listas, tabelas com células de cabeçalho; não apenas texto em negrito.</td></tr>
+          <tr><td>Teclado</td><td>2.1.1 Teclado (A)</td><td>Tudo utilizável com Tab, Shift+Tab, Enter, Espaço e setas; sem armadilhas de teclado.</td></tr>
+          <tr><td>Foco</td><td>2.4.7 Foco visível (AA)</td><td>Dá para ver sempre qual elemento está com foco; nunca remova o contorno sem um substituto.</td></tr>
+          <tr><td>Rótulos</td><td>3.3.2 Rótulos ou instruções (A)</td><td>Todo campo tem um rótulo visível e associado programaticamente; placeholder não é rótulo.</td></tr>
+          <tr><td>Erros</td><td>3.3.1 Identificação de erros (A)</td><td>Erros descritos em texto (não só por cor) e ligados ao campo.</td></tr>
+          <tr><td>Tamanho do alvo</td><td>2.5.8 Tamanho mínimo do alvo (AA, novo no 2.2)</td><td>Alvos de clique/toque grandes o bastante (pelo menos 24x24 pixels CSS, com exceções).</td></tr>
+          <tr><td>Zoom / reflow</td><td>1.4.4, 1.4.10 (AA)</td><td>Com zoom de 200% o texto continua legível; com 320 px de largura não há rolagem horizontal.</td></tr>
+        </table>
+
+        <h2>Noções de ARIA</h2>
+        <p>Os atributos ARIA (<code>role</code>, <code>aria-label</code>, <code>aria-expanded</code>...) acrescentam semântica para tecnologias assistivas. A <strong>primeira regra do ARIA: se um elemento HTML nativo resolve, use-o</strong>. Um <code>&lt;button&gt;</code> já recebe foco por teclado e é anunciado como botão sem esforço; um <code>&lt;div role="button"&gt;</code> exige código extra e muitas vezes sai quebrado. ARIA ruim é pior que nenhum ARIA.</p>
+
+        <h2>Verificações manuais (as mais valiosas)</h2>
+        <ol>
+          <li><strong>Percurso só com teclado:</strong> guarde o mouse. Navegue com Tab: a ordem é lógica, o foco está sempre visível, dá para abrir menus, fechar modais (Esc) e enviar formulários?</li>
+          <li><strong>Zoom de 200%</strong> (e janela estreita): nada cortado ou sobreposto.</li>
+          <li><strong>Leitor de tela:</strong> NVDA (gratuito, Windows), JAWS (Windows), VoiceOver (macOS/iOS), TalkBack (Android). Ouça: botões, campos, imagens e erros são anunciados de forma que faça sentido?</li>
+          <li><strong>Cor:</strong> confirme que ela não é a única forma de transmitir informação; simule daltonismo com a emulação de renderização do DevTools do navegador.</li>
+          <li><strong>Mídia:</strong> legendas ou transcrição para vídeos, sem áudio automático impossível de parar.</li>
+        </ol>
+
+        <h2>Ferramentas automáticas</h2>
+        <p><strong>axe DevTools</strong> (extensão do navegador), <strong>Lighthouse</strong> (auditoria de acessibilidade no Chrome DevTools) e <strong>WAVE</strong> encontram rapidamente texto alternativo ausente, baixo contraste, rótulos faltando e ARIA inválido. Importante: <strong>ferramentas automáticas pegam apenas parte dos problemas</strong> (costuma-se citar cerca de um terço ou menos); elas não julgam se o texto alternativo faz sentido nem se a ordem de foco é lógica. Sempre combine com verificações manuais.</p>
+        <p>Uma verificação axe ilustrativa dentro de um teste Playwright (pacote <code>@axe-core/playwright</code>), boa como barreira de regressão no CI:</p>
+<pre><code>import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('login page has no detectable a11y violations', async ({ page }) =&gt; {
+  await page.goto('https://test.example.com/login');
+
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa'])   // limita às regras WCAG A e AA
+    .analyze();
+
+  expect(results.violations).toEqual([]);
+});</code></pre>
+
+        <h2>Exemplo: formulário acessível</h2>
+<pre><code>&lt;!-- Ruim: sem rótulo, erro só por cor, div como botão --&gt;
+&lt;input placeholder="Email" style="border:1px solid red"&gt;
+&lt;div class="btn" onclick="send()"&gt;Send&lt;/div&gt;
+
+&lt;!-- Bom: rótulo, erro descrito, botão nativo --&gt;
+&lt;label for="email"&gt;Email&lt;/label&gt;
+&lt;input id="email" type="email" autocomplete="email"
+       aria-invalid="true" aria-describedby="email-error"&gt;
+&lt;p id="email-error"&gt;Enter an email like name@example.com&lt;/p&gt;
+&lt;button type="submit"&gt;Send&lt;/button&gt;</code></pre>
+
+        <h2>Como reportar um bug de acessibilidade</h2>
+        <p>Use a estrutura normal de <a href="bug-report.html">bug report</a> e acrescente: o <strong>critério WCAG</strong> (ex.: "1.4.3 Contraste mínimo, AA"), o elemento e a página, como você encontrou (teclado, NVDA + Firefox, axe), o impacto no usuário ("um usuário de leitor de tela não sabe para que serve este campo") e uma sugestão de correção. Exemplo de título: "Campo de busca sem nome acessível (WCAG 1.3.1 / 3.3.2)".</p>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Confiar só em uma nota automática ("Lighthouse 100") e declarar o site acessível.</li>
+          <li>Remover o contorno de foco por estética (<code>outline: none</code>).</li>
+          <li>Usar placeholder como rótulo; estados de erro só por cor; <code>div</code>s clicáveis.</li>
+          <li>Testar acessibilidade só no fim, em vez de nas revisões de design e de componentes.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Checklist:</strong> teclado funciona em tudo; foco sempre visível; toda imagem e campo tem alternativa em texto ou rótulo; contraste de pelo menos 4,5:1; títulos em ordem; erros em texto; zoom de 200% OK; varredura automática limpa e uma passada com leitor de tela nos fluxos principais.</p></div>
+        <p>Próximo: <a href="mobile.html">testes mobile</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

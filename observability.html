@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logs, monitoring &amp; testing in production</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="observability">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>Logs, Monitoring &amp; Testing in Production</h1>
+        <p>Testing does not stop at release. <strong>Observability</strong> is the ability to understand what a system is doing from the data it emits. For a QA it means faster bug diagnosis, better bug reports and a way to detect problems that no pre-release test found.</p>
+
+        <h2>The three pillars</h2>
+        <table>
+          <tr><th>Pillar</th><th>What it is</th><th>Answers</th></tr>
+          <tr><td><strong>Logs</strong></td><td>Timestamped records of events</td><td>What happened, and with what details?</td></tr>
+          <tr><td><strong>Metrics</strong></td><td>Numbers over time (requests per second, error rate, latency, CPU)</td><td>Is it healthy? Is it getting worse?</td></tr>
+          <tr><td><strong>Traces</strong></td><td>The path of one request across services, with time per step</td><td>Where was the time spent or where did it fail?</td></tr>
+        </table>
+
+        <h2>Log levels</h2>
+        <p>Common levels, from least to most severe: <code>DEBUG</code> (developer detail), <code>INFO</code> (normal events), <code>WARN</code> (unexpected but handled), <code>ERROR</code> (an operation failed), <code>FATAL</code>/<code>CRITICAL</code> (the service cannot continue). Production usually logs INFO and above. Names vary slightly by framework.</p>
+
+        <h2>Reading a log: sample and walkthrough</h2>
+<pre><code>2025-03-14T10:21:07.112Z INFO  [order-api]   req=a1b2c3 user=4821 POST /orders received
+2025-03-14T10:21:07.140Z INFO  [order-api]   req=a1b2c3 stock check ok sku=SKU-77 qty=2
+2025-03-14T10:21:07.655Z WARN  [payment-svc] req=a1b2c3 gateway slow: 480ms (limit 500ms)
+2025-03-14T10:21:08.171Z ERROR [payment-svc] req=a1b2c3 gateway timeout after 1000ms, retry 1/3
+2025-03-14T10:21:09.690Z ERROR [payment-svc] req=a1b2c3 payment failed: GatewayTimeout
+2025-03-14T10:21:09.702Z ERROR [order-api]   req=a1b2c3 order not created, returning 502
+2025-03-14T10:21:10.011Z INFO  [order-api]   req=d4e5f6 user=977 POST /orders received</code></pre>
+        <ol>
+          <li>The <strong>correlation ID</strong> (<code>req=a1b2c3</code>) ties together every line of one request across services. Filter by it.</li>
+          <li>Read the timeline: stock check was fine, the payment gateway got slow (WARN), timed out and retried (ERROR), then the order service returned 502.</li>
+          <li>The <strong>root cause</strong> is in <code>payment-svc</code> (gateway timeout), not in <code>order-api</code>, even though the user saw the error from the order endpoint.</li>
+          <li>The next request (<code>d4e5f6</code>) is unrelated; do not mix them.</li>
+        </ol>
+        <p>In a bug report, include the timestamp, user/environment and the correlation ID so developers can find the exact request. Never paste logs containing personal data or secrets into public places.</p>
+
+        <h2>Monitoring and alerting</h2>
+        <p>Monitoring collects metrics and logs and <strong>alerts</strong> people when something crosses a threshold. Common tools by name: <strong>Prometheus</strong> (metrics) with <strong>Grafana</strong> (dashboards), <strong>Datadog</strong> (commercial all-in-one), <strong>Sentry</strong> (error tracking with stack traces and release info), and the <strong>ELK stack</strong> (Elasticsearch, Logstash, Kibana) or <strong>OpenSearch</strong> for log search. Good alerts are actionable and tied to user impact; too many alerts cause alert fatigue.</p>
+        <p>The "four golden signals" often used are <strong>latency, traffic, errors and saturation</strong>.</p>
+
+        <h2>SLI, SLO, SLA and error budget</h2>
+        <ul>
+          <li><strong>SLI</strong> (indicator): a measurement, e.g. percentage of successful requests.</li>
+          <li><strong>SLO</strong> (objective): the internal target, e.g. 99.9% success over 30 days.</li>
+          <li><strong>SLA</strong> (agreement): the contract with customers, often with penalties.</li>
+        </ul>
+        <p><strong>Worked example.</strong> SLO: 99.9% of requests succeed in 30 days. The service receives 10,000,000 requests in that period.</p>
+        <ul>
+          <li>Error budget = 0.1% of 10,000,000 = <strong>10,000 failed requests</strong> allowed.</li>
+          <li>As time: 30 days = 43,200 minutes; 0.1% = <strong>43.2 minutes</strong> of full downtime allowed.</li>
+          <li>If 7,500 requests have already failed by day 20, 75% of the budget is used (2,500 failures left): the team should slow risky releases and prioritise reliability.</li>
+        </ul>
+
+        <h2>Testing in production, safely</h2>
+        <p>Some behaviour only appears with real traffic, data and scale. Done carefully, production is another place to learn:</p>
+        <ul>
+          <li><strong>Feature flags:</strong> release to internal users first, then a few percent.</li>
+          <li><strong>Canary releases:</strong> a small share of traffic goes to the new version while you compare errors and latency with the old one; roll back automatically on bad signals.</li>
+          <li><strong>Dark launches / shadow traffic:</strong> new code runs on real requests without affecting the user-visible result.</li>
+          <li><strong>Synthetic monitoring:</strong> scripted checks (login, search, checkout) run every few minutes against production and alert on failure. Use dedicated test accounts and avoid real payments or polluting real data.</li>
+          <li><strong>A/B tests:</strong> compare versions with real users; QA checks tracking, both variants and fallback behaviour.</li>
+        </ul>
+        <p>Rules: limit the blast radius, have a fast rollback, never touch real customer data, and agree it with the team first.</p>
+
+        <h2>Chaos engineering basics</h2>
+        <p>Chaos engineering deliberately injects failures (kill an instance, add latency, cut a dependency) to learn whether the system degrades gracefully. The idea became popular with Netflix's <strong>Chaos Monkey</strong>, which randomly terminated instances in production. Start small: form a hypothesis ("if the recommendation service is down, the home page still loads"), run the experiment in a controlled environment, observe, and fix weaknesses. <strong>Game days</strong> are planned sessions where the team rehearses failures and incident response. QA brings test thinking: which failures matter, what the expected behaviour is, and how to verify it.</p>
+
+        <h2>Incident postmortems</h2>
+        <p>After an incident, a <strong>blameless postmortem</strong> asks "how did the system and process allow this?" rather than "who made the mistake?". Typical sections: summary and impact, timeline, root cause(s), what went well, what went badly, and action items with owners. QA contributes by checking why tests and monitoring did not catch it, adding a regression test for the failure, proposing a missing alert, and verifying the fixes.</p>
+
+        <h2>How QA uses observability day to day</h2>
+        <ul>
+          <li>Open logs and traces while reproducing a bug; attach the correlation ID.</li>
+          <li>Check dashboards after a release: error rate, latency, new Sentry issues.</li>
+          <li>Ask for testability: meaningful log messages, correlation IDs, health endpoints.</li>
+          <li>Turn production incidents into regression tests.</li>
+        </ul>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Reporting "it failed" without time, user and request ID.</li>
+          <li>Blaming the first service that shows an error instead of finding the root cause.</li>
+          <li>Logging sensitive data (passwords, tokens, card numbers).</li>
+          <li>Alerts nobody acts on.</li>
+          <li>Experimenting in production without a rollback plan.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Key takeaways:</strong> logs, metrics and traces answer different questions; the correlation ID is your best friend; SLOs turn "reliable enough" into a number and an error budget; test in production only with flags, canaries, small blast radius and rollback; postmortems are blameless and end in actions.</p></div>
+        <p>Next: <a href="ai-for-qa.html">AI for QA</a>. Related: <a href="ci-cd.html">CI/CD</a>, <a href="performance.html">performance testing</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Logs, Monitoramento e Testes em Produção</h1>
+        <p>Testar não termina no release. <strong>Observabilidade</strong> é a capacidade de entender o que um sistema está fazendo a partir dos dados que ele emite. Para o QA, significa diagnosticar bugs mais rápido, escrever relatos melhores e detectar problemas que nenhum teste pré-release encontrou.</p>
+
+        <h2>Os três pilares</h2>
+        <table>
+          <tr><th>Pilar</th><th>O que é</th><th>Responde</th></tr>
+          <tr><td><strong>Logs</strong></td><td>Registros de eventos com data e hora</td><td>O que aconteceu e com quais detalhes?</td></tr>
+          <tr><td><strong>Métricas</strong></td><td>Números ao longo do tempo (requisições por segundo, taxa de erro, latência, CPU)</td><td>Está saudável? Está piorando?</td></tr>
+          <tr><td><strong>Traces</strong></td><td>O caminho de uma requisição entre serviços, com o tempo de cada etapa</td><td>Onde o tempo foi gasto ou onde falhou?</td></tr>
+        </table>
+
+        <h2>Níveis de log</h2>
+        <p>Níveis comuns, do menos ao mais grave: <code>DEBUG</code> (detalhe para desenvolvedores), <code>INFO</code> (eventos normais), <code>WARN</code> (inesperado, mas tratado), <code>ERROR</code> (uma operação falhou), <code>FATAL</code>/<code>CRITICAL</code> (o serviço não consegue continuar). Em produção normalmente se registra de INFO para cima. Os nomes variam um pouco conforme o framework.</p>
+
+        <h2>Lendo um log: exemplo e passo a passo</h2>
+<pre><code>2025-03-14T10:21:07.112Z INFO  [order-api]   req=a1b2c3 user=4821 POST /orders received
+2025-03-14T10:21:07.140Z INFO  [order-api]   req=a1b2c3 stock check ok sku=SKU-77 qty=2
+2025-03-14T10:21:07.655Z WARN  [payment-svc] req=a1b2c3 gateway slow: 480ms (limit 500ms)
+2025-03-14T10:21:08.171Z ERROR [payment-svc] req=a1b2c3 gateway timeout after 1000ms, retry 1/3
+2025-03-14T10:21:09.690Z ERROR [payment-svc] req=a1b2c3 payment failed: GatewayTimeout
+2025-03-14T10:21:09.702Z ERROR [order-api]   req=a1b2c3 order not created, returning 502
+2025-03-14T10:21:10.011Z INFO  [order-api]   req=d4e5f6 user=977 POST /orders received</code></pre>
+        <ol>
+          <li>O <strong>correlation ID</strong> (<code>req=a1b2c3</code>) liga todas as linhas de uma mesma requisição entre serviços. Filtre por ele.</li>
+          <li>Leia a linha do tempo: a checagem de estoque foi bem, o gateway de pagamento ficou lento (WARN), deu timeout e tentou de novo (ERROR), e então o serviço de pedidos devolveu 502.</li>
+          <li>A <strong>causa raiz</strong> está no <code>payment-svc</code> (timeout do gateway), e não no <code>order-api</code>, embora o usuário tenha visto o erro no endpoint de pedidos.</li>
+          <li>A requisição seguinte (<code>d4e5f6</code>) não tem relação; não misture.</li>
+        </ol>
+        <p>Em um relato de bug, inclua o horário, o usuário/ambiente e o correlation ID para que os devs encontrem a requisição exata. Nunca cole logs com dados pessoais ou secrets em lugares públicos.</p>
+
+        <h2>Monitoramento e alertas</h2>
+        <p>O monitoramento coleta métricas e logs e <strong>alerta</strong> pessoas quando algo ultrapassa um limite. Ferramentas comuns, pelo nome: <strong>Prometheus</strong> (métricas) com <strong>Grafana</strong> (dashboards), <strong>Datadog</strong> (solução comercial completa), <strong>Sentry</strong> (rastreamento de erros com stack trace e informação de release) e a stack <strong>ELK</strong> (Elasticsearch, Logstash, Kibana) ou <strong>OpenSearch</strong> para busca em logs. Bons alertas são acionáveis e ligados ao impacto no usuário; alertas demais causam fadiga de alertas.</p>
+        <p>Os "quatro sinais dourados" frequentemente usados são <strong>latência, tráfego, erros e saturação</strong>.</p>
+
+        <h2>SLI, SLO, SLA e error budget</h2>
+        <ul>
+          <li><strong>SLI</strong> (indicador): uma medição, ex.: porcentagem de requisições com sucesso.</li>
+          <li><strong>SLO</strong> (objetivo): a meta interna, ex.: 99,9% de sucesso em 30 dias.</li>
+          <li><strong>SLA</strong> (acordo): o contrato com clientes, geralmente com penalidades.</li>
+        </ul>
+        <p><strong>Exemplo calculado.</strong> SLO: 99,9% das requisições com sucesso em 30 dias. O serviço recebe 10.000.000 de requisições nesse período.</p>
+        <ul>
+          <li>Error budget = 0,1% de 10.000.000 = <strong>10.000 requisições com falha</strong> permitidas.</li>
+          <li>Em tempo: 30 dias = 43.200 minutos; 0,1% = <strong>43,2 minutos</strong> de indisponibilidade total permitidos.</li>
+          <li>Se 7.500 requisições já falharam até o dia 20, 75% do budget foi consumido (restam 2.500 falhas): o time deve desacelerar releases arriscados e priorizar confiabilidade.</li>
+        </ul>
+
+        <h2>Testando em produção, com segurança</h2>
+        <p>Alguns comportamentos só aparecem com tráfego, dados e escala reais. Feita com cuidado, a produção é mais um lugar para aprender:</p>
+        <ul>
+          <li><strong>Feature flags:</strong> libere primeiro para usuários internos, depois para alguns por cento.</li>
+          <li><strong>Canary releases:</strong> uma pequena parte do tráfego vai para a versão nova enquanto você compara erros e latência com a antiga; faça rollback automático diante de sinais ruins.</li>
+          <li><strong>Dark launches / shadow traffic:</strong> o código novo roda em requisições reais sem afetar o resultado visto pelo usuário.</li>
+          <li><strong>Monitoramento sintético:</strong> verificações com script (login, busca, checkout) rodam a cada poucos minutos em produção e alertam em caso de falha. Use contas de teste dedicadas e evite pagamentos reais ou poluir dados reais.</li>
+          <li><strong>Testes A/B:</strong> comparam versões com usuários reais; o QA verifica o tracking, as duas variantes e o comportamento de fallback.</li>
+        </ul>
+        <p>Regras: limite o raio de impacto, tenha rollback rápido, nunca mexa em dados reais de clientes e combine antes com o time.</p>
+
+        <h2>Noções de chaos engineering</h2>
+        <p>Chaos engineering injeta falhas de propósito (derrubar uma instância, adicionar latência, cortar uma dependência) para saber se o sistema degrada de forma controlada. A ideia ficou popular com o <strong>Chaos Monkey</strong> da Netflix, que encerrava instâncias aleatoriamente em produção. Comece pequeno: formule uma hipótese ("se o serviço de recomendação cair, a home ainda carrega"), rode o experimento em ambiente controlado, observe e corrija as fraquezas. <strong>Game days</strong> são sessões planejadas em que o time ensaia falhas e a resposta a incidentes. O QA traz o raciocínio de teste: quais falhas importam, qual o comportamento esperado e como verificar.</p>
+
+        <h2>Postmortems de incidentes</h2>
+        <p>Após um incidente, um <strong>postmortem sem culpa (blameless)</strong> pergunta "como o sistema e o processo permitiram isso?" em vez de "quem errou?". Seções típicas: resumo e impacto, linha do tempo, causa(s) raiz, o que deu certo, o que deu errado e ações com responsáveis. O QA contribui verificando por que os testes e o monitoramento não pegaram o problema, adicionando um teste de regressão para a falha, propondo um alerta que faltava e verificando as correções.</p>
+
+        <h2>Como o QA usa observabilidade no dia a dia</h2>
+        <ul>
+          <li>Abrir logs e traces ao reproduzir um bug; anexar o correlation ID.</li>
+          <li>Conferir dashboards após um release: taxa de erro, latência, novas issues no Sentry.</li>
+          <li>Pedir testabilidade: mensagens de log com sentido, correlation IDs, endpoints de health.</li>
+          <li>Transformar incidentes de produção em testes de regressão.</li>
+        </ul>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Reportar "falhou" sem horário, usuário e ID da requisição.</li>
+          <li>Culpar o primeiro serviço que mostra erro em vez de achar a causa raiz.</li>
+          <li>Registrar dados sensíveis nos logs (senhas, tokens, números de cartão).</li>
+          <li>Alertas que ninguém atende.</li>
+          <li>Experimentar em produção sem plano de rollback.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Pontos-chave:</strong> logs, métricas e traces respondem a perguntas diferentes; o correlation ID é seu melhor amigo; SLOs transformam "confiável o bastante" em número e em error budget; teste em produção só com flags, canary, raio de impacto pequeno e rollback; postmortems são sem culpa e terminam em ações.</p></div>
+        <p>Próximo: <a href="ai-for-qa.html">IA para QA</a>. Relacionado: <a href="ci-cd.html">CI/CD</a>, <a href="performance.html">testes de performance</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quality models (ISO 25010)</title>
+  <title>Quality models (ISO/IEC 25010) &amp; cost of quality</title>
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
 </head>
@@ -11,8 +11,130 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>Quality models (ISO 25010)</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>Modelos de qualidade (ISO 25010)</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>Quality Models: ISO/IEC 25010 &amp; Cost of Quality</h1>
+        <p>"Quality" is vague until you split it into characteristics. ISO/IEC 25010 (part of the SQuaRE family) is the standard vocabulary for this. For a QA it works as a checklist: for each characteristic, ask "does this matter for our product, and how would we test it?".</p>
+
+        <h2>Product quality characteristics</h2>
+        <table>
+          <tr><th>Characteristic</th><th>Sub-characteristics (2011 edition)</th><th>Example tests</th></tr>
+          <tr><td><strong>Functional suitability</strong></td><td>Completeness, correctness, appropriateness</td><td>Every acceptance criterion works; calculations are right; steps are not more than the task needs. See <a href="funcionais.html">functional testing</a>.</td></tr>
+          <tr><td><strong>Performance efficiency</strong></td><td>Time behaviour, resource utilisation, capacity</td><td>Response time under load, memory growth, maximum concurrent users. See <a href="performance.html">performance</a>.</td></tr>
+          <tr><td><strong>Compatibility</strong></td><td>Co-existence, interoperability</td><td>Works with other apps on the same machine; exchanges data correctly with other systems; browser/device matrix.</td></tr>
+          <tr><td><strong>Usability</strong></td><td>Appropriateness recognisability, learnability, operability, user error protection, UI aesthetics, accessibility</td><td>First-time user completes a task; clear error messages; keyboard and screen-reader use. See <a href="usability.html">usability</a> and <a href="accessibility.html">accessibility</a>.</td></tr>
+          <tr><td><strong>Reliability</strong></td><td>Maturity, availability, fault tolerance, recoverability</td><td>Soak test for hours; kill a service and watch recovery; restore from backup.</td></tr>
+          <tr><td><strong>Security</strong></td><td>Confidentiality, integrity, non-repudiation, accountability, authenticity</td><td>Access control checks, injection tests, audit logs. See <a href="security.html">security</a>.</td></tr>
+          <tr><td><strong>Maintainability</strong></td><td>Modularity, reusability, analysability, modifiability, testability</td><td>Static analysis, code review, how easy it is to add a test or change a rule.</td></tr>
+          <tr><td><strong>Portability</strong></td><td>Adaptability, installability, replaceability</td><td>Install and upgrade on supported OS versions; migrate data from the old product.</td></tr>
+        </table>
+
+        <div class="callout"><p><strong>2023 revision:</strong> the standard was revised in 2023. As far as I am sure, usability was renamed "interaction capability", portability became "flexibility", and "safety" was added as a ninth characteristic. Some sub-characteristics were also renamed or added. Check the current edition of the standard for the exact lists; many companies and exams still use the 2011 names above.</p></div>
+
+        <h2>Quality in use</h2>
+        <p>Separate from product quality, the model describes quality in use: the outcome when real people use the product in a real context. In the 2011 edition it covers effectiveness (can users achieve their goals?), efficiency (with how much effort?), satisfaction, freedom from risk and context coverage. This is where <a href="principles.html">validation</a> lives: a product can score well on every internal characteristic and still have poor quality in use.</p>
+
+        <h2>Worked example: a food-delivery app</h2>
+        <table>
+          <tr><th>Characteristic</th><th>Concrete test idea</th></tr>
+          <tr><td>Functional suitability</td><td>Order with a promo code and a tip: total, tax and restaurant receipt match.</td></tr>
+          <tr><td>Performance efficiency</td><td>Lunch-time peak: search results in under the agreed target with the expected number of users.</td></tr>
+          <tr><td>Compatibility</td><td>Latest two OS versions on mid-range phones; map and payment SDK interoperability.</td></tr>
+          <tr><td>Usability / interaction</td><td>New user places the first order without help; error message when address is outside the delivery area.</td></tr>
+          <tr><td>Reliability</td><td>Payment gateway down: order is not duplicated and the user is told what happened; app recovers after network drop.</td></tr>
+          <tr><td>Security</td><td>User A cannot see user B's orders by changing an ID in the request.</td></tr>
+          <tr><td>Maintainability</td><td>New payment method can be added without touching the cart code (checked in design review).</td></tr>
+          <tr><td>Portability</td><td>Upgrade from the previous app version keeps saved addresses.</td></tr>
+        </table>
+
+        <h2>Cost of quality</h2>
+        <p>The cost of quality is the sum of what a company spends to get quality and what it loses by not getting it:</p>
+        <ul>
+          <li><strong>Prevention costs:</strong> training, coding standards, requirement reviews, test-friendly design. Aim: stop defects from being created.</li>
+          <li><strong>Appraisal costs:</strong> test execution, inspections, audits, test tools and environments. Aim: find the defects that exist.</li>
+          <li><strong>Internal failure costs:</strong> rework, retesting and re-deployment for defects found before release.</li>
+          <li><strong>External failure costs:</strong> support calls, hotfixes, refunds, lost customers, legal exposure for defects found by users.</li>
+        </ul>
+        <p>The general finding, widely accepted though exact ratios vary by project, is that fixing a defect gets more expensive the later it is found. This is why testers push for <a href="static-testing.html">early reviews</a> and a healthy low-level test base.</p>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Testing only functional suitability and ignoring everything else the user will feel (speed, errors, accessibility).</li>
+          <li>Writing "the app must be fast" with no measurable target; non-functional requirements need numbers.</li>
+          <li>Applying all characteristics equally instead of choosing by <a href="risk-based.html">risk</a>.</li>
+        </ul>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>ISO/IEC 25010 splits product quality into characteristics; use it as a coverage checklist.</li>
+          <li>Quality in use is what real users experience in context.</li>
+          <li>Spend more on prevention and early appraisal; failures in production are the costliest.</li>
+        </ul>
+        <p>Next: <a href="risk-based.html">risk-based testing</a>. Also see <a href="nao-funcionais.html">non-functional testing</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Modelos de Qualidade: ISO/IEC 25010 e Custo da Qualidade</h1>
+        <p>"Qualidade" é vago até você dividi-la em características. A ISO/IEC 25010 (da família SQuaRE) é o vocabulário padrão para isso. Para o QA, funciona como checklist: para cada característica, pergunte "isso importa para o nosso produto e como testaríamos?".</p>
+
+        <h2>Características de qualidade do produto</h2>
+        <table>
+          <tr><th>Característica</th><th>Subcaracterísticas (edição 2011)</th><th>Exemplos de testes</th></tr>
+          <tr><td><strong>Adequação funcional</strong></td><td>Completude, corretude, adequação</td><td>Todo critério de aceite funciona; cálculos corretos; passos não maiores do que a tarefa exige. Veja <a href="funcionais.html">testes funcionais</a>.</td></tr>
+          <tr><td><strong>Eficiência de desempenho</strong></td><td>Comportamento no tempo, utilização de recursos, capacidade</td><td>Tempo de resposta sob carga, crescimento de memória, máximo de usuários simultâneos. Veja <a href="performance.html">performance</a>.</td></tr>
+          <tr><td><strong>Compatibilidade</strong></td><td>Coexistência, interoperabilidade</td><td>Funciona junto de outros apps na mesma máquina; troca dados corretamente com outros sistemas; matriz de navegadores/dispositivos.</td></tr>
+          <tr><td><strong>Usabilidade</strong></td><td>Reconhecimento de adequação, capacidade de aprendizado, operabilidade, proteção contra erro do usuário, estética da interface, acessibilidade</td><td>Usuário novo completa uma tarefa; mensagens de erro claras; uso por teclado e leitor de tela. Veja <a href="usability.html">usabilidade</a> e <a href="accessibility.html">acessibilidade</a>.</td></tr>
+          <tr><td><strong>Confiabilidade</strong></td><td>Maturidade, disponibilidade, tolerância a falhas, recuperabilidade</td><td>Teste de longa duração (soak); derrubar um serviço e observar a recuperação; restaurar um backup.</td></tr>
+          <tr><td><strong>Segurança</strong></td><td>Confidencialidade, integridade, não repúdio, responsabilização, autenticidade</td><td>Controle de acesso, testes de injeção, logs de auditoria. Veja <a href="security.html">segurança</a>.</td></tr>
+          <tr><td><strong>Manutenibilidade</strong></td><td>Modularidade, reusabilidade, analisabilidade, modificabilidade, testabilidade</td><td>Análise estática, code review, facilidade de adicionar um teste ou mudar uma regra.</td></tr>
+          <tr><td><strong>Portabilidade</strong></td><td>Adaptabilidade, instalabilidade, substituibilidade</td><td>Instalar e atualizar nas versões de SO suportadas; migrar dados do produto antigo.</td></tr>
+        </table>
+
+        <div class="callout"><p><strong>Revisão de 2023:</strong> a norma foi revisada em 2023. Até onde tenho certeza, usabilidade passou a se chamar "capacidade de interação" (interaction capability), portabilidade virou "flexibilidade" e "segurança operacional" (safety) foi adicionada como nona característica. Algumas subcaracterísticas também foram renomeadas ou acrescentadas. Consulte a edição vigente da norma para as listas exatas; muitas empresas e provas ainda usam os nomes de 2011 acima.</p></div>
+
+        <h2>Qualidade em uso</h2>
+        <p>Separada da qualidade do produto, o modelo descreve a qualidade em uso: o resultado quando pessoas reais usam o produto em um contexto real. Na edição de 2011 ela cobre eficácia (os usuários atingem seus objetivos?), eficiência (com quanto esforço?), satisfação, ausência de riscos e cobertura de contexto. É aqui que mora a <a href="principles.html">validação</a>: um produto pode ir bem em todas as características internas e ainda ter má qualidade em uso.</p>
+
+        <h2>Exemplo prático: app de delivery de comida</h2>
+        <table>
+          <tr><th>Característica</th><th>Ideia de teste concreta</th></tr>
+          <tr><td>Adequação funcional</td><td>Pedido com cupom e gorjeta: total, impostos e recibo do restaurante batem.</td></tr>
+          <tr><td>Eficiência de desempenho</td><td>Pico do almoço: resultados de busca dentro da meta combinada com o número esperado de usuários.</td></tr>
+          <tr><td>Compatibilidade</td><td>As duas últimas versões do SO em celulares intermediários; interoperabilidade com SDKs de mapa e pagamento.</td></tr>
+          <tr><td>Usabilidade / interação</td><td>Usuário novo faz o primeiro pedido sem ajuda; mensagem de erro quando o endereço está fora da área de entrega.</td></tr>
+          <tr><td>Confiabilidade</td><td>Gateway de pagamento fora do ar: o pedido não duplica e o usuário é informado; o app se recupera após queda de rede.</td></tr>
+          <tr><td>Segurança</td><td>O usuário A não vê os pedidos do usuário B trocando um ID na requisição.</td></tr>
+          <tr><td>Manutenibilidade</td><td>Um novo meio de pagamento pode ser adicionado sem mexer no código do carrinho (verificado na revisão de design).</td></tr>
+          <tr><td>Portabilidade</td><td>Atualizar da versão anterior do app mantém os endereços salvos.</td></tr>
+        </table>
+
+        <h2>Custo da qualidade</h2>
+        <p>O custo da qualidade é a soma do que a empresa gasta para obter qualidade e do que perde por não obtê-la:</p>
+        <ul>
+          <li><strong>Custos de prevenção:</strong> treinamento, padrões de código, revisão de requisitos, design testável. Objetivo: impedir que defeitos sejam criados.</li>
+          <li><strong>Custos de avaliação:</strong> execução de testes, inspeções, auditorias, ferramentas e ambientes de teste. Objetivo: achar os defeitos que existem.</li>
+          <li><strong>Custos de falha interna:</strong> retrabalho, reteste e novo deploy por defeitos achados antes do lançamento.</li>
+          <li><strong>Custos de falha externa:</strong> chamados de suporte, hotfixes, reembolsos, clientes perdidos, exposição jurídica por defeitos achados pelos usuários.</li>
+        </ul>
+        <p>A conclusão geral, amplamente aceita embora as proporções exatas variem por projeto, é que corrigir um defeito fica mais caro quanto mais tarde ele é achado. Por isso testadores defendem <a href="static-testing.html">revisões antecipadas</a> e uma base sólida de testes de baixo nível.</p>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Testar só a adequação funcional e ignorar tudo o mais que o usuário sente (velocidade, erros, acessibilidade).</li>
+          <li>Escrever "o app deve ser rápido" sem meta mensurável; requisitos não funcionais precisam de números.</li>
+          <li>Aplicar todas as características igualmente em vez de escolher por <a href="risk-based.html">risco</a>.</li>
+        </ul>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>A ISO/IEC 25010 divide a qualidade do produto em características; use como checklist de cobertura.</li>
+          <li>Qualidade em uso é o que usuários reais experimentam no contexto.</li>
+          <li>Gaste mais em prevenção e avaliação cedo; falhas em produção são as mais caras.</li>
+        </ul>
+        <p>Próximo: <a href="risk-based.html">teste baseado em risco</a>. Veja também <a href="nao-funcionais.html">testes não funcionais</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

@@ -11,8 +11,220 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>Writing test cases</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>Escrevendo casos de teste</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>Writing Test Cases</h1>
+        <p>A test case is a set of preconditions, inputs, actions and expected results used to check one specific behaviour. Good test cases let anyone, including you six months from now, repeat the check and reach the same verdict. Choosing <em>which</em> cases to write is the job of <a href="techniques.html">test design techniques</a>; this page is about writing them well.</p>
+
+        <h2>Scenario vs case vs script</h2>
+        <table>
+          <tr><th>Term</th><th>What it is</th><th>Example</th></tr>
+          <tr><td><strong>Test scenario</strong></td><td>A high-level idea of what to test ("what").</td><td>Login with invalid credentials.</td></tr>
+          <tr><td><strong>Test case</strong></td><td>A detailed, specific check with data and expected result ("how, with what").</td><td>Login with a valid e-mail and a wrong password shows "Invalid e-mail or password" and does not create a session.</td></tr>
+          <tr><td><strong>Test script</strong></td><td>The automated (or very detailed manual) steps that run a case.</td><td>A Playwright or Selenium test that performs those steps and asserts the message.</td></tr>
+        </table>
+        <p>One scenario usually produces several cases (empty password, wrong password, unknown user, locked account).</p>
+
+        <h2>Anatomy of a test case</h2>
+        <table>
+          <tr><th>Field</th><th>Purpose</th></tr>
+          <tr><td><strong>ID</strong></td><td>Unique reference, such as <code>TC-LOGIN-003</code>.</td></tr>
+          <tr><td><strong>Title</strong></td><td>One line that states the behaviour and condition.</td></tr>
+          <tr><td><strong>Preconditions</strong></td><td>State required before step 1 (user exists, cart has an item, feature flag on).</td></tr>
+          <tr><td><strong>Steps</strong></td><td>Numbered, one action each, written so anyone can follow.</td></tr>
+          <tr><td><strong>Test data</strong></td><td>Exact values or how to get them (see <a href="test-data.html">test data</a>).</td></tr>
+          <tr><td><strong>Expected result</strong></td><td>What should happen, observable and unambiguous.</td></tr>
+          <tr><td><strong>Priority / type</strong></td><td>High, medium, low; smoke, regression, negative, etc. Use risk (<a href="risk-based.html">risk-based testing</a>) to decide.</td></tr>
+          <tr><td><strong>Traceability</strong></td><td>Link to the requirement or user story it covers.</td></tr>
+          <tr><td><strong>Postconditions / notes</strong></td><td>Cleanup, environment, automation status.</td></tr>
+        </table>
+
+        <h2>Good vs bad</h2>
+        <table>
+          <tr><th>Bad</th><th>Why</th><th>Good</th></tr>
+          <tr><td>Title: "Test login". Steps: "Try to log in". Expected: "Works correctly".</td><td>Vague title, no data, "works correctly" cannot be verified.</td><td>Title: "Login fails with a correct e-mail and a wrong password". Steps: 1. Open /login. 2. Enter ana@example.com. 3. Enter "Wrong#123". 4. Click Sign in. Expected: message "Invalid e-mail or password" appears; user stays on /login; no session cookie is set.</td></tr>
+        </table>
+
+        <h2>Positive, negative and boundary</h2>
+        <ul>
+          <li><strong>Positive:</strong> valid input, expected to work.</li>
+          <li><strong>Negative:</strong> invalid input or unauthorised action, expected to be handled safely with a clear message.</li>
+          <li><strong>Boundary:</strong> values at and around limits (e.g. password of 7, 8 and 64 and 65 characters when the rule is 8 to 64).</li>
+        </ul>
+
+        <h2>Example 1: login</h2>
+        <table>
+          <tr><th>ID</th><th>Title</th><th>Data</th><th>Expected result</th><th>Type / Pri</th><th>Req</th></tr>
+          <tr><td>TC-LOGIN-001</td><td>Valid login redirects to dashboard</td><td>ana@example.com / Valid#123</td><td>Dashboard opens; user name shown</td><td>Positive / High</td><td>US-12</td></tr>
+          <tr><td>TC-LOGIN-002</td><td>Wrong password is rejected</td><td>ana@example.com / Wrong#123</td><td>Generic error; no session</td><td>Negative / High</td><td>US-12</td></tr>
+          <tr><td>TC-LOGIN-003</td><td>Empty e-mail shows field error</td><td>(empty) / Valid#123</td><td>"E-mail is required" next to the field</td><td>Negative / Medium</td><td>US-12</td></tr>
+          <tr><td>TC-LOGIN-004</td><td>Account is locked after the allowed failed attempts</td><td>Wrong password repeated up to the configured limit</td><td>Account locked; message with how to unlock</td><td>Negative / High</td><td>US-14</td></tr>
+          <tr><td>TC-LOGIN-005</td><td>Password at minimum length is accepted on sign-up</td><td>8-character password</td><td>Account created</td><td>Boundary / Medium</td><td>US-10</td></tr>
+        </table>
+
+        <h2>Example 2: checkout</h2>
+        <table>
+          <tr><th>ID</th><th>Title</th><th>Preconditions / Data</th><th>Expected result</th><th>Type / Pri</th></tr>
+          <tr><td>TC-CHK-001</td><td>Pay by card with one item</td><td>Logged in; 1 item at 50.00; test card approved</td><td>Order confirmed; total 50.00 plus shipping; e-mail sent</td><td>Positive / High</td></tr>
+          <tr><td>TC-CHK-002</td><td>Declined card keeps cart intact</td><td>Test card that is declined</td><td>Clear payment error; cart unchanged; no order created</td><td>Negative / High</td></tr>
+          <tr><td>TC-CHK-003</td><td>Coupon applies on minimum order value</td><td>Coupon requires 100.00; cart at 99.99, 100.00, 100.01</td><td>Rejected at 99.99; accepted at 100.00 and 100.01 (per rule)</td><td>Boundary / High</td></tr>
+          <tr><td>TC-CHK-004</td><td>Double click on Pay creates one order</td><td>Valid cart</td><td>Exactly one order and one charge</td><td>Negative / High</td></tr>
+        </table>
+
+        <h2>Naming and design rules</h2>
+        <ul>
+          <li><strong>Name by behaviour:</strong> "Wrong password is rejected", not "Test 7" or "Login test".</li>
+          <li><strong>Atomic:</strong> one reason to fail. If a case has many unrelated checks, you cannot tell what broke.</li>
+          <li><strong>Independent:</strong> does not rely on another case having run first; set up its own state.</li>
+          <li><strong>Repeatable:</strong> same result every time; no dependency on today's date, random data or leftover records unless controlled.</li>
+          <li><strong>Clear expected result:</strong> observable facts (message text, status code, value in database), not "behaves well".</li>
+          <li><strong>Maintainable:</strong> do not copy whole steps into hundreds of cases; reuse and parametrise.</li>
+        </ul>
+
+        <h2>Traceability matrix</h2>
+        <table>
+          <tr><th>Requirement</th><th>Test cases</th><th>Status</th></tr>
+          <tr><td>US-12 Login with e-mail and password</td><td>TC-LOGIN-001, 002, 003</td><td>Covered</td></tr>
+          <tr><td>US-14 Lock after failed attempts</td><td>TC-LOGIN-004</td><td>Covered</td></tr>
+          <tr><td>US-15 Password reset</td><td>(none)</td><td>Gap: write cases</td></tr>
+        </table>
+        <p>The matrix shows coverage gaps, helps impact analysis when a requirement changes, and gives evidence for audits. Test management tools (see <a href="test-management.html">test management</a>) generate it for you.</p>
+
+        <h2>Review checklist</h2>
+        <ul>
+          <li>Does each case trace to a requirement and have a priority?</li>
+          <li>Are preconditions and data complete and obtainable?</li>
+          <li>Can someone new execute it without asking questions?</li>
+          <li>Is the expected result specific and verifiable?</li>
+          <li>Is it atomic, independent and not duplicated by another case?</li>
+          <li>Are negative and boundary cases present, not only the happy path?</li>
+        </ul>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Writing only happy paths.</li>
+          <li>Steps that depend on knowledge in the author's head.</li>
+          <li>Over-documenting: hundreds of tiny manual cases nobody updates. Write detail where risk is high and use lighter charters elsewhere (<a href="exploratorios.html">exploratory testing</a>).</li>
+          <li>Never retiring outdated cases.</li>
+        </ul>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>Scenario says what, case says how and with what, script executes it.</li>
+          <li>Every case: ID, behaviour-based title, preconditions, steps, data, verifiable expected result, priority, traceability.</li>
+          <li>Cover positive, negative and boundary; keep cases atomic, independent and repeatable.</li>
+          <li>Use a traceability matrix and a review checklist to keep the suite honest.</li>
+        </ul>
+        <p>Next: <a href="bug-report.html">writing bug reports</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Escrevendo Casos de Teste</h1>
+        <p>Um caso de teste é um conjunto de pré-condições, entradas, ações e resultados esperados usado para verificar um comportamento específico. Bons casos de teste permitem que qualquer pessoa, inclusive você daqui a seis meses, repita a verificação e chegue ao mesmo veredito. Escolher <em>quais</em> casos escrever é papel das <a href="techniques.html">técnicas de projeto de testes</a>; esta página trata de escrevê-los bem.</p>
+
+        <h2>Cenário vs caso vs script</h2>
+        <table>
+          <tr><th>Termo</th><th>O que é</th><th>Exemplo</th></tr>
+          <tr><td><strong>Cenário de teste</strong></td><td>Uma ideia de alto nível do que testar ("o quê").</td><td>Login com credenciais inválidas.</td></tr>
+          <tr><td><strong>Caso de teste</strong></td><td>Uma verificação detalhada e específica, com dados e resultado esperado ("como, com o quê").</td><td>Login com e-mail válido e senha errada mostra "E-mail ou senha inválidos" e não cria sessão.</td></tr>
+          <tr><td><strong>Script de teste</strong></td><td>Os passos automatizados (ou manuais muito detalhados) que executam um caso.</td><td>Um teste em Playwright ou Selenium que executa esses passos e valida a mensagem.</td></tr>
+        </table>
+        <p>Um cenário normalmente gera vários casos (senha vazia, senha errada, usuário inexistente, conta bloqueada).</p>
+
+        <h2>Anatomia de um caso de teste</h2>
+        <table>
+          <tr><th>Campo</th><th>Finalidade</th></tr>
+          <tr><td><strong>ID</strong></td><td>Referência única, como <code>TC-LOGIN-003</code>.</td></tr>
+          <tr><td><strong>Título</strong></td><td>Uma linha que declara o comportamento e a condição.</td></tr>
+          <tr><td><strong>Pré-condições</strong></td><td>Estado necessário antes do passo 1 (usuário existe, carrinho tem um item, feature flag ligada).</td></tr>
+          <tr><td><strong>Passos</strong></td><td>Numerados, uma ação cada, escritos para qualquer um seguir.</td></tr>
+          <tr><td><strong>Dados de teste</strong></td><td>Valores exatos ou como obtê-los (veja <a href="test-data.html">dados de teste</a>).</td></tr>
+          <tr><td><strong>Resultado esperado</strong></td><td>O que deve acontecer, observável e sem ambiguidade.</td></tr>
+          <tr><td><strong>Prioridade / tipo</strong></td><td>Alta, média, baixa; smoke, regressão, negativo etc. Use o risco (<a href="risk-based.html">teste baseado em risco</a>) para decidir.</td></tr>
+          <tr><td><strong>Rastreabilidade</strong></td><td>Vínculo com o requisito ou a história que ele cobre.</td></tr>
+          <tr><td><strong>Pós-condições / notas</strong></td><td>Limpeza, ambiente, status de automação.</td></tr>
+        </table>
+
+        <h2>Bom vs ruim</h2>
+        <table>
+          <tr><th>Ruim</th><th>Por quê</th><th>Bom</th></tr>
+          <tr><td>Título: "Testar login". Passos: "Tentar logar". Esperado: "Funciona corretamente".</td><td>Título vago, sem dados, "funciona corretamente" não é verificável.</td><td>Título: "Login falha com e-mail correto e senha errada". Passos: 1. Abrir /login. 2. Digitar ana@example.com. 3. Digitar "Wrong#123". 4. Clicar em Entrar. Esperado: aparece a mensagem "E-mail ou senha inválidos"; o usuário permanece em /login; nenhum cookie de sessão é criado.</td></tr>
+        </table>
+
+        <h2>Positivo, negativo e limite</h2>
+        <ul>
+          <li><strong>Positivo:</strong> entrada válida, espera-se que funcione.</li>
+          <li><strong>Negativo:</strong> entrada inválida ou ação não autorizada, espera-se tratamento seguro com mensagem clara.</li>
+          <li><strong>Limite:</strong> valores no limite e ao redor dele (por exemplo, senha de 7, 8, 64 e 65 caracteres quando a regra é de 8 a 64).</li>
+        </ul>
+
+        <h2>Exemplo 1: login</h2>
+        <table>
+          <tr><th>ID</th><th>Título</th><th>Dados</th><th>Resultado esperado</th><th>Tipo / Prio</th><th>Req</th></tr>
+          <tr><td>TC-LOGIN-001</td><td>Login válido redireciona ao painel</td><td>ana@example.com / Valid#123</td><td>Painel abre; nome do usuário exibido</td><td>Positivo / Alta</td><td>US-12</td></tr>
+          <tr><td>TC-LOGIN-002</td><td>Senha errada é rejeitada</td><td>ana@example.com / Wrong#123</td><td>Erro genérico; sem sessão</td><td>Negativo / Alta</td><td>US-12</td></tr>
+          <tr><td>TC-LOGIN-003</td><td>E-mail vazio mostra erro no campo</td><td>(vazio) / Valid#123</td><td>"E-mail é obrigatório" ao lado do campo</td><td>Negativo / Média</td><td>US-12</td></tr>
+          <tr><td>TC-LOGIN-004</td><td>Conta é bloqueada após o limite de tentativas falhas</td><td>Senha errada repetida até o limite configurado</td><td>Conta bloqueada; mensagem com como desbloquear</td><td>Negativo / Alta</td><td>US-14</td></tr>
+          <tr><td>TC-LOGIN-005</td><td>Senha no tamanho mínimo é aceita no cadastro</td><td>Senha de 8 caracteres</td><td>Conta criada</td><td>Limite / Média</td><td>US-10</td></tr>
+        </table>
+
+        <h2>Exemplo 2: checkout</h2>
+        <table>
+          <tr><th>ID</th><th>Título</th><th>Pré-condições / Dados</th><th>Resultado esperado</th><th>Tipo / Prio</th></tr>
+          <tr><td>TC-CHK-001</td><td>Pagar com cartão com um item</td><td>Logado; 1 item de 50,00; cartão de teste aprovado</td><td>Pedido confirmado; total 50,00 mais frete; e-mail enviado</td><td>Positivo / Alta</td></tr>
+          <tr><td>TC-CHK-002</td><td>Cartão recusado mantém o carrinho intacto</td><td>Cartão de teste que é recusado</td><td>Erro de pagamento claro; carrinho inalterado; nenhum pedido criado</td><td>Negativo / Alta</td></tr>
+          <tr><td>TC-CHK-003</td><td>Cupom aplica no valor mínimo do pedido</td><td>Cupom exige 100,00; carrinho em 99,99, 100,00 e 100,01</td><td>Rejeitado em 99,99; aceito em 100,00 e 100,01 (conforme a regra)</td><td>Limite / Alta</td></tr>
+          <tr><td>TC-CHK-004</td><td>Duplo clique em Pagar cria um pedido só</td><td>Carrinho válido</td><td>Exatamente um pedido e uma cobrança</td><td>Negativo / Alta</td></tr>
+        </table>
+
+        <h2>Regras de nome e de design</h2>
+        <ul>
+          <li><strong>Nomeie pelo comportamento:</strong> "Senha errada é rejeitada", e não "Teste 7" ou "Teste de login".</li>
+          <li><strong>Atômico:</strong> uma única razão para falhar. Se um caso tem várias verificações sem relação, você não sabe o que quebrou.</li>
+          <li><strong>Independente:</strong> não depende de outro caso ter rodado antes; prepara o próprio estado.</li>
+          <li><strong>Repetível:</strong> mesmo resultado sempre; sem dependência da data de hoje, dados aleatórios ou registros residuais, a menos que controlados.</li>
+          <li><strong>Resultado esperado claro:</strong> fatos observáveis (texto da mensagem, status code, valor no banco), e não "se comporta bem".</li>
+          <li><strong>Manutenível:</strong> não copie passos inteiros em centenas de casos; reuse e parametrize.</li>
+        </ul>
+
+        <h2>Matriz de rastreabilidade</h2>
+        <table>
+          <tr><th>Requisito</th><th>Casos de teste</th><th>Status</th></tr>
+          <tr><td>US-12 Login com e-mail e senha</td><td>TC-LOGIN-001, 002, 003</td><td>Coberto</td></tr>
+          <tr><td>US-14 Bloqueio após tentativas falhas</td><td>TC-LOGIN-004</td><td>Coberto</td></tr>
+          <tr><td>US-15 Redefinição de senha</td><td>(nenhum)</td><td>Lacuna: escrever casos</td></tr>
+        </table>
+        <p>A matriz mostra lacunas de cobertura, ajuda na análise de impacto quando um requisito muda e dá evidência para auditorias. Ferramentas de gestão de testes (veja <a href="test-management.html">gestão de testes</a>) geram isso para você.</p>
+
+        <h2>Checklist de revisão</h2>
+        <ul>
+          <li>Cada caso está ligado a um requisito e tem prioridade?</li>
+          <li>Pré-condições e dados estão completos e obtíveis?</li>
+          <li>Alguém novo consegue executar sem fazer perguntas?</li>
+          <li>O resultado esperado é específico e verificável?</li>
+          <li>É atômico, independente e não duplicado por outro caso?</li>
+          <li>Há casos negativos e de limite, e não só o caminho feliz?</li>
+        </ul>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Escrever só caminhos felizes.</li>
+          <li>Passos que dependem de conhecimento que está só na cabeça do autor.</li>
+          <li>Documentar demais: centenas de casos manuais minúsculos que ninguém atualiza. Detalhe onde o risco é alto e use charters mais leves no resto (<a href="exploratorios.html">testes exploratórios</a>).</li>
+          <li>Nunca aposentar casos desatualizados.</li>
+        </ul>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>Cenário diz o quê, caso diz como e com o quê, script executa.</li>
+          <li>Todo caso: ID, título baseado em comportamento, pré-condições, passos, dados, resultado esperado verificável, prioridade, rastreabilidade.</li>
+          <li>Cubra positivo, negativo e limite; mantenha os casos atômicos, independentes e repetíveis.</li>
+          <li>Use matriz de rastreabilidade e checklist de revisão para manter a suíte honesta.</li>
+        </ul>
+        <p>Próximo: <a href="bug-report.html">escrevendo relatos de bug</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

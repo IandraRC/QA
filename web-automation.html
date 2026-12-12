@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Web automation (Playwright/Cypress/Selenium)</title>
+  <title>Web UI automation</title>
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
 </head>
@@ -11,8 +11,296 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>Web automation (Playwright/Cypress/Selenium)</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>Automação web (Playwright/Cypress/Selenium)</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>Web UI Automation</h1>
+        <p>UI automation drives a real browser with code: it opens pages, clicks, types and checks what appears. It is the closest automated check to what a user does, and also the slowest and most fragile layer. Used well, it protects the critical user journeys; used everywhere, it becomes a maintenance burden.</p>
+
+        <h2>Playwright vs Cypress vs Selenium</h2>
+        <table>
+          <tr><th></th><th>Playwright</th><th>Cypress</th><th>Selenium WebDriver</th></tr>
+          <tr><td><strong>Architecture</strong></td><td>Out-of-process; controls browsers through their automation protocols</td><td>Runs the test runner inside the browser, next to the app (a Node process helps with network and files)</td><td>W3C WebDriver standard: your code talks to a driver (chromedriver, geckodriver...) that controls the browser</td></tr>
+          <tr><td><strong>Languages</strong></td><td>JavaScript/TypeScript, Python, Java, .NET</td><td>JavaScript/TypeScript only</td><td>Java, Python, C#, JavaScript, Ruby and others</td></tr>
+          <tr><td><strong>Browsers</strong></td><td>Chromium, Firefox and WebKit (Safari engine), plus mobile emulation</td><td>Chromium family, Firefox, and WebKit (experimental)</td><td>Chrome, Firefox, Edge, Safari; real browsers and remote grids</td></tr>
+          <tr><td><strong>Waiting</strong></td><td>Auto-wait on actions and web-first assertions that retry</td><td>Automatic retry of commands and assertions</td><td>Manual: you add explicit waits (<code>WebDriverWait</code>); built-in implicit wait is discouraged when mixed</td></tr>
+          <tr><td><strong>Speed / parallel</strong></td><td>Fast; parallel workers and isolated browser contexts built in</td><td>Fast feedback in dev; parallelism usually via CI splitting or the paid Cypress Cloud</td><td>Depends on setup; parallelism via test runner or Selenium Grid</td></tr>
+          <tr><td><strong>Ecosystem</strong></td><td>Test runner, trace viewer, codegen, API testing, reporters included</td><td>Interactive runner with time travel, good component testing</td><td>Largest, oldest ecosystem; many integrations and cloud device providers; you assemble runner, reports, etc.</td></tr>
+        </table>
+        <p>None is "the best". Playwright is a common default for new projects; Cypress is loved for developer experience in JS teams; Selenium remains very common in enterprises, supports the widest set of languages, and is a standard behind many cloud providers. Choose by team skills, browser needs and existing infrastructure. Check each project's docs for the current capabilities: <a href="https://playwright.dev">playwright.dev</a>.</p>
+
+        <h2>Locator strategy</h2>
+        <p>The locator decides how long your test survives UI changes. Prefer what users and assistive technology perceive, then dedicated test attributes, and leave CSS/XPath tied to layout for last.</p>
+        <table>
+          <tr><th>Priority</th><th>Locator</th><th>Example (Playwright)</th></tr>
+          <tr><td>1</td><td>Role and accessible name</td><td><code>page.getByRole('button', { name: 'Sign in' })</code></td></tr>
+          <tr><td>2</td><td>Label / placeholder / text</td><td><code>page.getByLabel('Email')</code></td></tr>
+          <tr><td>3</td><td>Test id (agreed with devs)</td><td><code>page.getByTestId('cart-total')</code></td></tr>
+          <tr><td>4</td><td>CSS / XPath, short and stable</td><td><code>page.locator('form#login input[name=email]')</code></td></tr>
+          <tr><td>Avoid</td><td>Long paths, indexes, generated classes</td><td><code>//div[3]/div/div[2]/span</code>, <code>.css-1x2y3z</code></td></tr>
+        </table>
+        <p>Role-based locators have a bonus: if you cannot find the control by role and name, a screen-reader user may not either (see <a href="accessibility.html">accessibility</a>).</p>
+
+        <h2>Waits: never sleep</h2>
+        <p>A fixed <code>sleep(5000)</code> is either too short (flaky) or too long (slow). Wait for a <strong>condition</strong> instead: element visible, request finished, URL changed. Playwright and Cypress retry actions and assertions automatically. In Selenium use explicit waits.</p>
+        <pre><code>// Playwright: web-first assertion retries until timeout
+await expect(page.getByText('Welcome, Ana')).toBeVisible();
+
+// Bad: arbitrary pause
+await page.waitForTimeout(5000);</code></pre>
+
+        <h2>Structure: Page Object, fixtures, data, independence</h2>
+        <ul>
+          <li><strong>Page Object Model:</strong> one class per page/component; locators and actions live there, assertions mostly stay in the tests.</li>
+          <li><strong>Fixtures:</strong> reusable setup/teardown (a logged-in page, a created user). Playwright and pytest have first-class fixtures.</li>
+          <li><strong>Test data:</strong> create what a test needs via API or database, not through long UI flows; use unique data (random email) and clean up. See <a href="test-data.html">test data</a>.</li>
+          <li><strong>Independence:</strong> each test sets up its own state and can run alone, in any order, in parallel.</li>
+          <li><strong>Parallelism:</strong> independent tests run on several workers; it only works if tests do not share accounts or records.</li>
+        </ul>
+
+        <h2>Reports, traces, screenshots, videos</h2>
+        <p>When a test fails in CI, you were not there. Configure evidence: screenshot on failure, video and <strong>trace</strong> on first retry. Playwright's trace viewer replays each step with the DOM, network and console; Cypress records screenshots and videos in headless runs; Selenium relies on your framework and plugins for reports.</p>
+
+        <h2>Complete example: login with Playwright (TypeScript)</h2>
+        <pre><code># setup and run
+npm init playwright@latest
+npx playwright test
+npx playwright show-report</code></pre>
+        <pre><code>// pages/LoginPage.ts
+import { Page, Locator, expect } from '@playwright/test';
+
+export class LoginPage {
+  readonly email: Locator;
+  readonly password: Locator;
+  readonly submit: Locator;
+  readonly error: Locator;
+
+  constructor(private page: Page) {
+    this.email = page.getByLabel('Email');
+    this.password = page.getByLabel('Password');
+    this.submit = page.getByRole('button', { name: 'Sign in' });
+    this.error = page.getByRole('alert');
+  }
+
+  async goto() {
+    await this.page.goto('/login');          // baseURL set in playwright.config.ts
+  }
+
+  async login(email: string, password: string) {
+    await this.email.fill(email);
+    await this.password.fill(password);
+    await this.submit.click();
+  }
+}
+
+// tests/login.spec.ts
+import { test, expect } from '@playwright/test';
+import { LoginPage } from '../pages/LoginPage';
+
+test.describe('Login', () =&gt; {
+  test('valid credentials open the dashboard', async ({ page }) =&gt; {
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(process.env.TEST_USER!, process.env.TEST_PASS!);
+    await expect(page).toHaveURL(/dashboard/);
+    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  });
+
+  test('wrong password shows an error', async ({ page }) =&gt; {
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login('user@example.com', 'wrong');
+    await expect(login.error).toContainText('Invalid');
+    await expect(page).toHaveURL(/login/);
+  });
+});</code></pre>
+        <p>Credentials come from environment variables (never hard-coded or committed). The URL and texts above are illustrative: adapt them to the app under test.</p>
+
+        <h2>The same step in Selenium and Cypress</h2>
+        <pre><code>// Selenium WebDriver (JavaScript)
+const { By, until } = require('selenium-webdriver');
+await driver.get('https://app.example.com/login');
+await driver.findElement(By.css('input[name=email]')).sendKeys('user@example.com');
+await driver.findElement(By.css('input[name=password]')).sendKeys('secret');
+await driver.findElement(By.css('button[type=submit]')).click();
+await driver.wait(until.urlContains('dashboard'), 5000);   // explicit wait
+
+// Cypress
+cy.visit('/login');
+cy.get('input[name=email]').type('user@example.com');
+cy.get('input[name=password]').type('secret');
+cy.contains('button', 'Sign in').click();
+cy.url().should('include', '/dashboard');                  // retries automatically</code></pre>
+
+        <h2>Flaky tests: causes and cures</h2>
+        <table>
+          <tr><th>Cause</th><th>Cure</th></tr>
+          <tr><td>Fixed sleeps, missing waits</td><td>Wait for conditions; use auto-wait and retrying assertions</td></tr>
+          <tr><td>Shared or dirty data, order dependence</td><td>Create unique data per test; clean up; isolate</td></tr>
+          <tr><td>Unstable environment or third-party services</td><td>Stable test environment; mock or stub external services</td></tr>
+          <tr><td>Brittle selectors</td><td>Role/test-id locators; agree test ids with developers</td></tr>
+          <tr><td>Animations, timing, race conditions in the app</td><td>Wait for the end state; sometimes this is a real bug: investigate before blaming the test</td></tr>
+        </table>
+        <p>Retries can keep a pipeline green but hide a problem: track tests that needed retries and fix them.</p>
+
+        <h2>Do not automate everything via the UI</h2>
+        <p>Remember the test pyramid (see <a href="levels.html">levels</a>): many unit tests, a good number of API/integration tests, and a <em>few</em> end-to-end UI tests for critical journeys. Test rules and calculations at the API or unit level, and keep UI tests for "can the user complete the journey". Automate stable, repeated, high-value checks; leave new, changing or visual areas to <a href="exploratorios.html">exploratory testing</a>.</p>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>Pick the tool by team skills and constraints; all three can do the job.</li>
+          <li>Locators by role/label/test-id; waits by condition, never by sleep.</li>
+          <li>Page Objects + fixtures + independent tests = maintainable suite.</li>
+          <li>Keep traces/screenshots for failures; hunt flaky tests, do not tolerate them.</li>
+          <li>Few UI tests, many lower-level tests.</li>
+        </ul>
+        <p>Next: <a href="bdd.html">BDD and Gherkin</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Automação de UI Web</h1>
+        <p>A automação de UI controla um navegador real por código: abre páginas, clica, digita e verifica o que aparece. É a verificação automatizada mais próxima do que o usuário faz e também a camada mais lenta e frágil. Bem usada, protege as jornadas críticas; usada para tudo, vira um fardo de manutenção.</p>
+
+        <h2>Playwright vs Cypress vs Selenium</h2>
+        <table>
+          <tr><th></th><th>Playwright</th><th>Cypress</th><th>Selenium WebDriver</th></tr>
+          <tr><td><strong>Arquitetura</strong></td><td>Fora do processo do navegador; controla os browsers por seus protocolos de automação</td><td>Executa o runner de testes dentro do navegador, ao lado do app (um processo Node ajuda com rede e arquivos)</td><td>Padrão W3C WebDriver: seu código fala com um driver (chromedriver, geckodriver...) que controla o navegador</td></tr>
+          <tr><td><strong>Linguagens</strong></td><td>JavaScript/TypeScript, Python, Java, .NET</td><td>Somente JavaScript/TypeScript</td><td>Java, Python, C#, JavaScript, Ruby e outras</td></tr>
+          <tr><td><strong>Navegadores</strong></td><td>Chromium, Firefox e WebKit (motor do Safari), mais emulação mobile</td><td>Família Chromium, Firefox e WebKit (experimental)</td><td>Chrome, Firefox, Edge, Safari; navegadores reais e grids remotos</td></tr>
+          <tr><td><strong>Esperas</strong></td><td>Auto-wait nas ações e asserções web-first que tentam de novo</td><td>Repetição automática de comandos e asserções</td><td>Manual: você adiciona esperas explícitas (<code>WebDriverWait</code>); misturar com a espera implícita é desencorajado</td></tr>
+          <tr><td><strong>Velocidade / paralelismo</strong></td><td>Rápido; workers paralelos e contextos de navegador isolados embutidos</td><td>Feedback rápido no desenvolvimento; paralelismo normalmente por divisão no CI ou pelo Cypress Cloud (pago)</td><td>Depende da configuração; paralelismo pelo executor de testes ou Selenium Grid</td></tr>
+          <tr><td><strong>Ecossistema</strong></td><td>Executor de testes, trace viewer, codegen, teste de API e relatórios incluídos</td><td>Runner interativo com "viagem no tempo", bom para testes de componentes</td><td>O maior e mais antigo; muitas integrações e provedores de dispositivos em nuvem; você monta executor, relatórios etc.</td></tr>
+        </table>
+        <p>Nenhuma é "a melhor". O Playwright é um padrão comum em projetos novos; o Cypress é querido pela experiência de desenvolvimento em times JS; o Selenium continua muito comum em empresas grandes, suporta o maior conjunto de linguagens e é padrão por trás de muitos provedores de nuvem. Escolha por habilidades do time, necessidade de navegadores e infraestrutura existente. Confira a documentação de cada projeto para as capacidades atuais: <a href="https://playwright.dev">playwright.dev</a>.</p>
+
+        <h2>Estratégia de locators</h2>
+        <p>O locator decide quanto tempo seu teste sobrevive a mudanças na interface. Prefira o que usuários e tecnologias assistivas percebem, depois atributos de teste dedicados, e deixe CSS/XPath preso ao layout por último.</p>
+        <table>
+          <tr><th>Prioridade</th><th>Locator</th><th>Exemplo (Playwright)</th></tr>
+          <tr><td>1</td><td>Role e nome acessível</td><td><code>page.getByRole('button', { name: 'Sign in' })</code></td></tr>
+          <tr><td>2</td><td>Label / placeholder / texto</td><td><code>page.getByLabel('Email')</code></td></tr>
+          <tr><td>3</td><td>Test id (combinado com os devs)</td><td><code>page.getByTestId('cart-total')</code></td></tr>
+          <tr><td>4</td><td>CSS / XPath curto e estável</td><td><code>page.locator('form#login input[name=email]')</code></td></tr>
+          <tr><td>Evitar</td><td>Caminhos longos, índices, classes geradas</td><td><code>//div[3]/div/div[2]/span</code>, <code>.css-1x2y3z</code></td></tr>
+        </table>
+        <p>Locators por role têm um bônus: se você não consegue achar o controle por role e nome, um usuário de leitor de tela talvez também não consiga (veja <a href="accessibility.html">acessibilidade</a>).</p>
+
+        <h2>Esperas: nunca use sleep</h2>
+        <p>Um <code>sleep(5000)</code> fixo ou é curto demais (teste instável) ou longo demais (lento). Espere por uma <strong>condição</strong>: elemento visível, requisição concluída, URL mudou. Playwright e Cypress repetem ações e asserções automaticamente. No Selenium use esperas explícitas.</p>
+        <pre><code>// Playwright: asserção web-first tenta de novo até o timeout
+await expect(page.getByText('Welcome, Ana')).toBeVisible();
+
+// Ruim: pausa arbitrária
+await page.waitForTimeout(5000);</code></pre>
+
+        <h2>Estrutura: Page Object, fixtures, dados, independência</h2>
+        <ul>
+          <li><strong>Page Object Model:</strong> uma classe por página/componente; locators e ações ficam nela, e as asserções ficam principalmente nos testes.</li>
+          <li><strong>Fixtures:</strong> preparação/limpeza reutilizável (uma página já logada, um usuário criado). Playwright e pytest têm fixtures nativas.</li>
+          <li><strong>Dados de teste:</strong> crie o que o teste precisa por API ou banco, não por fluxos longos de UI; use dados únicos (e-mail aleatório) e limpe depois. Veja <a href="test-data.html">dados de teste</a>.</li>
+          <li><strong>Independência:</strong> cada teste prepara seu próprio estado e roda sozinho, em qualquer ordem, em paralelo.</li>
+          <li><strong>Paralelismo:</strong> testes independentes rodam em vários workers; só funciona se os testes não compartilham contas ou registros.</li>
+        </ul>
+
+        <h2>Relatórios, traces, screenshots, vídeos</h2>
+        <p>Quando um teste falha no CI, você não estava lá. Configure evidências: screenshot na falha, vídeo e <strong>trace</strong> no primeiro retry. O trace viewer do Playwright reproduz cada passo com DOM, rede e console; o Cypress grava screenshots e vídeos em execuções headless; no Selenium os relatórios dependem do seu framework e de plugins.</p>
+
+        <h2>Exemplo completo: login com Playwright (TypeScript)</h2>
+        <pre><code># instalar e rodar
+npm init playwright@latest
+npx playwright test
+npx playwright show-report</code></pre>
+        <pre><code>// pages/LoginPage.ts
+import { Page, Locator, expect } from '@playwright/test';
+
+export class LoginPage {
+  readonly email: Locator;
+  readonly password: Locator;
+  readonly submit: Locator;
+  readonly error: Locator;
+
+  constructor(private page: Page) {
+    this.email = page.getByLabel('Email');
+    this.password = page.getByLabel('Password');
+    this.submit = page.getByRole('button', { name: 'Sign in' });
+    this.error = page.getByRole('alert');
+  }
+
+  async goto() {
+    await this.page.goto('/login');          // baseURL definida no playwright.config.ts
+  }
+
+  async login(email: string, password: string) {
+    await this.email.fill(email);
+    await this.password.fill(password);
+    await this.submit.click();
+  }
+}
+
+// tests/login.spec.ts
+import { test, expect } from '@playwright/test';
+import { LoginPage } from '../pages/LoginPage';
+
+test.describe('Login', () =&gt; {
+  test('valid credentials open the dashboard', async ({ page }) =&gt; {
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(process.env.TEST_USER!, process.env.TEST_PASS!);
+    await expect(page).toHaveURL(/dashboard/);
+    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  });
+
+  test('wrong password shows an error', async ({ page }) =&gt; {
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login('user@example.com', 'wrong');
+    await expect(login.error).toContainText('Invalid');
+    await expect(page).toHaveURL(/login/);
+  });
+});</code></pre>
+        <p>As credenciais vêm de variáveis de ambiente (nunca fixas no código nem commitadas). A URL e os textos acima são ilustrativos: adapte ao app testado.</p>
+
+        <h2>O mesmo passo em Selenium e Cypress</h2>
+        <pre><code>// Selenium WebDriver (JavaScript)
+const { By, until } = require('selenium-webdriver');
+await driver.get('https://app.example.com/login');
+await driver.findElement(By.css('input[name=email]')).sendKeys('user@example.com');
+await driver.findElement(By.css('input[name=password]')).sendKeys('secret');
+await driver.findElement(By.css('button[type=submit]')).click();
+await driver.wait(until.urlContains('dashboard'), 5000);   // espera explícita
+
+// Cypress
+cy.visit('/login');
+cy.get('input[name=email]').type('user@example.com');
+cy.get('input[name=password]').type('secret');
+cy.contains('button', 'Sign in').click();
+cy.url().should('include', '/dashboard');                  // tenta de novo automaticamente</code></pre>
+
+        <h2>Testes instáveis (flaky): causas e curas</h2>
+        <table>
+          <tr><th>Causa</th><th>Cura</th></tr>
+          <tr><td>Sleeps fixos, esperas ausentes</td><td>Esperar condições; usar auto-wait e asserções com repetição</td></tr>
+          <tr><td>Dados compartilhados ou sujos, dependência de ordem</td><td>Criar dados únicos por teste; limpar; isolar</td></tr>
+          <tr><td>Ambiente instável ou serviços de terceiros</td><td>Ambiente de teste estável; mock ou stub dos serviços externos</td></tr>
+          <tr><td>Seletores frágeis</td><td>Locators por role/test-id; combinar test ids com os desenvolvedores</td></tr>
+          <tr><td>Animações, tempo, condições de corrida no app</td><td>Esperar o estado final; às vezes é um bug real: investigue antes de culpar o teste</td></tr>
+        </table>
+        <p>Retries podem manter o pipeline verde mas esconder um problema: acompanhe os testes que precisaram de retry e conserte-os.</p>
+
+        <h2>Não automatize tudo pela UI</h2>
+        <p>Lembre da pirâmide de testes (veja <a href="levels.html">níveis</a>): muitos testes unitários, uma boa quantidade de testes de API/integração e <em>poucos</em> testes end-to-end de UI para as jornadas críticas. Teste regras e cálculos na API ou na unidade, e deixe os testes de UI para "o usuário consegue completar a jornada". Automatize verificações estáveis, repetidas e de alto valor; deixe áreas novas, em mudança ou visuais para o <a href="exploratorios.html">teste exploratório</a>.</p>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>Escolha a ferramenta pelas habilidades e restrições do time; as três dão conta do recado.</li>
+          <li>Locators por role/label/test-id; esperas por condição, nunca por sleep.</li>
+          <li>Page Objects + fixtures + testes independentes = suíte sustentável.</li>
+          <li>Guarde traces/screenshots das falhas; combata testes instáveis, não os tolere.</li>
+          <li>Poucos testes de UI, muitos testes de nível mais baixo.</li>
+        </ul>
+        <p>Próximo: <a href="bdd.html">BDD e Gherkin</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

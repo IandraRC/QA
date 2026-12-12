@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Interview prep</title>
+  <title>Interview preparation</title>
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
 </head>
@@ -11,8 +11,280 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>Interview prep</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>Preparação para entrevistas</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>Interview Preparation</h1>
+        <p>QA interviews test three things: knowledge (do you know the concepts?), thinking (can you test something you have never seen?) and behavior (will you work well with the team?). This page gives you the stages, 35+ model answers and a checklist.</p>
+
+        <h2>Typical interview stages</h2>
+        <table>
+          <tr><th>Stage</th><th>What it checks</th><th>Tip</th></tr>
+          <tr><td>HR / recruiter</td><td>Motivation, availability, language, expectations</td><td>Have a 60-second story: who you are, what you learned, what you want</td></tr>
+          <tr><td>Technical</td><td>Concepts, techniques, API, SQL, Git, automation</td><td>Answer with a definition, then a concrete example</td></tr>
+          <tr><td>Practical / live testing</td><td>"Test this login / this object" while thinking aloud</td><td>Ask questions first, then structure your ideas</td></tr>
+          <tr><td>Take-home</td><td>Test plan, test cases, automation, bug report</td><td>Clear README and small, clean deliverables</td></tr>
+          <tr><td>Behavioral</td><td>Conflict, mistakes, teamwork, communication</td><td>Use the STAR method</td></tr>
+        </table>
+
+        <h2>Fundamentals</h2>
+        <ol>
+          <li><strong>QA vs QC vs testing?</strong> QA (quality assurance) is process-oriented and prevents defects (standards, reviews, process improvement). QC (quality control) is product-oriented and detects defects in the product. Testing is the main QC activity: running the software to find defects and give information about quality.</li>
+          <li><strong>SDLC vs STLC?</strong> SDLC is the whole software development lifecycle (requirements, design, build, test, release, maintenance). STLC is the testing lifecycle inside it: requirement analysis, test planning, test design, environment setup, execution, closure.</li>
+          <li><strong>Severity vs priority?</strong> Severity is the technical impact of the defect; priority is how soon it must be fixed. Examples: app crashes on a rarely used settings screen = high severity, low priority. Company logo misspelled on the home page = low severity, high priority.</li>
+          <li><strong>Smoke vs sanity?</strong> Smoke: broad, shallow check that the build is stable enough to test. Sanity: narrow check that a specific fix or change works. See <a href="regressao.html">regression, smoke and sanity</a>.</li>
+          <li><strong>Regression vs retesting?</strong> Retesting (confirmation) re-runs the failed test to confirm the fix. Regression testing checks that the change did not break other, previously working features.</li>
+          <li><strong>Verification vs validation?</strong> Verification: are we building the product right (does it meet the specification)? Validation: are we building the right product (does it meet the user's needs)?</li>
+          <li><strong>Black, white and grey box?</strong> Black-box: tests based on requirements/behavior without looking at code. White-box: based on code structure (statement/branch coverage). Grey-box: partial knowledge, such as knowing the database schema or API contract.</li>
+          <li><strong>Test case vs test scenario?</strong> A scenario is a high-level situation ("user pays with an expired card"). A test case is the detailed version: preconditions, steps, data and expected result.</li>
+          <li><strong>Defect lifecycle?</strong> Typically: New, Assigned/Open, In progress, Fixed, Ready for retest, Verified/Closed. Side paths: Rejected (not a bug), Duplicate, Deferred, Reopened. Exact names vary by company. See <a href="bug-report.html">bug report</a>.</li>
+          <li><strong>What are the testing principles?</strong> Testing shows the presence of defects, not their absence; exhaustive testing is impossible; test early; defects cluster; the pesticide paradox; testing is context-dependent; absence-of-defects fallacy. See <a href="principles.html">principles</a>.</li>
+          <li><strong>Test pyramid?</strong> Many fast unit tests at the base, fewer integration/API tests in the middle, few slow end-to-end UI tests on top. It keeps feedback fast and the suite maintainable.</li>
+        </ol>
+
+        <h2>Test design</h2>
+        <ol start="12">
+          <li><strong>Equivalence partitioning?</strong> Divide inputs into groups that the system should treat the same, and test one value per group. For an age field accepting 18-65: invalid below 18, valid 18-65, invalid above 65.</li>
+          <li><strong>Boundary value analysis example?</strong> For 18-65 test 17, 18, 19 and 64, 65, 66. Bugs love boundaries (<code>&lt;</code> written instead of <code>&lt;=</code>). See <a href="techniques.html">techniques</a>.</li>
+          <li><strong>What if there are no requirements?</strong> Ask the product owner, developers and users; read similar features and old tickets; compare with competitors and the previous version; do exploratory testing; document your assumptions and get them confirmed.</li>
+          <li><strong>What do you do when a developer rejects your bug?</strong> Stay factual: re-check the steps and environment, add evidence (video, logs), check the requirement. If it is truly by design, ask whether the design is acceptable and, if needed, involve the product owner. No blame, just information.</li>
+          <li><strong>When do you stop testing?</strong> When exit criteria are met (coverage, pass rate, no open critical bugs) or when remaining risk is acceptable to stakeholders given time and budget. Never "when there are no more bugs".</li>
+          <li><strong>What to automate and what not?</strong> Automate stable, repetitive, high-value, data-driven checks (regression, smoke, API). Do not automate one-off tests, unstable UI, or tests that need human judgment (look and feel, exploratory). See <a href="automatizados.html">automated testing</a>.</li>
+          <li><strong>What is a flaky test and how do you fix it?</strong> A test that passes and fails without code changes. Common causes: fixed sleeps, shared data, test order dependency, unstable environment. Fixes: proper waits for conditions, independent data, isolation, retries only as a diagnostic aid.</li>
+        </ol>
+
+        <h2>API, SQL and Git</h2>
+        <ol start="19">
+          <li><strong>Status codes?</strong> 200 OK; 201 Created; 204 No Content; 400 Bad Request (invalid input); 401 Unauthorized (not authenticated); 403 Forbidden (authenticated but not allowed); 404 Not Found; 409 Conflict; 500 Internal Server Error; 503 Service Unavailable.</li>
+          <li><strong>GET vs POST vs PUT vs PATCH vs DELETE?</strong> GET reads (safe, idempotent). POST creates or triggers an action (not idempotent). PUT replaces a whole resource (idempotent). PATCH changes part of a resource. DELETE removes. See <a href="api-testing.html">API testing</a>.</li>
+          <li><strong>What would you check in an API response?</strong> Status code, response body (fields, types, values), headers, response time, error messages, schema, and side effects in the database.</li>
+          <li><strong>SQL join types?</strong> INNER JOIN returns only matching rows. LEFT JOIN returns all rows from the left table plus matches (NULL when none). RIGHT JOIN is the mirror. FULL JOIN returns all rows from both.</li>
+          <li><strong>Find duplicate emails?</strong>
+<pre><code>SELECT email, COUNT(*) AS qty
+FROM users
+GROUP BY email
+HAVING COUNT(*) &gt; 1;</code></pre></li>
+          <li><strong>Second-highest salary?</strong>
+<pre><code>SELECT MAX(salary) FROM employees
+WHERE salary &lt; (SELECT MAX(salary) FROM employees);</code></pre>
+            Alternative: <code>ORDER BY salary DESC LIMIT 1 OFFSET 1</code> (syntax varies by database). See <a href="sql.html">SQL</a>.</li>
+          <li><strong>WHERE vs HAVING?</strong> WHERE filters rows before grouping; HAVING filters groups after aggregation.</li>
+          <li><strong>Git basics?</strong> <code>git clone</code>, <code>git status</code>, <code>git add</code>, <code>git commit</code>, <code>git push</code>, <code>git pull</code>, <code>git branch</code>, <code>git checkout -b</code> (or <code>git switch -c</code>), merge vs pull request. Explain that you work on a branch and open a pull request for review. See <a href="git-terminal.html">Git and terminal</a>.</li>
+        </ol>
+
+        <h2>Agile and process</h2>
+        <ol start="26">
+          <li><strong>Agile ceremonies and the QA role?</strong> Planning (clarify acceptance criteria, estimate testing effort), daily (share blockers), review/demo (validate with stakeholders), retrospective (improve process). QA participates from refinement on, not only at the end.</li>
+          <li><strong>What is a Definition of Done?</strong> A shared checklist that says when a story is complete, usually including tests written/passed, code reviewed and acceptance criteria met.</li>
+          <li><strong>Shift-left?</strong> Moving testing and quality activities earlier: reviewing requirements, testing at unit/API level, involving QA in design.</li>
+          <li><strong>What are risk-based testing and risk?</strong> Prioritizing tests by likelihood and impact of failure. See <a href="risk-based.html">risk-based testing</a>.</li>
+        </ol>
+
+        <h2>Automation design</h2>
+        <ol start="30">
+          <li><strong>How would you design an automation framework?</strong> Choose a tool by need (Playwright, Cypress or Selenium for web). Layers: tests, page objects (or similar) for UI structure, helpers/data factories, config per environment, reporting, tags for smoke/regression, CI integration. Keep tests independent, readable and fast; use API calls for setup. See <a href="web-automation.html">web automation</a>.</li>
+          <li><strong>Page Object Model?</strong> A pattern where each page or component is a class exposing actions, so selectors live in one place and tests read like user steps.</li>
+          <li><strong>How do you choose locators?</strong> Prefer stable, user-facing ones: role, label, text, test ids. Avoid long XPath chains and positions.</li>
+          <li><strong>How do you handle test data?</strong> Create it per test (API/DB/fixtures), keep it independent, clean it up or use disposable environments. See <a href="test-data.html">test data</a>.</li>
+          <li><strong>What is CI/CD and where do tests run?</strong> Pipeline that builds, tests and deploys automatically. Unit and API tests on each commit, smoke after deploy, full regression nightly or before release. See <a href="ci-cd.html">CI/CD</a>.</li>
+        </ol>
+
+        <h2>Classic "how would you test...?" exercises</h2>
+        <p>Use a structure instead of a random list: <strong>1) clarify</strong> (users, purpose, constraints), <strong>2) functional</strong> (happy path, validation, negative), <strong>3) non-functional</strong> (performance, security, usability, accessibility, compatibility), <strong>4) edge cases</strong>, <strong>5) priorities</strong>.</p>
+        <table>
+          <tr><th>Object</th><th>Key ideas</th></tr>
+          <tr><td>Login page</td><td>Valid login; wrong password; wrong user; empty fields; case sensitivity; whitespace; SQL/script injection; lockout after N attempts; password masking and visibility toggle; "forgot password"; remember me; session expiry; Enter key; browser back after logout; HTTPS; messages that do not reveal whether the user exists; keyboard and screen reader use</td></tr>
+          <tr><td>ATM</td><td>Valid and invalid card/PIN; PIN attempts limit; withdraw within and over the balance, daily limit, bill denominations; no cash in machine; receipt; timeout and card retention; network failure mid-transaction (money must not be lost or duplicated); concurrency; security and privacy; accessibility</td></tr>
+          <tr><td>Pencil</td><td>Clarify purpose first (writing, drawing, kids?). Function: writes, hardness, erasable; dimensions; lead breaking; eraser quality; paint toxicity and safety; durability (drop, sharpen); cost; packaging; usability for left-handed users</td></tr>
+          <tr><td>Elevator</td><td>Floor buttons, open/close doors, door obstruction sensor, overload, emergency button and intercom, power failure, multiple calls and direction logic, speed, fire mode, display accuracy, accessibility (Braille, audio)</td></tr>
+          <tr><td>Search box</td><td>Empty search; exact, partial and misspelled terms; case; special characters; very long input; no results message; pagination; sort and filters; autosuggestions; speed; injection; language and accents; repeated search; mobile keyboard</td></tr>
+        </table>
+
+        <h2>Behavioral questions and the STAR method</h2>
+        <p>STAR: <strong>S</strong>ituation (context), <strong>T</strong>ask (your responsibility), <strong>A</strong>ction (what you did), <strong>R</strong>esult (outcome and what you learned). Common questions: a bug you are proud of finding; a conflict with a developer; a mistake you made; how you handle tight deadlines; how you learn new tools.</p>
+        <p><strong>Sample answer</strong> (question: "Tell me about a disagreement with a developer"):</p>
+        <p><em>Situation:</em> in a practice project, a developer marked my bug as "works as designed". <em>Task:</em> I needed to resolve it without a fight. <em>Action:</em> I rechecked the requirement, found that the acceptance criteria and the behavior disagreed, attached a short video, and asked the product owner to confirm the expected behavior in a short call. <em>Result:</em> the owner confirmed it was a bug, it was fixed, and we added a line to the acceptance criteria. I learned to bring evidence and to ask a question instead of arguing.</p>
+        <div class="callout"><p>If you have no work experience, use examples from studies, practice projects, volunteer work or previous jobs. Never invent facts: interviewers ask follow-ups.</p></div>
+
+        <h2>Questions to ask the interviewer</h2>
+        <ul>
+          <li>How is the team organized and who is responsible for quality?</li>
+          <li>What does the testing process look like, and what is automated?</li>
+          <li>How are bugs prioritized and how do releases happen?</li>
+          <li>What would success look like in my first 90 days?</li>
+          <li>How does the company support learning and career growth?</li>
+        </ul>
+
+        <h2>Live coding, practical and take-home tips</h2>
+        <ul>
+          <li>Think aloud; the interviewer wants to see your reasoning, not silence.</li>
+          <li>Ask clarifying questions before you start. State assumptions.</li>
+          <li>For live coding, start with the simplest working version, then improve; test your own code.</li>
+          <li>For take-homes: read the instructions twice, respect the time limit, write a README explaining how to run and what you decided, keep commits clean, and do not leave secrets in the repository.</li>
+          <li>If you do not know something, say so and explain how you would find out.</li>
+        </ul>
+
+        <h2>Red flags in a company</h2>
+        <ul>
+          <li>QA is "the last step" with no involvement in requirements.</li>
+          <li>Constant pressure to approve releases with open critical bugs.</li>
+          <li>Nobody can describe the test process or what is automated.</li>
+          <li>Unrealistic requirements list for the level offered, or a vague job description.</li>
+          <li>High turnover that the company cannot explain.</li>
+        </ul>
+
+        <h2>Salary negotiation (general)</h2>
+        <p>Research the market range for your location and level before the conversation. Let the company give a range first when possible. Talk about the whole package (contract type, benefits, remote work, training, bonus), not only the base. Be polite, justify with your skills, and take time to answer; it is fine to say "I will think and reply tomorrow".</p>
+
+        <h2>Final-week checklist</h2>
+        <ul>
+          <li>Re-read the job ad; match your projects to its keywords.</li>
+          <li>Review sections above and practice answering aloud.</li>
+          <li>Do two "how would you test..." exercises with a timer.</li>
+          <li>Open your portfolio and know every line of it.</li>
+          <li>Prepare 3 STAR stories and 3 questions for the interviewer.</li>
+          <li>Test your camera, microphone, internet and have water and paper ready.</li>
+          <li>Sleep well the night before.</li>
+        </ul>
+        <p>Next: <a href="glossary.html">glossary</a>. For practice: <a href="exercises.html">exercises</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Preparação para Entrevistas</h1>
+        <p>Entrevistas de QA avaliam três coisas: conhecimento (você sabe os conceitos?), raciocínio (consegue testar algo que nunca viu?) e comportamento (vai trabalhar bem com o time?). Esta página traz as etapas, mais de 35 respostas-modelo e um checklist.</p>
+
+        <h2>Etapas típicas</h2>
+        <table>
+          <tr><th>Etapa</th><th>O que avalia</th><th>Dica</th></tr>
+          <tr><td>RH / recrutador</td><td>Motivação, disponibilidade, idioma, expectativas</td><td>Tenha uma história de 60 segundos: quem é você, o que aprendeu, o que quer</td></tr>
+          <tr><td>Técnica</td><td>Conceitos, técnicas, API, SQL, Git, automação</td><td>Responda com definição e depois um exemplo concreto</td></tr>
+          <tr><td>Prática / teste ao vivo</td><td>"Teste este login / este objeto" pensando em voz alta</td><td>Faça perguntas primeiro, depois estruture as ideias</td></tr>
+          <tr><td>Desafio para casa (take-home)</td><td>Plano de teste, casos, automação, relato de bug</td><td>README claro e entregas pequenas e limpas</td></tr>
+          <tr><td>Comportamental</td><td>Conflito, erros, trabalho em equipe, comunicação</td><td>Use o método STAR</td></tr>
+        </table>
+
+        <h2>Fundamentos</h2>
+        <ol>
+          <li><strong>QA vs QC vs teste?</strong> QA (garantia da qualidade) é orientado a processo e previne defeitos (padrões, revisões, melhoria de processo). QC (controle da qualidade) é orientado a produto e detecta defeitos no produto. Teste é a principal atividade de QC: executar o software para achar defeitos e dar informação sobre a qualidade.</li>
+          <li><strong>SDLC vs STLC?</strong> SDLC é todo o ciclo de vida do desenvolvimento (requisitos, design, construção, teste, release, manutenção). STLC é o ciclo de vida do teste dentro dele: análise de requisitos, planejamento, design dos testes, preparação do ambiente, execução e encerramento.</li>
+          <li><strong>Severidade vs prioridade?</strong> Severidade é o impacto técnico do defeito; prioridade é a urgência de corrigir. Exemplos: app trava numa tela de configuração pouco usada = severidade alta, prioridade baixa. Logo da empresa com erro de digitação na home = severidade baixa, prioridade alta.</li>
+          <li><strong>Smoke vs sanity?</strong> Smoke: verificação ampla e rasa para saber se a build está estável o bastante para testar. Sanity: verificação estreita de que uma correção ou mudança específica funciona. Veja <a href="regressao.html">regressão, smoke e sanity</a>.</li>
+          <li><strong>Regressão vs reteste?</strong> Reteste (confirmação) executa de novo o teste que falhou para confirmar a correção. Regressão verifica se a mudança não quebrou outras funcionalidades que funcionavam.</li>
+          <li><strong>Verificação vs validação?</strong> Verificação: estamos construindo o produto certo conforme a especificação? Validação: estamos construindo o produto certo para a necessidade do usuário?</li>
+          <li><strong>Caixa-preta, branca e cinza?</strong> Caixa-preta: testes baseados em requisitos/comportamento sem olhar o código. Caixa-branca: baseados na estrutura do código (cobertura de comandos/decisões). Caixa-cinza: conhecimento parcial, como o esquema do banco ou o contrato da API.</li>
+          <li><strong>Caso de teste vs cenário de teste?</strong> Cenário é uma situação de alto nível ("usuário paga com cartão vencido"). Caso de teste é a versão detalhada: pré-condições, passos, dados e resultado esperado.</li>
+          <li><strong>Ciclo de vida do defeito?</strong> Em geral: Novo, Atribuído/Aberto, Em andamento, Corrigido, Pronto para reteste, Verificado/Fechado. Caminhos laterais: Rejeitado (não é bug), Duplicado, Adiado, Reaberto. Os nomes variam por empresa. Veja <a href="bug-report.html">relato de bug</a>.</li>
+          <li><strong>Quais são os princípios do teste?</strong> O teste mostra a presença de defeitos, não sua ausência; teste exaustivo é impossível; testar cedo; defeitos se agrupam; paradoxo do pesticida; o teste depende do contexto; falácia da ausência de defeitos. Veja <a href="principles.html">princípios</a>.</li>
+          <li><strong>Pirâmide de testes?</strong> Muitos testes unitários rápidos na base, menos testes de integração/API no meio, poucos testes ponta a ponta de UI, lentos, no topo. Mantém o feedback rápido e a suíte sustentável.</li>
+        </ol>
+
+        <h2>Design de testes</h2>
+        <ol start="12">
+          <li><strong>Partição de equivalência?</strong> Dividir as entradas em grupos que o sistema deve tratar igual e testar um valor por grupo. Para idade de 18 a 65: inválido abaixo de 18, válido de 18 a 65, inválido acima de 65.</li>
+          <li><strong>Exemplo de análise de valor-limite?</strong> Para 18-65 teste 17, 18, 19 e 64, 65, 66. Bugs adoram limites (<code>&lt;</code> escrito no lugar de <code>&lt;=</code>). Veja <a href="techniques.html">técnicas</a>.</li>
+          <li><strong>E se não houver requisitos?</strong> Pergunte ao product owner, devs e usuários; leia funcionalidades parecidas e tickets antigos; compare com concorrentes e com a versão anterior; faça teste exploratório; documente suas suposições e peça confirmação.</li>
+          <li><strong>O que fazer quando o dev rejeita seu bug?</strong> Seja objetivo: reconfira passos e ambiente, anexe evidências (vídeo, logs), confira o requisito. Se realmente for comportamento previsto, pergunte se o design é aceitável e, se preciso, envolva o product owner. Sem culpa, só informação.</li>
+          <li><strong>Quando parar de testar?</strong> Quando os critérios de saída são atendidos (cobertura, taxa de aprovação, sem bugs críticos abertos) ou quando o risco restante é aceitável para os stakeholders dado o tempo e o orçamento. Nunca "quando não houver mais bugs".</li>
+          <li><strong>O que automatizar e o que não?</strong> Automatize verificações estáveis, repetitivas, de alto valor e orientadas a dados (regressão, smoke, API). Não automatize testes únicos, UI instável ou testes que pedem julgamento humano (aparência, exploratório). Veja <a href="automatizados.html">testes automatizados</a>.</li>
+          <li><strong>O que é teste flaky e como corrigir?</strong> Teste que passa e falha sem mudança de código. Causas comuns: esperas fixas (sleep), dados compartilhados, dependência de ordem, ambiente instável. Correções: esperas por condição, dados independentes, isolamento; retries só como apoio ao diagnóstico.</li>
+        </ol>
+
+        <h2>API, SQL e Git</h2>
+        <ol start="19">
+          <li><strong>Status codes?</strong> 200 OK; 201 Created; 204 No Content; 400 Bad Request (entrada inválida); 401 Unauthorized (não autenticado); 403 Forbidden (autenticado, mas sem permissão); 404 Not Found; 409 Conflict; 500 Internal Server Error; 503 Service Unavailable.</li>
+          <li><strong>GET vs POST vs PUT vs PATCH vs DELETE?</strong> GET lê (seguro, idempotente). POST cria ou dispara uma ação (não idempotente). PUT substitui o recurso inteiro (idempotente). PATCH altera parte do recurso. DELETE remove. Veja <a href="api-testing.html">testes de API</a>.</li>
+          <li><strong>O que verificar em uma resposta de API?</strong> Status code, corpo (campos, tipos, valores), headers, tempo de resposta, mensagens de erro, schema e efeitos colaterais no banco.</li>
+          <li><strong>Tipos de JOIN no SQL?</strong> INNER JOIN retorna só linhas com correspondência. LEFT JOIN retorna todas as linhas da tabela da esquerda mais as correspondências (NULL quando não há). RIGHT JOIN é o espelho. FULL JOIN retorna todas de ambas.</li>
+          <li><strong>Achar e-mails duplicados?</strong>
+<pre><code>SELECT email, COUNT(*) AS qtd
+FROM users
+GROUP BY email
+HAVING COUNT(*) &gt; 1;</code></pre></li>
+          <li><strong>Segundo maior salário?</strong>
+<pre><code>SELECT MAX(salary) FROM employees
+WHERE salary &lt; (SELECT MAX(salary) FROM employees);</code></pre>
+            Alternativa: <code>ORDER BY salary DESC LIMIT 1 OFFSET 1</code> (a sintaxe varia por banco). Veja <a href="sql.html">SQL</a>.</li>
+          <li><strong>WHERE vs HAVING?</strong> WHERE filtra linhas antes do agrupamento; HAVING filtra grupos depois da agregação.</li>
+          <li><strong>Básico de Git?</strong> <code>git clone</code>, <code>git status</code>, <code>git add</code>, <code>git commit</code>, <code>git push</code>, <code>git pull</code>, <code>git branch</code>, <code>git checkout -b</code> (ou <code>git switch -c</code>), merge vs pull request. Explique que você trabalha em uma branch e abre um pull request para revisão. Veja <a href="git-terminal.html">Git e terminal</a>.</li>
+        </ol>
+
+        <h2>Ágil e processo</h2>
+        <ol start="26">
+          <li><strong>Cerimônias ágeis e o papel do QA?</strong> Planning (esclarecer critérios de aceite, estimar esforço de teste), daily (compartilhar impedimentos), review/demo (validar com stakeholders), retrospectiva (melhorar o processo). O QA participa desde o refinamento, não só no fim.</li>
+          <li><strong>O que é Definition of Done?</strong> Checklist compartilhado que diz quando uma história está completa, geralmente incluindo testes escritos/aprovados, código revisado e critérios de aceite atendidos.</li>
+          <li><strong>Shift-left?</strong> Antecipar testes e atividades de qualidade: revisar requisitos, testar em nível unitário/API, envolver QA no design.</li>
+          <li><strong>O que é teste baseado em risco?</strong> Priorizar testes pela probabilidade e impacto da falha. Veja <a href="risk-based.html">teste baseado em risco</a>.</li>
+        </ol>
+
+        <h2>Design de automação</h2>
+        <ol start="30">
+          <li><strong>Como desenhar um framework de automação?</strong> Escolha a ferramenta pela necessidade (Playwright, Cypress ou Selenium para web). Camadas: testes, page objects (ou similar) para a estrutura da UI, helpers/fábricas de dados, configuração por ambiente, relatórios, tags para smoke/regressão e integração com CI. Mantenha testes independentes, legíveis e rápidos; use chamadas de API para o setup. Veja <a href="web-automation.html">automação web</a>.</li>
+          <li><strong>Page Object Model?</strong> Padrão em que cada página ou componente é uma classe que expõe ações, de modo que os seletores ficam em um só lugar e os testes leem como passos do usuário.</li>
+          <li><strong>Como escolher locators?</strong> Prefira os estáveis e voltados ao usuário: role, label, texto, test ids. Evite XPath longo e posições.</li>
+          <li><strong>Como tratar dados de teste?</strong> Crie por teste (API/BD/fixtures), mantenha independentes, limpe depois ou use ambientes descartáveis. Veja <a href="test-data.html">dados de teste</a>.</li>
+          <li><strong>O que é CI/CD e onde os testes rodam?</strong> Pipeline que faz build, teste e deploy automaticamente. Unitários e de API a cada commit, smoke após o deploy, regressão completa à noite ou antes do release. Veja <a href="ci-cd.html">CI/CD</a>.</li>
+        </ol>
+
+        <h2>Exercícios clássicos "como você testaria...?"</h2>
+        <p>Use uma estrutura em vez de uma lista aleatória: <strong>1) esclarecer</strong> (usuários, objetivo, restrições), <strong>2) funcional</strong> (caminho feliz, validações, negativos), <strong>3) não funcional</strong> (performance, segurança, usabilidade, acessibilidade, compatibilidade), <strong>4) casos de borda</strong>, <strong>5) prioridades</strong>.</p>
+        <table>
+          <tr><th>Objeto</th><th>Ideias principais</th></tr>
+          <tr><td>Página de login</td><td>Login válido; senha errada; usuário errado; campos vazios; diferença entre maiúsculas e minúsculas; espaços; injeção de SQL/script; bloqueio após N tentativas; senha mascarada e botão de mostrar; "esqueci a senha"; lembrar-me; expiração de sessão; tecla Enter; botão voltar após logout; HTTPS; mensagens que não revelam se o usuário existe; uso por teclado e leitor de tela</td></tr>
+          <tr><td>Caixa eletrônico</td><td>Cartão/PIN válidos e inválidos; limite de tentativas de PIN; saque dentro e acima do saldo, limite diário, cédulas disponíveis; sem dinheiro na máquina; comprovante; timeout e retenção do cartão; falha de rede no meio da transação (dinheiro não pode ser perdido nem duplicado); concorrência; segurança e privacidade; acessibilidade</td></tr>
+          <tr><td>Lápis</td><td>Esclareça o propósito primeiro (escrever, desenhar, crianças?). Função: escreve, dureza, apagável; dimensões; quebra da grafite; qualidade da borracha; toxicidade da tinta e segurança; durabilidade (queda, apontar); custo; embalagem; usabilidade para canhotos</td></tr>
+          <tr><td>Elevador</td><td>Botões de andar, abrir/fechar portas, sensor de obstrução, excesso de peso, botão de emergência e interfone, falta de energia, várias chamadas e lógica de direção, velocidade, modo incêndio, precisão do painel, acessibilidade (Braille, áudio)</td></tr>
+          <tr><td>Caixa de busca</td><td>Busca vazia; termo exato, parcial e com erro de digitação; maiúsculas/minúsculas; caracteres especiais; entrada muito longa; mensagem sem resultados; paginação; ordenação e filtros; sugestões automáticas; velocidade; injeção; idioma e acentos; busca repetida; teclado mobile</td></tr>
+        </table>
+
+        <h2>Perguntas comportamentais e o método STAR</h2>
+        <p>STAR: <strong>S</strong>ituação (contexto), <strong>T</strong>arefa (sua responsabilidade), <strong>A</strong>ção (o que você fez), <strong>R</strong>esultado (desfecho e aprendizado). Perguntas comuns: um bug de que você se orgulha; um conflito com um dev; um erro que você cometeu; como lida com prazos apertados; como aprende ferramentas novas.</p>
+        <p><strong>Exemplo de resposta</strong> (pergunta: "Conte sobre uma discordância com um desenvolvedor"):</p>
+        <p><em>Situação:</em> em um projeto de prática, um dev marcou meu bug como "funciona como projetado". <em>Tarefa:</em> eu precisava resolver sem briga. <em>Ação:</em> reconferi o requisito, vi que os critérios de aceite e o comportamento divergiam, anexei um vídeo curto e pedi ao product owner para confirmar o comportamento esperado em uma call rápida. <em>Resultado:</em> o responsável confirmou que era bug, foi corrigido e acrescentamos uma linha aos critérios de aceite. Aprendi a levar evidências e a fazer uma pergunta em vez de discutir.</p>
+        <div class="callout"><p>Se você não tem experiência profissional, use exemplos de estudos, projetos de prática, trabalho voluntário ou empregos anteriores. Nunca invente fatos: o entrevistador faz perguntas de aprofundamento.</p></div>
+
+        <h2>Perguntas para fazer ao entrevistador</h2>
+        <ul>
+          <li>Como o time é organizado e quem é responsável pela qualidade?</li>
+          <li>Como é o processo de testes e o que é automatizado?</li>
+          <li>Como os bugs são priorizados e como acontecem os releases?</li>
+          <li>Como seria o sucesso nos meus primeiros 90 dias?</li>
+          <li>Como a empresa apoia aprendizado e crescimento de carreira?</li>
+        </ul>
+
+        <h2>Dicas: live coding, prática e take-home</h2>
+        <ul>
+          <li>Pense em voz alta; o entrevistador quer ver seu raciocínio, não silêncio.</li>
+          <li>Faça perguntas de esclarecimento antes de começar. Declare suas suposições.</li>
+          <li>No live coding, comece pela versão mais simples que funciona e depois melhore; teste seu próprio código.</li>
+          <li>No take-home: leia o enunciado duas vezes, respeite o prazo, escreva um README explicando como rodar e o que decidiu, mantenha commits limpos e não deixe segredos no repositório.</li>
+          <li>Se não souber algo, diga e explique como descobriria.</li>
+        </ul>
+
+        <h2>Sinais de alerta em uma empresa</h2>
+        <ul>
+          <li>QA é "a última etapa", sem participação nos requisitos.</li>
+          <li>Pressão constante para aprovar releases com bugs críticos abertos.</li>
+          <li>Ninguém sabe descrever o processo de teste ou o que é automatizado.</li>
+          <li>Lista de requisitos irreal para o nível oferecido, ou descrição de vaga vaga.</li>
+          <li>Alta rotatividade que a empresa não sabe explicar.</li>
+        </ul>
+
+        <h2>Negociação salarial (geral)</h2>
+        <p>Pesquise a faixa de mercado para sua região e nível antes da conversa. Sempre que possível, deixe a empresa dizer a faixa primeiro. Fale do pacote completo (tipo de contrato, benefícios, trabalho remoto, treinamento, bônus), não só do valor base. Seja cordial, justifique com suas habilidades e leve o tempo necessário; é normal dizer "vou pensar e respondo amanhã".</p>
+
+        <h2>Checklist da última semana</h2>
+        <ul>
+          <li>Releia a vaga; relacione seus projetos às palavras-chave dela.</li>
+          <li>Revise as seções acima e pratique responder em voz alta.</li>
+          <li>Faça dois exercícios "como você testaria..." com cronômetro.</li>
+          <li>Abra seu portfólio e conheça cada linha dele.</li>
+          <li>Prepare 3 histórias STAR e 3 perguntas para o entrevistador.</li>
+          <li>Teste câmera, microfone e internet; deixe água e papel à mão.</li>
+          <li>Durma bem na véspera.</li>
+        </ul>
+        <p>Próximo: <a href="glossary.html">glossário</a>. Para praticar: <a href="exercises.html">exercícios</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Certifications (ISTQB…)</title>
+  <title>Certifications</title>
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
 </head>
@@ -11,8 +11,166 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>Certifications (ISTQB…)</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>Certificações (ISTQB…)</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>Certifications</h1>
+        <p>Certifications are structured proof that you know a body of knowledge. They are optional in QA, but many employers (especially in Brazil and in consulting or outsourcing) recognize them. This page explains the main ones and gives an honest view of when they are worth the effort.</p>
+
+        <h2>The ISTQB scheme</h2>
+        <p>The <a href="https://www.istqb.org" target="_blank" rel="noopener">ISTQB</a> (International Software Testing Qualifications Board) defines the most widely recognized testing certifications. Local member boards run the exams in each country. Always check the official site for the current list, because modules are updated and added over time.</p>
+        <table>
+          <tr><th>Level</th><th>Certificates</th><th>For whom</th></tr>
+          <tr><td>Foundation</td><td>CTFL (Certified Tester Foundation Level). The current syllabus is version 4.0, released in 2023.</td><td>Beginners and anyone who wants the common vocabulary</td></tr>
+          <tr><td>Foundation extension</td><td>Agile Tester (CTFL-AT)</td><td>Testers working in Agile teams</td></tr>
+          <tr><td>Advanced</td><td>Test Analyst, Technical Test Analyst, Test Manager</td><td>Experienced testers who want depth in design, technical testing or management</td></tr>
+          <tr><td>Expert</td><td>Expert-level modules (for example in test management or process improvement)</td><td>Senior professionals with long experience</td></tr>
+          <tr><td>Specialist</td><td>Modules such as Performance Testing, Security Testing, Mobile Application Testing, Test Automation Engineering, Automotive Software Tester, AI Testing</td><td>Those who specialize in a domain</td></tr>
+        </table>
+        <div class="callout"><p>Specialist modules are added and renamed regularly. Treat this list as a guide and confirm the current offering on istqb.org.</p></div>
+
+        <h2>ISTQB in Brazil: BSTQB</h2>
+        <p>The Brazilian member board is the <strong>BSTQB (Brazilian Software Testing Qualifications Board)</strong>. It is the body that organizes ISTQB exams in Brazil. Check its official site for exam dates, price, accepted languages, how to book, and where to find the syllabus in Portuguese. Do not trust old blog posts for prices or rules.</p>
+
+        <h2>CTFL exam basics</h2>
+        <ul>
+          <li>Multiple-choice exam, with 40 questions and 60 minutes in the standard format for v4.0 (non-native speakers can usually get extra time; confirm with your board).</li>
+          <li>The pass mark is 65% (26 correct answers out of 40).</li>
+          <li>Content areas in v4.0: fundamentals of testing; testing throughout the software development lifecycle; static testing; test analysis and design; managing the test activities; tool support for testing.</li>
+        </ul>
+        <p>These details are what the syllabus and exam rules say at the time of writing; verify them on the official site before you book.</p>
+
+        <h2>How to study for the CTFL</h2>
+        <ol>
+          <li>Read the official syllabus (free to download from istqb.org or your national board). It is the source of truth for the exam.</li>
+          <li>Study the ISTQB glossary terms; many questions test exact definitions.</li>
+          <li>Do official sample exams and understand why each wrong answer is wrong.</li>
+          <li>Practice the techniques (equivalence partitioning, boundary values, decision tables, state transition) by hand until you can solve them quickly. See <a href="techniques.html">test techniques</a>.</li>
+          <li>Use this site as support: <a href="principles.html">principles</a>, <a href="levels.html">levels</a>, <a href="static-testing.html">static testing</a>, <a href="test-plan.html">test plan</a>, <a href="metrics.html">metrics</a> and <a href="glossary.html">glossary</a>.</li>
+        </ol>
+
+        <h2>8-week CTFL study plan</h2>
+        <table>
+          <tr><th>Week</th><th>Topic</th><th>Activity</th></tr>
+          <tr><td>1</td><td>Fundamentals of testing: what, why, principles, process</td><td>Read chapter 1, write your own summary</td></tr>
+          <tr><td>2</td><td>Testing in the SDLC: levels, types, Agile, maintenance testing</td><td>Read chapter 2, make a comparison table of levels and types</td></tr>
+          <tr><td>3</td><td>Static testing: reviews, static analysis</td><td>Read chapter 3; review a short requirement and list defects</td></tr>
+          <tr><td>4</td><td>Test techniques part 1: black-box</td><td>Solve 10 exercises on EP, BVA, decision tables</td></tr>
+          <tr><td>5</td><td>Test techniques part 2: state transition, white-box, experience-based</td><td>Solve exercises; practice coverage calculations</td></tr>
+          <tr><td>6</td><td>Managing testing: planning, risk, metrics, defect management, configuration</td><td>Write a one-page test plan; review risk-based prioritization</td></tr>
+          <tr><td>7</td><td>Tool support; revise weak areas</td><td>First full sample exam under time limit; review every mistake</td></tr>
+          <tr><td>8</td><td>Final review</td><td>Two more sample exams, glossary review, rest before the exam</td></tr>
+        </table>
+
+        <h2>Other certifications</h2>
+        <table>
+          <tr><th>Area</th><th>Examples</th><th>Comment</th></tr>
+          <tr><td>Testing, other bodies</td><td>CSTE and CAST (Quality Assurance Institute / QAI Global)</td><td>Older and less common today than ISTQB; mention by name only</td></tr>
+          <tr><td>Agile</td><td>Scrum.org PSM / PSPO; Scrum Alliance CSM</td><td>Useful if you work in Scrum teams</td></tr>
+          <tr><td>Cloud</td><td>AWS Certified Cloud Practitioner; Microsoft Azure Fundamentals; Google Cloud entry-level certificates</td><td>Good for understanding environments and infrastructure vocabulary</td></tr>
+          <tr><td>Security</td><td>CompTIA Security+</td><td>Broad security foundation; deeper pentest certifications exist but are a different career path</td></tr>
+          <tr><td>Accessibility</td><td>IAAP CPACC (conceptual) and WAS (technical)</td><td>For accessibility specialists</td></tr>
+        </table>
+        <p>About tools: Selenium and Playwright have no official vendor certification that employers rely on. Some vendors (for example Postman) offer their own training and badges; treat them as course completion, not as an industry standard. Free learning paths such as Test Automation University give certificates of completion, which are proof of study, not exams.</p>
+
+        <h2>Are certifications worth it?</h2>
+        <p>Honest view:</p>
+        <ul>
+          <li><strong>They help</strong> pass HR filters, give a structured study path, and teach the vocabulary used in interviews and contracts.</li>
+          <li><strong>They do not replace</strong> practice. A hiring manager who sees a CTFL and no projects will still ask you to test something live.</li>
+          <li>Many companies, especially consulting and outsourcing, value them; many product companies care little.</li>
+          <li>Best order for most beginners: build skills and a small portfolio first (<a href="study-plan.html">study plan</a>), then take the CTFL if your target market asks for it.</li>
+        </ul>
+        <div class="callout"><p><strong>Warning:</strong> memorizing "brain dump" answers defeats the purpose and is against the ethics of the certification. Learn the content; the exam will be easy as a consequence.</p></div>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>CTFL is the natural first certification; verify the current syllabus, format and price on the official site.</li>
+          <li>Study the syllabus and glossary, and do sample exams.</li>
+          <li>Certificates open doors; projects and skills close the deal.</li>
+        </ul>
+        <p>Next: <a href="interview.html">interview preparation</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Certificações</h1>
+        <p>Certificações são prova estruturada de que você domina um corpo de conhecimento. Em QA elas são opcionais, mas muitas empresas (principalmente no Brasil e em consultorias e outsourcing) as reconhecem. Esta página explica as principais e dá uma visão honesta de quando valem o esforço.</p>
+
+        <h2>O esquema ISTQB</h2>
+        <p>O <a href="https://www.istqb.org" target="_blank" rel="noopener">ISTQB</a> (International Software Testing Qualifications Board) define as certificações de teste mais reconhecidas. Os conselhos nacionais aplicam as provas em cada país. Sempre confira no site oficial a lista atual, pois os módulos são atualizados e ampliados com o tempo.</p>
+        <table>
+          <tr><th>Nível</th><th>Certificados</th><th>Para quem</th></tr>
+          <tr><td>Foundation</td><td>CTFL (Certified Tester Foundation Level). O syllabus atual é a versão 4.0, lançada em 2023.</td><td>Iniciantes e quem quer o vocabulário comum</td></tr>
+          <tr><td>Extensão do Foundation</td><td>Agile Tester (CTFL-AT)</td><td>Testadores em times ágeis</td></tr>
+          <tr><td>Advanced</td><td>Test Analyst, Technical Test Analyst, Test Manager</td><td>Testadores experientes que querem profundidade em design, testes técnicos ou gestão</td></tr>
+          <tr><td>Expert</td><td>Módulos de nível Expert (por exemplo gestão de testes ou melhoria de processo)</td><td>Profissionais seniores com muita experiência</td></tr>
+          <tr><td>Especialista</td><td>Módulos como Performance Testing, Security Testing, Mobile Application Testing, Test Automation Engineering, Automotive Software Tester, AI Testing</td><td>Quem se especializa em um domínio</td></tr>
+        </table>
+        <div class="callout"><p>Os módulos de especialista são criados e renomeados com frequência. Use esta lista como guia e confirme a oferta atual em istqb.org.</p></div>
+
+        <h2>ISTQB no Brasil: BSTQB</h2>
+        <p>O conselho brasileiro é o <strong>BSTQB (Brazilian Software Testing Qualifications Board)</strong>, que organiza as provas ISTQB no Brasil. Consulte o site oficial para datas de prova, preço, idiomas aceitos, como agendar e onde achar o syllabus em português. Não confie em posts antigos para preços e regras.</p>
+
+        <h2>Noções da prova CTFL</h2>
+        <ul>
+          <li>Prova de múltipla escolha, com 40 questões e 60 minutos no formato padrão da v4.0 (quem não é falante nativo geralmente pode ter tempo extra; confirme com seu conselho).</li>
+          <li>A nota de corte é 65% (26 acertos em 40).</li>
+          <li>Áreas de conteúdo na v4.0: fundamentos do teste; teste ao longo do ciclo de vida de desenvolvimento; teste estático; análise e design de testes; gerenciamento das atividades de teste; suporte de ferramentas.</li>
+        </ul>
+        <p>Esses detalhes refletem o que o syllabus e as regras de prova dizem no momento da escrita; verifique no site oficial antes de agendar.</p>
+
+        <h2>Como estudar para o CTFL</h2>
+        <ol>
+          <li>Leia o syllabus oficial (download gratuito em istqb.org ou no seu conselho nacional). Ele é a fonte da verdade da prova.</li>
+          <li>Estude os termos do glossário ISTQB; muitas questões cobram definições exatas.</li>
+          <li>Faça simulados oficiais e entenda por que cada alternativa errada está errada.</li>
+          <li>Pratique as técnicas (partição de equivalência, valores-limite, tabela de decisão, transição de estados) à mão até resolver rápido. Veja <a href="techniques.html">técnicas de teste</a>.</li>
+          <li>Use este site como apoio: <a href="principles.html">princípios</a>, <a href="levels.html">níveis</a>, <a href="static-testing.html">teste estático</a>, <a href="test-plan.html">plano de teste</a>, <a href="metrics.html">métricas</a> e <a href="glossary.html">glossário</a>.</li>
+        </ol>
+
+        <h2>Plano de estudo do CTFL em 8 semanas</h2>
+        <table>
+          <tr><th>Semana</th><th>Tópico</th><th>Atividade</th></tr>
+          <tr><td>1</td><td>Fundamentos do teste: o quê, por quê, princípios, processo</td><td>Ler o capítulo 1, escrever seu próprio resumo</td></tr>
+          <tr><td>2</td><td>Teste no SDLC: níveis, tipos, Agile, teste de manutenção</td><td>Ler o capítulo 2, montar tabela comparando níveis e tipos</td></tr>
+          <tr><td>3</td><td>Teste estático: revisões, análise estática</td><td>Ler o capítulo 3; revisar um requisito curto e listar defeitos</td></tr>
+          <tr><td>4</td><td>Técnicas de teste parte 1: caixa-preta</td><td>Resolver 10 exercícios de PE, AVL, tabela de decisão</td></tr>
+          <tr><td>5</td><td>Técnicas parte 2: transição de estados, caixa-branca, baseadas em experiência</td><td>Resolver exercícios; praticar cálculo de cobertura</td></tr>
+          <tr><td>6</td><td>Gerenciamento: planejamento, risco, métricas, defeitos, configuração</td><td>Escrever um plano de teste de uma página; revisar priorização por risco</td></tr>
+          <tr><td>7</td><td>Suporte de ferramentas; reforço dos pontos fracos</td><td>Primeiro simulado completo com tempo; revisar todos os erros</td></tr>
+          <tr><td>8</td><td>Revisão final</td><td>Mais dois simulados, revisão do glossário, descanso antes da prova</td></tr>
+        </table>
+
+        <h2>Outras certificações</h2>
+        <table>
+          <tr><th>Área</th><th>Exemplos</th><th>Comentário</th></tr>
+          <tr><td>Testes, outros órgãos</td><td>CSTE e CAST (Quality Assurance Institute / QAI Global)</td><td>Mais antigas e menos comuns hoje que o ISTQB; citadas só pelo nome</td></tr>
+          <tr><td>Ágil</td><td>Scrum.org PSM / PSPO; Scrum Alliance CSM</td><td>Úteis se você trabalha em times Scrum</td></tr>
+          <tr><td>Nuvem</td><td>AWS Certified Cloud Practitioner; Microsoft Azure Fundamentals; certificados de nível básico do Google Cloud</td><td>Bons para entender ambientes e o vocabulário de infraestrutura</td></tr>
+          <tr><td>Segurança</td><td>CompTIA Security+</td><td>Base ampla de segurança; certificações de pentest mais profundas existem, mas são outra carreira</td></tr>
+          <tr><td>Acessibilidade</td><td>IAAP CPACC (conceitual) e WAS (técnica)</td><td>Para especialistas em acessibilidade</td></tr>
+        </table>
+        <p>Sobre ferramentas: Selenium e Playwright não têm certificação oficial de fabricante em que as empresas confiem. Alguns fornecedores (por exemplo o Postman) oferecem treinamentos e badges próprios; trate-os como conclusão de curso, não como padrão do mercado. Trilhas gratuitas como a Test Automation University dão certificados de conclusão, que provam estudo, não são provas.</p>
+
+        <h2>Vale a pena?</h2>
+        <p>Visão honesta:</p>
+        <ul>
+          <li><strong>Ajudam</strong> a passar em filtros de RH, dão uma trilha estruturada de estudo e ensinam o vocabulário de entrevistas e contratos.</li>
+          <li><strong>Não substituem</strong> a prática. Um gestor que vê CTFL sem projetos ainda vai pedir para você testar algo ao vivo.</li>
+          <li>Muitas empresas, principalmente consultorias e outsourcing, valorizam; muitas empresas de produto ligam pouco.</li>
+          <li>Melhor ordem para a maioria dos iniciantes: construir habilidades e um portfólio pequeno primeiro (<a href="study-plan.html">plano de estudos</a>) e fazer o CTFL se o seu mercado-alvo pedir.</li>
+        </ul>
+        <div class="callout"><p><strong>Atenção:</strong> decorar "gabaritos" vazados destrói o propósito e fere a ética da certificação. Aprenda o conteúdo; a prova fica fácil como consequência.</p></div>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>O CTFL é a primeira certificação natural; confirme syllabus, formato e preço atuais no site oficial.</li>
+          <li>Estude o syllabus e o glossário, e faça simulados.</li>
+          <li>Certificados abrem portas; projetos e habilidades fecham a vaga.</li>
+        </ul>
+        <p>Próximo: <a href="interview.html">preparação para entrevistas</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

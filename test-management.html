@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jira &amp; test management</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="test-management">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>Jira &amp; Test Management</h1>
+        <p>Testing produces information: requirements covered, tests run, defects found. Tracking tools keep that information organised, visible and traceable. Jira is the most common tracker; test management tools add test cases, runs and reports on top of it.</p>
+
+        <h2>Jira basics for QA</h2>
+        <h3>Issue types</h3>
+        <ul>
+          <li><strong>Epic:</strong> a large goal split into many stories.</li>
+          <li><strong>Story:</strong> a user-facing piece of value; your source of acceptance criteria.</li>
+          <li><strong>Task / Sub-task:</strong> technical or small work items.</li>
+          <li><strong>Bug:</strong> a defect. Teams may add custom types (Test, Test Execution, Improvement).</li>
+        </ul>
+        <h3>Workflow and statuses</h3>
+        <p>A typical flow is <em>To Do &rarr; In Progress &rarr; In Review &rarr; In Testing (QA) &rarr; Done</em>. Workflows are configurable, so learn your team's. QA usually owns the "In Testing" step and moves the item to Done only if acceptance criteria and the team's Definition of Done are met.</p>
+        <h3>Useful bug fields</h3>
+        <table>
+          <tr><th>Field</th><th>Use</th></tr>
+          <tr><td>Summary</td><td>One clear line: where + what is wrong</td></tr>
+          <tr><td>Description</td><td>Steps to reproduce, expected vs actual, environment, evidence</td></tr>
+          <tr><td>Priority</td><td>How urgently to fix (business decision)</td></tr>
+          <tr><td>Severity</td><td>Technical impact of the defect (often a custom field)</td></tr>
+          <tr><td>Affects version / Fix version</td><td>Where it was found and where it is fixed</td></tr>
+          <tr><td>Environment</td><td>Browser, OS, device, build, URL</td></tr>
+          <tr><td>Labels, Components</td><td>Filtering (e.g. <code>regression</code>, <code>checkout</code>); components map to parts of the system</td></tr>
+          <tr><td>Attachments</td><td>Screenshots, video, logs, HAR files</td></tr>
+        </table>
+        <p><strong>Priority vs severity:</strong> severity is how bad the failure is; priority is how soon the business wants it fixed. A typo in the company name on the home page is low severity but may be high priority; a crash in a rarely used admin screen is high severity but may be low priority.</p>
+
+        <h3>JQL examples</h3>
+        <p>JQL (Jira Query Language) lets you search and build filters. Field names can differ per instance.</p>
+<pre><code>project = SHOP AND issuetype = Bug AND status != Done
+project = SHOP AND issuetype = Bug AND priority in (Highest, High) AND resolution = Unresolved
+assignee = currentUser() AND status = "In Testing"
+project = SHOP AND created &gt;= -7d AND issuetype = Bug ORDER BY created DESC
+project = SHOP AND labels = regression AND status = Done
+project = SHOP AND fixVersion = "2.4.0" AND issuetype = Bug
+project = SHOP AND status = "In Testing" AND updated &lt;= -3d
+reporter = currentUser() AND resolution = Fixed AND status != Closed</code></pre>
+        <p>Save a query as a <strong>filter</strong>, then use it in <strong>dashboards</strong> (gadgets such as "open bugs by priority", "created vs resolved", "bugs per component"). Check the official documentation at <a href="https://support.atlassian.com">support.atlassian.com</a> for the current syntax.</p>
+
+        <h3>Linking issues and Definition of Done</h3>
+        <p>Use link types such as <em>blocks / is blocked by</em>, <em>relates to</em> and <em>is caused by</em>. A bug found while testing a story should be linked to that story. The team's <strong>Definition of Done</strong> (for example: code reviewed, automated tests passing, acceptance criteria verified, no open critical bugs, documentation updated) can be shown on the board or enforced as a checklist before the Done transition.</p>
+
+        <h2>Confluence for documentation</h2>
+        <p>Confluence is the wiki usually paired with Jira: test plans, test strategy, environment guides, release notes, meeting notes and onboarding. Keep pages short, dated and owned, link them to Jira issues and avoid duplicating information that lives in the tracker.</p>
+
+        <h2>Test management tools</h2>
+        <table>
+          <tr><th>Tool</th><th>Note</th></tr>
+          <tr><td><strong>TestRail</strong></td><td>Standalone tool: test case repository, test runs, results, reports; integrates with Jira.</td></tr>
+          <tr><td><strong>Xray</strong></td><td>Jira app: tests, test sets, executions and plans are Jira issues, so traceability is native.</td></tr>
+          <tr><td><strong>Zephyr</strong></td><td>Jira-integrated test management (Zephyr Scale / Squad variants).</td></tr>
+          <tr><td><strong>qTest</strong></td><td>Enterprise test management with Jira and CI integrations.</td></tr>
+          <tr><td><strong>Azure Test Plans</strong></td><td>Part of Azure DevOps; test plans, suites and manual/exploratory test runs next to work items and pipelines.</td></tr>
+        </table>
+        <p>Common concepts across them:</p>
+        <ul>
+          <li><strong>Test case repository:</strong> organised in folders/suites by feature, with steps, expected results, priority and tags.</li>
+          <li><strong>Test run / cycle / execution:</strong> a selection of test cases executed for a release or sprint, each marked Passed, Failed, Blocked or Skipped.</li>
+          <li><strong>Defect link:</strong> a failed step creates or links a bug.</li>
+          <li><strong>Reports:</strong> progress, pass rate, coverage by requirement, defects per run, trends.</li>
+          <li><strong>Automation integration:</strong> import results from CI (often JUnit XML) so manual and automated results appear together.</li>
+        </ul>
+
+        <h2>Lightweight alternatives</h2>
+        <p>For a small team a <strong>spreadsheet</strong> (ID, title, steps, expected, status, tester, date, bug link) or <strong>Markdown/Gherkin files in the repository</strong> next to the code may be enough, with the advantage of versioning and code review. Tools pay off when you have many testers, audit needs, or many releases to compare.</p>
+
+        <h2>Bug lifecycle</h2>
+        <table>
+          <tr><th>Status</th><th>Who</th><th>What happens</th></tr>
+          <tr><td>New / Open</td><td>QA</td><td>Bug reported with reproducible steps and evidence</td></tr>
+          <tr><td>Triaged</td><td>Team</td><td>Validated, priority and severity set, owner assigned (or rejected as duplicate / not a bug / cannot reproduce)</td></tr>
+          <tr><td>In Progress</td><td>Dev</td><td>Being fixed</td></tr>
+          <tr><td>Fixed / Ready for QA</td><td>Dev</td><td>Fix merged and deployed to a test environment</td></tr>
+          <tr><td>Verified / Closed</td><td>QA</td><td>Retest passes, plus a regression check around it</td></tr>
+          <tr><td>Reopened</td><td>QA</td><td>Retest fails; comment with new evidence</td></tr>
+          <tr><td>Deferred / Won't fix</td><td>Product</td><td>Conscious decision, with reason recorded</td></tr>
+        </table>
+
+        <h2>Good bug triage meetings</h2>
+        <ul>
+          <li>Short and regular (for example 15-30 minutes, once or twice a week) with QA, a dev and a product person.</li>
+          <li>Go through new bugs in priority order; decide one of: fix now, fix later, need more info, reject.</li>
+          <li>Every bug leaves with an owner and a decision; do not debug in the meeting.</li>
+          <li>Review old open bugs: close the obsolete ones so the backlog stays trustworthy.</li>
+        </ul>
+
+        <h2>Traceability: requirement &rarr; test &rarr; defect</h2>
+        <p>Traceability answers "is every requirement tested, and what failed?". Link each story to its test cases, each test run to its results and each failure to its bug. A simple matrix:</p>
+        <table>
+          <tr><th>Requirement</th><th>Test cases</th><th>Last result</th><th>Defects</th></tr>
+          <tr><td>SHOP-101 Apply discount code</td><td>TC-20, TC-21, TC-22</td><td>2 passed, 1 failed</td><td>SHOP-188</td></tr>
+          <tr><td>SHOP-102 Guest checkout</td><td>TC-30, TC-31</td><td>Passed</td><td>-</td></tr>
+          <tr><td>SHOP-103 Order e-mail</td><td>(none yet)</td><td>Not covered</td><td>-</td></tr>
+        </table>
+        <p>The empty row is the value: a coverage gap is visible before release.</p>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Bugs with vague titles and no steps, so nobody can reproduce them.</li>
+          <li>Mixing up priority and severity, or setting everything to "High".</li>
+          <li>A test repository nobody maintains, full of obsolete cases.</li>
+          <li>Closing a bug without a retest and a quick regression check.</li>
+          <li>Using the tool as a goal: counting cases or bugs as a measure of quality.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Key takeaways:</strong> learn your team's workflow and Definition of Done; write bugs that others can reproduce; use JQL, filters and dashboards for visibility; link stories, tests and defects; choose the lightest tool that gives you traceability; keep the repository clean.</p></div>
+        <p>Next: <a href="observability.html">Logs, monitoring &amp; testing in production</a>. Related: <a href="bug-report.html">bug reports</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Jira e Gestão de Testes</h1>
+        <p>Testar gera informação: requisitos cobertos, testes executados, defeitos encontrados. As ferramentas de acompanhamento mantêm essa informação organizada, visível e rastreável. O Jira é o tracker mais comum; as ferramentas de gestão de testes adicionam casos de teste, execuções e relatórios por cima dele.</p>
+
+        <h2>Jira básico para QA</h2>
+        <h3>Tipos de issue</h3>
+        <ul>
+          <li><strong>Epic:</strong> um objetivo grande dividido em várias histórias.</li>
+          <li><strong>Story (história):</strong> uma entrega de valor para o usuário; sua fonte de critérios de aceite.</li>
+          <li><strong>Task / Sub-task:</strong> itens de trabalho técnicos ou pequenos.</li>
+          <li><strong>Bug:</strong> um defeito. Os times podem criar tipos próprios (Test, Test Execution, Improvement).</li>
+        </ul>
+        <h3>Workflow e status</h3>
+        <p>Um fluxo típico é <em>To Do &rarr; In Progress &rarr; In Review &rarr; In Testing (QA) &rarr; Done</em>. Os workflows são configuráveis, então aprenda o do seu time. O QA normalmente é dono da etapa "In Testing" e só move o item para Done se os critérios de aceite e a Definition of Done do time forem atendidos.</p>
+        <h3>Campos úteis de um bug</h3>
+        <table>
+          <tr><th>Campo</th><th>Uso</th></tr>
+          <tr><td>Summary (resumo)</td><td>Uma linha clara: onde + o que está errado</td></tr>
+          <tr><td>Description</td><td>Passos para reproduzir, esperado vs obtido, ambiente, evidências</td></tr>
+          <tr><td>Priority (prioridade)</td><td>Com que urgência corrigir (decisão de negócio)</td></tr>
+          <tr><td>Severity (severidade)</td><td>Impacto técnico do defeito (muitas vezes um campo customizado)</td></tr>
+          <tr><td>Affects version / Fix version</td><td>Onde foi encontrado e onde foi corrigido</td></tr>
+          <tr><td>Environment</td><td>Navegador, SO, dispositivo, build, URL</td></tr>
+          <tr><td>Labels, Components</td><td>Filtros (ex.: <code>regression</code>, <code>checkout</code>); components correspondem a partes do sistema</td></tr>
+          <tr><td>Attachments</td><td>Screenshots, vídeo, logs, arquivos HAR</td></tr>
+        </table>
+        <p><strong>Prioridade vs severidade:</strong> severidade é o quão grave é a falha; prioridade é o quão cedo o negócio quer a correção. Um erro de digitação no nome da empresa na home tem severidade baixa, mas pode ter prioridade alta; uma falha em uma tela de admin pouco usada tem severidade alta, mas pode ter prioridade baixa.</p>
+
+        <h3>Exemplos de JQL</h3>
+        <p>JQL (Jira Query Language) permite buscar e montar filtros. Os nomes de campos podem variar conforme a instância.</p>
+<pre><code>project = SHOP AND issuetype = Bug AND status != Done
+project = SHOP AND issuetype = Bug AND priority in (Highest, High) AND resolution = Unresolved
+assignee = currentUser() AND status = "In Testing"
+project = SHOP AND created &gt;= -7d AND issuetype = Bug ORDER BY created DESC
+project = SHOP AND labels = regression AND status = Done
+project = SHOP AND fixVersion = "2.4.0" AND issuetype = Bug
+project = SHOP AND status = "In Testing" AND updated &lt;= -3d
+reporter = currentUser() AND resolution = Fixed AND status != Closed</code></pre>
+        <p>Salve uma consulta como <strong>filtro</strong> e use nos <strong>dashboards</strong> (gadgets como "bugs abertos por prioridade", "criados vs resolvidos", "bugs por componente"). Consulte a documentação oficial em <a href="https://support.atlassian.com">support.atlassian.com</a> para a sintaxe atual.</p>
+
+        <h3>Vínculos entre issues e Definition of Done</h3>
+        <p>Use tipos de link como <em>blocks / is blocked by</em>, <em>relates to</em> e <em>is caused by</em>. Um bug encontrado ao testar uma história deve ser vinculado a ela. A <strong>Definition of Done</strong> do time (por exemplo: código revisado, testes automatizados passando, critérios de aceite verificados, sem bugs críticos abertos, documentação atualizada) pode aparecer no board ou ser aplicada como checklist antes da transição para Done.</p>
+
+        <h2>Confluence para documentação</h2>
+        <p>O Confluence é o wiki normalmente usado junto com o Jira: planos de teste, estratégia de testes, guias de ambiente, release notes, atas de reunião e onboarding. Mantenha as páginas curtas, datadas e com dono, vincule-as às issues do Jira e evite duplicar informação que já está no tracker.</p>
+
+        <h2>Ferramentas de gestão de testes</h2>
+        <table>
+          <tr><th>Ferramenta</th><th>Observação</th></tr>
+          <tr><td><strong>TestRail</strong></td><td>Ferramenta independente: repositório de casos de teste, execuções, resultados, relatórios; integra com o Jira.</td></tr>
+          <tr><td><strong>Xray</strong></td><td>App do Jira: testes, test sets, execuções e planos são issues do Jira, então a rastreabilidade é nativa.</td></tr>
+          <tr><td><strong>Zephyr</strong></td><td>Gestão de testes integrada ao Jira (variantes Zephyr Scale / Squad).</td></tr>
+          <tr><td><strong>qTest</strong></td><td>Gestão de testes corporativa com integrações com Jira e CI.</td></tr>
+          <tr><td><strong>Azure Test Plans</strong></td><td>Parte do Azure DevOps; planos, suítes e execuções manuais/exploratórias ao lado de work items e pipelines.</td></tr>
+        </table>
+        <p>Conceitos comuns a todas:</p>
+        <ul>
+          <li><strong>Repositório de casos de teste:</strong> organizado em pastas/suítes por funcionalidade, com passos, resultados esperados, prioridade e tags.</li>
+          <li><strong>Test run / ciclo / execução:</strong> uma seleção de casos executados para um release ou sprint, cada um marcado como Passed, Failed, Blocked ou Skipped.</li>
+          <li><strong>Vínculo com defeito:</strong> um passo que falha cria ou vincula um bug.</li>
+          <li><strong>Relatórios:</strong> progresso, taxa de aprovação, cobertura por requisito, defeitos por execução, tendências.</li>
+          <li><strong>Integração com automação:</strong> importar resultados do CI (geralmente JUnit XML) para que resultados manuais e automatizados apareçam juntos.</li>
+        </ul>
+
+        <h2>Alternativas leves</h2>
+        <p>Para um time pequeno, uma <strong>planilha</strong> (ID, título, passos, esperado, status, testador, data, link do bug) ou <strong>arquivos Markdown/Gherkin no repositório</strong>, junto do código, podem bastar, com a vantagem de versionamento e code review. As ferramentas compensam quando há muitos testadores, necessidade de auditoria ou muitos releases para comparar.</p>
+
+        <h2>Ciclo de vida do bug</h2>
+        <table>
+          <tr><th>Status</th><th>Quem</th><th>O que acontece</th></tr>
+          <tr><td>New / Open</td><td>QA</td><td>Bug reportado com passos reproduzíveis e evidências</td></tr>
+          <tr><td>Triaged</td><td>Time</td><td>Validado, prioridade e severidade definidas, responsável atribuído (ou rejeitado: duplicado / não é bug / não reproduzível)</td></tr>
+          <tr><td>In Progress</td><td>Dev</td><td>Em correção</td></tr>
+          <tr><td>Fixed / Ready for QA</td><td>Dev</td><td>Correção integrada e publicada em ambiente de teste</td></tr>
+          <tr><td>Verified / Closed</td><td>QA</td><td>Reteste passa, mais uma checagem de regressão ao redor</td></tr>
+          <tr><td>Reopened</td><td>QA</td><td>Reteste falha; comente com novas evidências</td></tr>
+          <tr><td>Deferred / Won't fix</td><td>Produto</td><td>Decisão consciente, com o motivo registrado</td></tr>
+        </table>
+
+        <h2>Boas reuniões de triagem de bugs</h2>
+        <ul>
+          <li>Curtas e regulares (por exemplo 15 a 30 minutos, uma ou duas vezes por semana) com QA, um dev e alguém de produto.</li>
+          <li>Percorra os bugs novos em ordem de prioridade; decida uma opção: corrigir agora, corrigir depois, precisa de mais informação, rejeitar.</li>
+          <li>Todo bug sai com um responsável e uma decisão; não depure durante a reunião.</li>
+          <li>Revise bugs antigos abertos: feche os obsoletos para que o backlog continue confiável.</li>
+        </ul>
+
+        <h2>Rastreabilidade: requisito &rarr; teste &rarr; defeito</h2>
+        <p>A rastreabilidade responde "todo requisito foi testado e o que falhou?". Vincule cada história aos seus casos de teste, cada execução aos seus resultados e cada falha ao seu bug. Uma matriz simples:</p>
+        <table>
+          <tr><th>Requisito</th><th>Casos de teste</th><th>Último resultado</th><th>Defeitos</th></tr>
+          <tr><td>SHOP-101 Aplicar cupom de desconto</td><td>TC-20, TC-21, TC-22</td><td>2 passaram, 1 falhou</td><td>SHOP-188</td></tr>
+          <tr><td>SHOP-102 Checkout como visitante</td><td>TC-30, TC-31</td><td>Passaram</td><td>-</td></tr>
+          <tr><td>SHOP-103 E-mail do pedido</td><td>(nenhum ainda)</td><td>Não coberto</td><td>-</td></tr>
+        </table>
+        <p>A linha vazia é o valor: uma lacuna de cobertura fica visível antes do release.</p>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Bugs com títulos vagos e sem passos, e ninguém consegue reproduzir.</li>
+          <li>Confundir prioridade com severidade, ou marcar tudo como "Alta".</li>
+          <li>Um repositório de testes que ninguém mantém, cheio de casos obsoletos.</li>
+          <li>Fechar um bug sem reteste e sem uma checagem rápida de regressão.</li>
+          <li>Usar a ferramenta como objetivo: contar casos ou bugs como medida de qualidade.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Pontos-chave:</strong> aprenda o workflow e a Definition of Done do seu time; escreva bugs que outros consigam reproduzir; use JQL, filtros e dashboards para dar visibilidade; vincule histórias, testes e defeitos; escolha a ferramenta mais leve que entregue rastreabilidade; mantenha o repositório limpo.</p></div>
+        <p>Próximo: <a href="observability.html">Logs, monitoramento e testes em produção</a>. Relacionado: <a href="bug-report.html">relatório de bug</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

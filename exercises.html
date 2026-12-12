@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Exercises & practice sites</title>
+  <title>Exercises &amp; practice sites</title>
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
 </head>
@@ -11,8 +11,386 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>Exercises & practice sites</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>Exercícios e sites de prática</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>Exercises &amp; Practice Sites</h1>
+        <p>You learn testing by testing. This page lists safe, legal targets to practise on and 24 graded exercises. Try each exercise first; open the answer only afterwards. Your answer does not have to be identical: what matters is covering the same ideas.</p>
+
+        <div class="callout"><p><strong>Rules of the game:</strong> only test systems made for practice or systems you own or have written permission to test. Never run security scans or load tests against third-party sites. Practice sites change or go offline sometimes, and public APIs may add rate limits or API keys, so check each site's current rules.</p></div>
+
+        <h2>Practice sites</h2>
+        <table>
+          <tr><th>Site</th><th>Skill</th><th>What to practise</th></tr>
+          <tr><td><a href="https://www.saucedemo.com" target="_blank" rel="noopener">Sauce Demo</a></td><td>UI, automation</td><td>Login, sorting, cart, checkout; special users with intentionally broken behavior</td></tr>
+          <tr><td><a href="https://the-internet.herokuapp.com" target="_blank" rel="noopener">The Internet (Herokuapp)</a></td><td>UI, automation</td><td>Alerts, iframes, drag and drop, dynamic loading, file upload, tables</td></tr>
+          <tr><td><a href="https://automationexercise.com" target="_blank" rel="noopener">Automation Exercise</a></td><td>UI, E2E, API</td><td>Sign-up, products, cart, order flow; practice test cases are listed on the site</td></tr>
+          <tr><td><a href="https://opensource-demo.orangehrmlive.com" target="_blank" rel="noopener">OrangeHRM demo</a></td><td>UI, business app</td><td>Forms, tables, roles, search, CRUD in a large application</td></tr>
+          <tr><td><a href="https://www.demoblaze.com" target="_blank" rel="noopener">Demoblaze</a></td><td>UI, E2E</td><td>Simple e-commerce flow with modals and alerts</td></tr>
+          <tr><td><a href="http://uitestingplayground.com" target="_blank" rel="noopener">UI Testing Playground</a></td><td>Automation</td><td>Tricky UI cases: dynamic ids, delays, hidden layers, overlapped elements</td></tr>
+          <tr><td><a href="https://demo.playwright.dev/todomvc" target="_blank" rel="noopener">Playwright TodoMVC demo</a></td><td>Automation, exploratory</td><td>Small app ideal for first Playwright tests and for exploratory sessions</td></tr>
+          <tr><td><a href="https://practicesoftwaretesting.com" target="_blank" rel="noopener">Practice Software Testing</a></td><td>UI, API, E2E</td><td>Realistic shop with a published API and known test targets</td></tr>
+          <tr><td><a href="https://restful-booker.herokuapp.com" target="_blank" rel="noopener">Restful-Booker</a></td><td>API</td><td>CRUD with authentication on a booking API</td></tr>
+          <tr><td><a href="https://jsonplaceholder.typicode.com" target="_blank" rel="noopener">JSONPlaceholder</a></td><td>API</td><td>Fake REST API: GET/POST/PUT/PATCH/DELETE, nested resources, filters</td></tr>
+          <tr><td><a href="https://reqres.in" target="_blank" rel="noopener">ReqRes</a></td><td>API</td><td>Users, login, pagination and delayed responses (check current access rules)</td></tr>
+          <tr><td><a href="https://pokeapi.co" target="_blank" rel="noopener">PokéAPI</a></td><td>API</td><td>Read-only API with pagination, nested JSON, schema checks</td></tr>
+          <tr><td><a href="https://petstore.swagger.io" target="_blank" rel="noopener">Swagger Petstore</a></td><td>API</td><td>OpenAPI documentation, try-it-out, contract checks</td></tr>
+          <tr><td><a href="https://owasp.org/www-project-juice-shop/" target="_blank" rel="noopener">OWASP Juice Shop</a></td><td>Security</td><td>Intentionally vulnerable app to run on your own machine; practise OWASP Top 10 safely</td></tr>
+          <tr><td><a href="https://github.com/digininja/DVWA" target="_blank" rel="noopener">DVWA</a></td><td>Security</td><td>Damn Vulnerable Web Application; run locally, never expose it to the internet</td></tr>
+          <tr><td><a href="https://testautomationu.applitools.com" target="_blank" rel="noopener">Test Automation University</a></td><td>Learning</td><td>Free video courses on many tools and languages</td></tr>
+          <tr><td><a href="https://www.ministryoftesting.com" target="_blank" rel="noopener">Ministry of Testing</a></td><td>Community</td><td>Articles, forums, events, learning for testers</td></tr>
+        </table>
+
+        <h2>Beginner exercises</h2>
+        <h3>1. Classify defects</h3>
+        <p>For each defect, give a severity and a priority and justify: (a) the "Pay" button does nothing on mobile Safari; (b) a typo in the Terms page; (c) the app crashes when the settings page is opened by 1 in 10,000 users; (d) the company name is wrong in the header of the home page.</p>
+        <details><summary>Answer</summary><p>(a) severity high/critical, priority high: blocks revenue for a platform segment. (b) low severity, low priority (unless legal text changes meaning). (c) high severity, priority medium: rare but a crash; depends on frequency and workaround. (d) low severity, high priority: cosmetic but a brand/trust issue. A good answer explains the reasoning, not just the labels.</p></details>
+
+        <h3>2. Requirement review</h3>
+        <p>Find the problems in: "The search must be fast and show relevant results. Users can filter by anything."</p>
+        <details><summary>Answer</summary><p>"Fast" has no number (for example 95% of searches under 1 second); "relevant" is undefined; "anything" is unbounded (which fields?). Missing: empty results behavior, limits, sorting, pagination, permissions. Ask for measurable, testable statements.</p></details>
+
+        <h3>3. Equivalence partitions for age 18-65</h3>
+        <p>An age field accepts integers from 18 to 65. Write the partitions and one value for each.</p>
+        <details><summary>Answer</summary><table><tr><th>Partition</th><th>Example</th><th>Expected</th></tr><tr><td>Below 18</td><td>10</td><td>Rejected</td></tr><tr><td>18-65</td><td>40</td><td>Accepted</td></tr><tr><td>Above 65</td><td>80</td><td>Rejected</td></tr><tr><td>Non-numeric</td><td>"abc"</td><td>Rejected</td></tr><tr><td>Empty</td><td>(blank)</td><td>Rejected</td></tr><tr><td>Decimal/negative</td><td>25.5 / -3</td><td>Rejected</td></tr></table></details>
+
+        <h3>4. Boundary values for age 18-65</h3>
+        <details><summary>Answer</summary><p>17 (reject), 18 (accept), 19 (accept), 64 (accept), 65 (accept), 66 (reject). Optionally also 0, -1 and a very large value as extra negative tests.</p></details>
+
+        <h3>5. Write 3 test cases for a "forgot password" link</h3>
+        <details><summary>Answer</summary><p>Good set: (1) registered email receives a reset link; (2) unknown email shows the same neutral message (no user enumeration); (3) expired or already-used link is rejected with a clear message. Each with preconditions, steps, data and an expected result. Bonus: new password must follow the password rules and old password stops working.</p></details>
+
+        <h3>6. "How would you test a search box?"</h3>
+        <details><summary>Answer</summary><p>Clarify what is searched. Cover: empty input, exact/partial/misspelled terms, uppercase/lowercase, special characters and accents, very long input, no-results message, pagination, sorting, filters, speed, repeated and concurrent searches, injection attempts, keyboard (Enter), mobile and accessibility. See <a href="interview.html">interview</a> for the structured approach.</p></details>
+
+        <h3>7. Improve a bad bug report</h3>
+        <p>Rewrite: <em>"Login not working!!! I tried and it fails. Please fix urgent."</em></p>
+        <details><summary>Answer</summary><p>Title: "[Login] Valid user gets 'Invalid credentials' after 3rd failed attempt in a different session". Add environment, preconditions, numbered steps, expected vs actual, frequency, evidence (screenshot, network log with status code) and severity. Remove emotion; keep facts. See <a href="examples.html">the bug report template</a>.</p></details>
+
+        <h3>8. Smoke test list</h3>
+        <p>Write a 6-item smoke test for an online store.</p>
+        <details><summary>Answer</summary><p>Home page loads; search returns products; product page shows price and image; add to cart works; login works; checkout page opens (stop before real payment). The point: broad, quick, critical paths only.</p></details>
+
+        <h2>Intermediate exercises</h2>
+        <h3>9. Find the bugs in this function</h3>
+<pre><code>// Rules: orders of 100 or more ship free.
+// Weight up to and including 1 kg costs 5; up to and including 5 kg costs 10;
+// above 5 kg costs 20. Negative values are invalid and must throw an error.
+function shippingFee(total, weightKg) {
+  if (total &gt; 100) return 0;
+  if (weightKg &lt; 1) return 5;
+  if (weightKg &lt; 5) return 10;
+  return 20;
+}</code></pre>
+        <details><summary>Answer</summary><ul><li>Total exactly 100 should ship free, but <code>&gt;</code> makes it pay a fee (boundary bug). Test: (100, 2).</li><li>Weight exactly 1 should cost 5, but returns 10. Test: (50, 1).</li><li>Weight exactly 5 should cost 10, but returns 20. Test: (50, 5).</li><li>No validation: negative total/weight, NaN, null, strings do not throw.</li><li>Open question: weight 0? Ask the product owner.</li></ul></details>
+
+        <h3>10. Decision table: loan approval</h3>
+        <p>Rule: approve if income is enough AND credit score is good; send to manual review if income is enough but score is poor; reject if income is not enough. Build the decision table.</p>
+        <details><summary>Answer</summary><table><tr><th>Income enough</th><th>Score good</th><th>Result</th></tr><tr><td>Yes</td><td>Yes</td><td>Approve</td></tr><tr><td>Yes</td><td>No</td><td>Manual review</td></tr><tr><td>No</td><td>Yes</td><td>Reject</td></tr><tr><td>No</td><td>No</td><td>Reject</td></tr></table><p>Four rules, four tests; the last two could be merged ("score irrelevant") but keep both to confirm.</p></details>
+
+        <h3>11. State transition: order status</h3>
+        <p>States: Created, Paid, Shipped, Delivered, Cancelled. Cancel is allowed only before Shipped. List valid and invalid transitions to test.</p>
+        <details><summary>Answer</summary><p>Valid: Created to Paid, Paid to Shipped, Shipped to Delivered, Created to Cancelled, Paid to Cancelled. Invalid to try: Shipped to Cancelled, Delivered to Cancelled, Delivered to Paid, Cancelled to Paid, Created to Delivered. Check that invalid ones are rejected and the state does not change.</p></details>
+
+        <h3>12. SQL practice (schema)</h3>
+<pre><code>customers(id, name, city)
+orders(id, customer_id, total, status, created_at)</code></pre>
+        <p>Write queries for: (a) customers with no orders; (b) total spent per customer; (c) customers with more than 2 orders; (d) the order with the highest total; (e) duplicate customer names.</p>
+        <details><summary>Answer</summary>
+<pre><code>-- a
+SELECT c.name
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+WHERE o.id IS NULL;
+
+-- b
+SELECT c.name, SUM(o.total) AS total_spent
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id, c.name;
+
+-- c
+SELECT customer_id, COUNT(*) AS qty
+FROM orders
+GROUP BY customer_id
+HAVING COUNT(*) &gt; 2;
+
+-- d (LIMIT works in PostgreSQL/MySQL/SQLite; SQL Server uses TOP 1)
+SELECT * FROM orders ORDER BY total DESC LIMIT 1;
+
+-- e
+SELECT name, COUNT(*) AS qty
+FROM customers
+GROUP BY name
+HAVING COUNT(*) &gt; 1;</code></pre></details>
+
+        <h3>13. API: JSONPlaceholder CRUD</h3>
+        <p>With Postman or curl, test GET /posts, GET /posts/1, GET /posts/9999, POST /posts, PUT /posts/1, DELETE /posts/1. Write assertions for each.</p>
+        <details><summary>Answer</summary><p>Expect 200 for GETs (the list has 100 posts), 404 with an empty object for the missing id, 201 for POST with the created data and a new id, 200 for PUT and DELETE. Important note: JSONPlaceholder fakes writes, so the data is not really saved; a follow-up GET will not show your change. Documenting that limitation is part of a good answer.</p></details>
+
+        <h3>14. Automation: Sauce Demo login suite</h3>
+        <p>Automate with Playwright: valid login, locked-out user, wrong password, empty fields. Use stable locators and no fixed sleeps.</p>
+        <details><summary>Answer</summary><p>A good answer: four independent tests, each checking the URL or an error message (for example the locked-out message); locators by role/placeholder/test id; shared login helper or page object; a README with run instructions. See <a href="examples.html">the Playwright example</a>.</p></details>
+
+        <h3>15. Exploratory charter</h3>
+        <p>Write a charter and run a 45-minute session on Playwright TodoMVC.</p>
+        <details><summary>Answer</summary><p>Example: "Explore adding, editing, completing and filtering todos with long text, special characters and many items to discover state and persistence problems." Output: notes, bugs or questions, coverage and a debrief. See <a href="exploratorios.html">exploratory testing</a>.</p></details>
+
+        <h3>16. Test data design</h3>
+        <p>List the data you need to test a coupon feature (valid, expired, used, percentage, fixed amount, minimum cart).</p>
+        <details><summary>Answer</summary><p>One coupon per rule and per boundary: valid percentage, valid fixed amount, expired yesterday, expires today, single-use already used, cart just below and exactly at the minimum, coupon larger than cart value. Plus users for first-time and returning. See <a href="test-data.html">test data</a>.</p></details>
+
+        <h3>17. Accessibility mini-audit</h3>
+        <p>Audit one page of a practice site: keyboard only, screen-reader basics, contrast and an automated scan.</p>
+        <details><summary>Answer</summary><p>Check: can you reach and operate everything with Tab, Enter and Space; is focus visible; do images have meaningful alt text; are form fields labelled; is contrast sufficient; are headings in order; do errors have text, not only color. Run an automated tool such as axe, but remember it finds only part of the issues. Report each finding with the WCAG criterion. See <a href="accessibility.html">accessibility</a> and <a href="https://www.w3.org/WAI/" target="_blank" rel="noopener">W3C WAI</a>.</p></details>
+
+        <h3>18. DevTools investigation</h3>
+        <p>On any practice site, find the request triggered by clicking "Login" and note its method, URL, status, payload and response time.</p>
+        <details><summary>Answer</summary><p>Network tab, filter by Fetch/XHR, click the request and read the Headers, Payload and Response tabs. A strong answer also notes what changes in failed logins (status code, error body). See <a href="devtools.html">DevTools</a>.</p></details>
+
+        <h2>Advanced exercises</h2>
+        <h3>19. Performance mini-test with k6</h3>
+        <p>Write a k6 script with 10 virtual users for 30 seconds and thresholds for errors and 95th percentile response time. Run it only against a site you own or a practice site that allows it.</p>
+        <details><summary>Answer</summary>
+<pre><code>import http from 'k6/http';
+import { check, sleep } from 'k6';
+
+export const options = {
+  vus: 10,
+  duration: '30s',
+  thresholds: {
+    http_req_failed: ['rate&lt;0.01'],
+    http_req_duration: ['p(95)&lt;800'],
+  },
+};
+
+export default function () {
+  const res = http.get('https://your-test-site.example/');
+  check(res, { 'status is 200': (r) =&gt; r.status === 200 });
+  sleep(1);
+}</code></pre><p>Explain what the thresholds mean and what you would do if they fail. See <a href="performance.html">performance</a>.</p></details>
+
+        <h3>20. API contract and negative tests</h3>
+        <p>On Swagger Petstore, design 10 negative tests (invalid ids, wrong types, missing fields, wrong methods).</p>
+        <details><summary>Answer</summary><p>Examples: GET pet with non-numeric id; GET unknown id; POST pet with missing name; wrong content type; very large id; DELETE twice; invalid status filter. Compare actual responses with the documented ones and note any difference as a finding. Public demo data is shared and unstable, so do not rely on fixed data.</p></details>
+
+        <h3>21. Build a mini framework</h3>
+        <p>Create a repository with Playwright tests, page objects, environment config, tags (smoke/regression), HTML report and a GitHub Actions workflow.</p>
+        <details><summary>Answer</summary><p>Good answer includes: folder structure (tests, pages, fixtures, utils), baseURL in config, no hard-coded secrets, tests independent and parallel-safe, README, and a workflow that runs on every push and uploads the report. See <a href="ci-cd.html">CI/CD</a> and <a href="web-automation.html">web automation</a>.</p></details>
+
+        <h3>22. Flaky test diagnosis</h3>
+        <p>A UI test passes locally and fails one in five times in CI. List your hypotheses and steps.</p>
+        <details><summary>Answer</summary><p>Hypotheses: timing (fixed waits, animations), shared or leftover data, order dependency, slower CI machine, environment instability, parallelism collisions. Steps: read traces and screenshots, rerun many times in isolation, replace sleeps with condition waits, make data unique per test, then confirm stability over many runs.</p></details>
+
+        <h3>23. Risk-based test plan</h3>
+        <p>For a banking transfer feature, list the top 5 risks and what test you would run for each.</p>
+        <details><summary>Answer</summary><p>Wrong amount or duplicate transfer (idempotency, double-click, retry tests); insufficient funds and limits (boundaries); security and authorization (access to other accounts, session handling); failure mid-transaction (consistency, rollback); audit and notifications. Rank by likelihood and impact. See <a href="risk-based.html">risk-based testing</a>.</p></details>
+
+        <h3>24. Security basics on Juice Shop</h3>
+        <p>On your own local instance of OWASP Juice Shop, find one injection or broken-access-control issue and write a report with impact and a recommended fix.</p>
+        <details><summary>Answer</summary><p>Follow the app's own challenge scoreboard for hints. A good report states the vulnerable place, steps, evidence, impact, the relevant OWASP category and a remediation (validate input, use parameterized queries, enforce authorization on the server). See <a href="security.html">security testing</a>.</p></details>
+
+        <h2>Communities and learning resources</h2>
+        <ul>
+          <li><a href="https://www.ministryoftesting.com" target="_blank" rel="noopener">Ministry of Testing</a>: articles, community and events.</li>
+          <li><a href="https://testautomationu.applitools.com" target="_blank" rel="noopener">Test Automation University</a>: free courses.</li>
+          <li><a href="https://www.istqb.org" target="_blank" rel="noopener">ISTQB</a>: syllabi and the official glossary.</li>
+          <li>Official docs: <a href="https://playwright.dev" target="_blank" rel="noopener">Playwright</a>, <a href="https://docs.github.com" target="_blank" rel="noopener">GitHub</a>, <a href="https://owasp.org" target="_blank" rel="noopener">OWASP</a>.</li>
+          <li>Brazilian QA communities exist on LinkedIn, Discord and Telegram; search for "QA", "testes de software" or "automação de testes" and choose active groups with clear rules.</li>
+          <li>Local and online testing conferences and meetups are a good way to meet people; search for current events.</li>
+        </ul>
+        <p>Next: back to the <a href="study-plan.html">study plan</a> or the <a href="examples.html">templates</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Exercícios e Sites de Prática</h1>
+        <p>Você aprende teste testando. Esta página lista alvos seguros e legais para praticar e 24 exercícios graduados. Tente cada exercício primeiro; só depois abra a resposta. Sua resposta não precisa ser idêntica: o que importa é cobrir as mesmas ideias.</p>
+
+        <div class="callout"><p><strong>Regras do jogo:</strong> teste apenas sistemas feitos para prática ou sistemas seus, ou para os quais você tenha permissão por escrito. Nunca execute scans de segurança ou testes de carga em sites de terceiros. Sites de prática mudam ou saem do ar às vezes, e APIs públicas podem adicionar limites ou chaves de API; confira as regras atuais de cada site.</p></div>
+
+        <h2>Sites de prática</h2>
+        <table>
+          <tr><th>Site</th><th>Habilidade</th><th>O que praticar</th></tr>
+          <tr><td><a href="https://www.saucedemo.com" target="_blank" rel="noopener">Sauce Demo</a></td><td>UI, automação</td><td>Login, ordenação, carrinho, checkout; usuários especiais com comportamento propositalmente quebrado</td></tr>
+          <tr><td><a href="https://the-internet.herokuapp.com" target="_blank" rel="noopener">The Internet (Herokuapp)</a></td><td>UI, automação</td><td>Alertas, iframes, arrastar e soltar, carregamento dinâmico, upload, tabelas</td></tr>
+          <tr><td><a href="https://automationexercise.com" target="_blank" rel="noopener">Automation Exercise</a></td><td>UI, E2E, API</td><td>Cadastro, produtos, carrinho, fluxo de pedido; casos de teste para praticar listados no site</td></tr>
+          <tr><td><a href="https://opensource-demo.orangehrmlive.com" target="_blank" rel="noopener">OrangeHRM demo</a></td><td>UI, app de negócio</td><td>Formulários, tabelas, perfis, busca, CRUD em uma aplicação grande</td></tr>
+          <tr><td><a href="https://www.demoblaze.com" target="_blank" rel="noopener">Demoblaze</a></td><td>UI, E2E</td><td>Fluxo simples de e-commerce com modais e alertas</td></tr>
+          <tr><td><a href="http://uitestingplayground.com" target="_blank" rel="noopener">UI Testing Playground</a></td><td>Automação</td><td>Casos difíceis de UI: ids dinâmicos, atrasos, camadas ocultas, elementos sobrepostos</td></tr>
+          <tr><td><a href="https://demo.playwright.dev/todomvc" target="_blank" rel="noopener">Demo TodoMVC do Playwright</a></td><td>Automação, exploratório</td><td>App pequeno, ideal para os primeiros testes em Playwright e para sessões exploratórias</td></tr>
+          <tr><td><a href="https://practicesoftwaretesting.com" target="_blank" rel="noopener">Practice Software Testing</a></td><td>UI, API, E2E</td><td>Loja realista com API publicada e alvos de teste conhecidos</td></tr>
+          <tr><td><a href="https://restful-booker.herokuapp.com" target="_blank" rel="noopener">Restful-Booker</a></td><td>API</td><td>CRUD com autenticação em uma API de reservas</td></tr>
+          <tr><td><a href="https://jsonplaceholder.typicode.com" target="_blank" rel="noopener">JSONPlaceholder</a></td><td>API</td><td>API REST falsa: GET/POST/PUT/PATCH/DELETE, recursos aninhados, filtros</td></tr>
+          <tr><td><a href="https://reqres.in" target="_blank" rel="noopener">ReqRes</a></td><td>API</td><td>Usuários, login, paginação e respostas atrasadas (confira as regras de acesso atuais)</td></tr>
+          <tr><td><a href="https://pokeapi.co" target="_blank" rel="noopener">PokéAPI</a></td><td>API</td><td>API somente leitura com paginação, JSON aninhado, checagem de schema</td></tr>
+          <tr><td><a href="https://petstore.swagger.io" target="_blank" rel="noopener">Swagger Petstore</a></td><td>API</td><td>Documentação OpenAPI, try-it-out, verificações de contrato</td></tr>
+          <tr><td><a href="https://owasp.org/www-project-juice-shop/" target="_blank" rel="noopener">OWASP Juice Shop</a></td><td>Segurança</td><td>App propositalmente vulnerável para rodar na sua máquina; pratique o OWASP Top 10 com segurança</td></tr>
+          <tr><td><a href="https://github.com/digininja/DVWA" target="_blank" rel="noopener">DVWA</a></td><td>Segurança</td><td>Damn Vulnerable Web Application; rode localmente e nunca exponha à internet</td></tr>
+          <tr><td><a href="https://testautomationu.applitools.com" target="_blank" rel="noopener">Test Automation University</a></td><td>Aprendizado</td><td>Cursos em vídeo gratuitos sobre várias ferramentas e linguagens</td></tr>
+          <tr><td><a href="https://www.ministryoftesting.com" target="_blank" rel="noopener">Ministry of Testing</a></td><td>Comunidade</td><td>Artigos, fóruns, eventos e aprendizado para testadores</td></tr>
+        </table>
+
+        <h2>Exercícios iniciantes</h2>
+        <h3>1. Classifique defeitos</h3>
+        <p>Para cada defeito, dê uma severidade e uma prioridade e justifique: (a) o botão "Pagar" não faz nada no Safari mobile; (b) erro de digitação na página de Termos; (c) o app trava ao abrir a tela de configurações para 1 em cada 10.000 usuários; (d) o nome da empresa está errado no cabeçalho da home.</p>
+        <details><summary>Resposta</summary><p>(a) severidade alta/crítica, prioridade alta: bloqueia receita de um segmento. (b) severidade baixa, prioridade baixa (a menos que o texto jurídico mude de sentido). (c) severidade alta, prioridade média: raro, mas é um crash; depende da frequência e de contorno. (d) severidade baixa, prioridade alta: cosmético, mas afeta marca e confiança. Uma boa resposta explica o raciocínio, não só os rótulos.</p></details>
+
+        <h3>2. Revisão de requisito</h3>
+        <p>Encontre os problemas em: "A busca deve ser rápida e mostrar resultados relevantes. Os usuários podem filtrar por qualquer coisa."</p>
+        <details><summary>Resposta</summary><p>"Rápida" não tem número (por exemplo 95% das buscas em menos de 1 segundo); "relevantes" não está definido; "qualquer coisa" é ilimitado (quais campos?). Faltam: comportamento sem resultados, limites, ordenação, paginação, permissões. Peça afirmações mensuráveis e testáveis.</p></details>
+
+        <h3>3. Partições de equivalência para idade 18-65</h3>
+        <p>Um campo de idade aceita inteiros de 18 a 65. Escreva as partições e um valor para cada.</p>
+        <details><summary>Resposta</summary><table><tr><th>Partição</th><th>Exemplo</th><th>Esperado</th></tr><tr><td>Abaixo de 18</td><td>10</td><td>Rejeitado</td></tr><tr><td>18-65</td><td>40</td><td>Aceito</td></tr><tr><td>Acima de 65</td><td>80</td><td>Rejeitado</td></tr><tr><td>Não numérico</td><td>"abc"</td><td>Rejeitado</td></tr><tr><td>Vazio</td><td>(em branco)</td><td>Rejeitado</td></tr><tr><td>Decimal/negativo</td><td>25,5 / -3</td><td>Rejeitado</td></tr></table></details>
+
+        <h3>4. Valores-limite para idade 18-65</h3>
+        <details><summary>Resposta</summary><p>17 (rejeita), 18 (aceita), 19 (aceita), 64 (aceita), 65 (aceita), 66 (rejeita). Opcionalmente também 0, -1 e um valor muito grande como testes negativos extras.</p></details>
+
+        <h3>5. Escreva 3 casos de teste para o link "esqueci a senha"</h3>
+        <details><summary>Resposta</summary><p>Bom conjunto: (1) e-mail cadastrado recebe o link de redefinição; (2) e-mail desconhecido mostra a mesma mensagem neutra (sem enumeração de usuários); (3) link expirado ou já usado é rejeitado com mensagem clara. Cada um com pré-condições, passos, dados e resultado esperado. Bônus: a nova senha segue as regras e a senha antiga deixa de funcionar.</p></details>
+
+        <h3>6. "Como você testaria uma caixa de busca?"</h3>
+        <details><summary>Resposta</summary><p>Esclareça o que é pesquisado. Cubra: entrada vazia, termo exato/parcial/com erro de digitação, maiúsculas/minúsculas, caracteres especiais e acentos, entrada muito longa, mensagem sem resultados, paginação, ordenação, filtros, velocidade, buscas repetidas e simultâneas, tentativas de injeção, teclado (Enter), mobile e acessibilidade. Veja <a href="interview.html">entrevistas</a> para a abordagem estruturada.</p></details>
+
+        <h3>7. Melhore um relato de bug ruim</h3>
+        <p>Reescreva: <em>"Login não funciona!!! Tentei e dá erro. Corrijam urgente."</em></p>
+        <details><summary>Resposta</summary><p>Título: "[Login] Usuário válido recebe 'Credenciais inválidas' após a 3ª tentativa falha em outra sessão". Acrescente ambiente, pré-condições, passos numerados, esperado vs atual, frequência, evidências (print, log de rede com status code) e severidade. Retire a emoção; mantenha os fatos. Veja o <a href="examples.html">template de relato de bug</a>.</p></details>
+
+        <h3>8. Lista de smoke test</h3>
+        <p>Escreva um smoke test de 6 itens para uma loja online.</p>
+        <details><summary>Resposta</summary><p>Home carrega; busca retorna produtos; página do produto mostra preço e imagem; adicionar ao carrinho funciona; login funciona; página de checkout abre (pare antes do pagamento real). A ideia: amplo, rápido, só caminhos críticos.</p></details>
+
+        <h2>Exercícios intermediários</h2>
+        <h3>9. Encontre os bugs desta função</h3>
+<pre><code>// Regras: pedidos de 100 ou mais têm frete grátis.
+// Peso até 1 kg (inclusive) custa 5; até 5 kg (inclusive) custa 10;
+// acima de 5 kg custa 20. Valores negativos são inválidos e devem lançar erro.
+function shippingFee(total, weightKg) {
+  if (total &gt; 100) return 0;
+  if (weightKg &lt; 1) return 5;
+  if (weightKg &lt; 5) return 10;
+  return 20;
+}</code></pre>
+        <details><summary>Resposta</summary><ul><li>Total exatamente 100 deveria ter frete grátis, mas <code>&gt;</code> cobra frete (bug de limite). Teste: (100, 2).</li><li>Peso exatamente 1 deveria custar 5, mas retorna 10. Teste: (50, 1).</li><li>Peso exatamente 5 deveria custar 10, mas retorna 20. Teste: (50, 5).</li><li>Sem validação: total/peso negativo, NaN, null e strings não lançam erro.</li><li>Dúvida aberta: peso 0? Pergunte ao product owner.</li></ul></details>
+
+        <h3>10. Tabela de decisão: aprovação de empréstimo</h3>
+        <p>Regra: aprovar se a renda é suficiente E o score é bom; enviar para análise manual se a renda é suficiente mas o score é ruim; rejeitar se a renda não é suficiente. Monte a tabela de decisão.</p>
+        <details><summary>Resposta</summary><table><tr><th>Renda suficiente</th><th>Score bom</th><th>Resultado</th></tr><tr><td>Sim</td><td>Sim</td><td>Aprovar</td></tr><tr><td>Sim</td><td>Não</td><td>Análise manual</td></tr><tr><td>Não</td><td>Sim</td><td>Rejeitar</td></tr><tr><td>Não</td><td>Não</td><td>Rejeitar</td></tr></table><p>Quatro regras, quatro testes; as duas últimas poderiam ser unidas ("score irrelevante"), mas mantenha ambas para confirmar.</p></details>
+
+        <h3>11. Transição de estados: status do pedido</h3>
+        <p>Estados: Criado, Pago, Enviado, Entregue, Cancelado. Cancelar só é permitido antes de Enviado. Liste transições válidas e inválidas a testar.</p>
+        <details><summary>Resposta</summary><p>Válidas: Criado para Pago, Pago para Enviado, Enviado para Entregue, Criado para Cancelado, Pago para Cancelado. Inválidas a tentar: Enviado para Cancelado, Entregue para Cancelado, Entregue para Pago, Cancelado para Pago, Criado para Entregue. Verifique se as inválidas são rejeitadas e o estado não muda.</p></details>
+
+        <h3>12. Prática de SQL (esquema)</h3>
+<pre><code>customers(id, name, city)
+orders(id, customer_id, total, status, created_at)</code></pre>
+        <p>Escreva consultas para: (a) clientes sem pedidos; (b) total gasto por cliente; (c) clientes com mais de 2 pedidos; (d) o pedido de maior valor; (e) nomes de clientes duplicados.</p>
+        <details><summary>Resposta</summary>
+<pre><code>-- a
+SELECT c.name
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+WHERE o.id IS NULL;
+
+-- b
+SELECT c.name, SUM(o.total) AS total_spent
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id, c.name;
+
+-- c
+SELECT customer_id, COUNT(*) AS qty
+FROM orders
+GROUP BY customer_id
+HAVING COUNT(*) &gt; 2;
+
+-- d (LIMIT funciona em PostgreSQL/MySQL/SQLite; SQL Server usa TOP 1)
+SELECT * FROM orders ORDER BY total DESC LIMIT 1;
+
+-- e
+SELECT name, COUNT(*) AS qty
+FROM customers
+GROUP BY name
+HAVING COUNT(*) &gt; 1;</code></pre></details>
+
+        <h3>13. API: CRUD no JSONPlaceholder</h3>
+        <p>No Postman ou com curl, teste GET /posts, GET /posts/1, GET /posts/9999, POST /posts, PUT /posts/1, DELETE /posts/1. Escreva asserções para cada um.</p>
+        <details><summary>Resposta</summary><p>Espere 200 para os GETs (a lista tem 100 posts), 404 com objeto vazio para o id inexistente, 201 no POST com os dados criados e um novo id, 200 em PUT e DELETE. Observação importante: o JSONPlaceholder simula as escritas, então os dados não são realmente salvos; um GET posterior não mostrará sua alteração. Documentar essa limitação faz parte de uma boa resposta.</p></details>
+
+        <h3>14. Automação: suíte de login no Sauce Demo</h3>
+        <p>Automatize com Playwright: login válido, usuário bloqueado, senha errada, campos vazios. Use locators estáveis e nenhuma espera fixa.</p>
+        <details><summary>Resposta</summary><p>Uma boa resposta: quatro testes independentes, cada um verificando a URL ou uma mensagem de erro (por exemplo a de usuário bloqueado); locators por role/placeholder/test id; helper de login ou page object compartilhado; README com instruções de execução. Veja o <a href="examples.html">exemplo de Playwright</a>.</p></details>
+
+        <h3>15. Charter exploratória</h3>
+        <p>Escreva uma charter e execute uma sessão de 45 minutos no TodoMVC do Playwright.</p>
+        <details><summary>Resposta</summary><p>Exemplo: "Explorar adicionar, editar, concluir e filtrar tarefas com textos longos, caracteres especiais e muitos itens para descobrir problemas de estado e persistência." Saída: notas, bugs ou dúvidas, cobertura e debrief. Veja <a href="exploratorios.html">testes exploratórios</a>.</p></details>
+
+        <h3>16. Design de dados de teste</h3>
+        <p>Liste os dados necessários para testar uma funcionalidade de cupom (válido, expirado, usado, percentual, valor fixo, mínimo de carrinho).</p>
+        <details><summary>Resposta</summary><p>Um cupom por regra e por limite: percentual válido, valor fixo válido, expirado ontem, expira hoje, uso único já usado, carrinho logo abaixo do mínimo e exatamente no mínimo, cupom maior que o valor do carrinho. Mais usuários novos e recorrentes. Veja <a href="test-data.html">dados de teste</a>.</p></details>
+
+        <h3>17. Mini auditoria de acessibilidade</h3>
+        <p>Audite uma página de um site de prática: só teclado, noções de leitor de tela, contraste e um scan automático.</p>
+        <details><summary>Resposta</summary><p>Verifique: dá para alcançar e operar tudo com Tab, Enter e Espaço; o foco é visível; imagens têm texto alternativo útil; campos têm rótulos; o contraste é suficiente; os títulos estão em ordem; erros têm texto, não só cor. Rode uma ferramenta automática como o axe, lembrando que ela encontra só parte dos problemas. Relate cada achado com o critério da WCAG. Veja <a href="accessibility.html">acessibilidade</a> e <a href="https://www.w3.org/WAI/" target="_blank" rel="noopener">W3C WAI</a>.</p></details>
+
+        <h3>18. Investigação com DevTools</h3>
+        <p>Em qualquer site de prática, ache a requisição disparada ao clicar em "Login" e anote método, URL, status, payload e tempo de resposta.</p>
+        <details><summary>Resposta</summary><p>Aba Network, filtre por Fetch/XHR, clique na requisição e leia as abas Headers, Payload e Response. Uma resposta forte também observa o que muda em logins que falham (status code, corpo do erro). Veja <a href="devtools.html">DevTools</a>.</p></details>
+
+        <h2>Exercícios avançados</h2>
+        <h3>19. Mini teste de performance com k6</h3>
+        <p>Escreva um script k6 com 10 usuários virtuais por 30 segundos e thresholds de erros e de tempo de resposta no percentil 95. Rode apenas em um site seu ou de prática que permita.</p>
+        <details><summary>Resposta</summary>
+<pre><code>import http from 'k6/http';
+import { check, sleep } from 'k6';
+
+export const options = {
+  vus: 10,
+  duration: '30s',
+  thresholds: {
+    http_req_failed: ['rate&lt;0.01'],
+    http_req_duration: ['p(95)&lt;800'],
+  },
+};
+
+export default function () {
+  const res = http.get('https://your-test-site.example/');
+  check(res, { 'status is 200': (r) =&gt; r.status === 200 });
+  sleep(1);
+}</code></pre><p>Explique o que os thresholds significam e o que faria se falhassem. Veja <a href="performance.html">performance</a>.</p></details>
+
+        <h3>20. Contrato de API e testes negativos</h3>
+        <p>No Swagger Petstore, desenhe 10 testes negativos (ids inválidos, tipos errados, campos ausentes, métodos errados).</p>
+        <details><summary>Resposta</summary><p>Exemplos: GET de pet com id não numérico; GET de id desconhecido; POST de pet sem nome; content type errado; id muito grande; DELETE duas vezes; filtro de status inválido. Compare as respostas reais com as documentadas e registre qualquer diferença como achado. Os dados da demo pública são compartilhados e instáveis, então não dependa de dados fixos.</p></details>
+
+        <h3>21. Monte um mini framework</h3>
+        <p>Crie um repositório com testes Playwright, page objects, configuração de ambiente, tags (smoke/regressão), relatório HTML e um workflow do GitHub Actions.</p>
+        <details><summary>Resposta</summary><p>Uma boa resposta inclui: estrutura de pastas (tests, pages, fixtures, utils), baseURL na configuração, nenhum segredo no código, testes independentes e seguros para paralelismo, README e um workflow que roda a cada push e publica o relatório. Veja <a href="ci-cd.html">CI/CD</a> e <a href="web-automation.html">automação web</a>.</p></details>
+
+        <h3>22. Diagnóstico de teste flaky</h3>
+        <p>Um teste de UI passa localmente e falha uma em cada cinco vezes no CI. Liste hipóteses e passos.</p>
+        <details><summary>Resposta</summary><p>Hipóteses: tempo (esperas fixas, animações), dados compartilhados ou restantes, dependência de ordem, máquina de CI mais lenta, instabilidade do ambiente, colisões por paralelismo. Passos: ler traces e screenshots, repetir muitas vezes isoladamente, trocar sleeps por esperas por condição, tornar os dados únicos por teste e confirmar a estabilidade em muitas execuções.</p></details>
+
+        <h3>23. Plano de teste baseado em risco</h3>
+        <p>Para uma funcionalidade de transferência bancária, liste os 5 principais riscos e o teste que você faria para cada um.</p>
+        <details><summary>Resposta</summary><p>Valor errado ou transferência duplicada (idempotência, duplo clique, retry); saldo insuficiente e limites (valores-limite); segurança e autorização (acesso a outras contas, sessão); falha no meio da transação (consistência, rollback); auditoria e notificações. Ordene por probabilidade e impacto. Veja <a href="risk-based.html">teste baseado em risco</a>.</p></details>
+
+        <h3>24. Noções de segurança no Juice Shop</h3>
+        <p>Em uma instância local sua do OWASP Juice Shop, encontre uma falha de injeção ou de controle de acesso quebrado e escreva um relato com impacto e correção recomendada.</p>
+        <details><summary>Resposta</summary><p>Use o placar de desafios do próprio app para pistas. Um bom relato traz o local vulnerável, passos, evidências, impacto, a categoria OWASP e uma correção (validar entrada, usar consultas parametrizadas, impor autorização no servidor). Veja <a href="security.html">testes de segurança</a>.</p></details>
+
+        <h2>Comunidades e recursos de aprendizado</h2>
+        <ul>
+          <li><a href="https://www.ministryoftesting.com" target="_blank" rel="noopener">Ministry of Testing</a>: artigos, comunidade e eventos.</li>
+          <li><a href="https://testautomationu.applitools.com" target="_blank" rel="noopener">Test Automation University</a>: cursos gratuitos.</li>
+          <li><a href="https://www.istqb.org" target="_blank" rel="noopener">ISTQB</a>: syllabi e glossário oficial.</li>
+          <li>Documentação oficial: <a href="https://playwright.dev" target="_blank" rel="noopener">Playwright</a>, <a href="https://docs.github.com" target="_blank" rel="noopener">GitHub</a>, <a href="https://owasp.org" target="_blank" rel="noopener">OWASP</a>.</li>
+          <li>Comunidades brasileiras de QA existem no LinkedIn, Discord e Telegram; busque por "QA", "testes de software" ou "automação de testes" e escolha grupos ativos com regras claras.</li>
+          <li>Conferências e meetups de teste, locais e online, são uma boa forma de conhecer pessoas; pesquise os eventos atuais.</li>
+        </ul>
+        <p>Próximo: volte ao <a href="study-plan.html">plano de estudos</a> ou aos <a href="examples.html">templates</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

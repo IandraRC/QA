@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Risk-based testing</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="risk-based">
+  <header id="site-header"></header>
+  <main>
+    <section class="conteudo">
+
+      <div class="en">
+        <h1>Risk-Based Testing</h1>
+        <p>You will never have time to test everything (see the <a href="principles.html">testing principles</a>). Risk-based testing answers the practical question: <em>given limited time, what do we test first, and how deeply?</em> The answer: follow the risk.</p>
+
+        <h2>What is risk?</h2>
+        <p>A risk is something that might go wrong and hurt. It has two dimensions:</p>
+        <p><strong>Risk level = likelihood x impact</strong></p>
+        <ul>
+          <li><strong>Likelihood:</strong> how probable is a problem? Driven by complexity, new technology, size of the change, developer experience, history of bugs in that area.</li>
+          <li><strong>Impact:</strong> how bad is it if it happens? Money lost, legal exposure, safety, reputation, number of users affected.</li>
+        </ul>
+
+        <h2>Product risks vs project risks</h2>
+        <table>
+          <tr><th></th><th>Product risk (quality risk)</th><th>Project risk</th></tr>
+          <tr><td><strong>About</strong></td><td>The software may fail to do what users need.</td><td>The project may fail to deliver on time, budget or scope.</td></tr>
+          <tr><td><strong>Examples</strong></td><td>Wrong tax calculation; payment charged twice; slow search; data leak.</td><td>Test environment unavailable; key tester leaves; requirements keep changing; late delivery of the build.</td></tr>
+          <tr><td><strong>Handled by</strong></td><td>Choosing and prioritising tests (this page).</td><td>Planning, mitigation and escalation (see <a href="test-plan.html">test plan</a>).</td></tr>
+        </table>
+
+        <h2>Risk matrix</h2>
+        <p>A simple 3x3 scale is enough for most teams: score each level 1 to 3 and multiply.</p>
+        <table>
+          <tr><th>Likelihood \ Impact</th><th>Low (1)</th><th>Medium (2)</th><th>High (3)</th></tr>
+          <tr><td><strong>High (3)</strong></td><td>3 - Medium</td><td>6 - High</td><td>9 - Critical</td></tr>
+          <tr><td><strong>Medium (2)</strong></td><td>2 - Low</td><td>4 - Medium</td><td>6 - High</td></tr>
+          <tr><td><strong>Low (1)</strong></td><td>1 - Low</td><td>2 - Low</td><td>3 - Medium</td></tr>
+        </table>
+
+        <h2>The process</h2>
+        <ol>
+          <li><strong>Identify</strong> risks: workshop with devs, product, support, operations; use bug history, ISO 25010 characteristics (<a href="quality-models.html">quality models</a>) and "what would hurt most?" questions.</li>
+          <li><strong>Assess</strong>: score likelihood and impact together, not only by the tester; others see risks you do not.</li>
+          <li><strong>Prioritise</strong>: sort by risk level.</li>
+          <li><strong>Respond</strong>: decide depth and technique per risk (below).</li>
+          <li><strong>Monitor</strong>: re-assess when scope changes or bugs show that your estimate was wrong.</li>
+        </ol>
+
+        <table>
+          <tr><th>Risk level</th><th>Testing response</th></tr>
+          <tr><td>Critical</td><td>Test first, deep: several <a href="techniques.html">techniques</a>, negative and boundary cases, automated regression, independent review, extra exploratory time.</td></tr>
+          <tr><td>High</td><td>Thorough: main paths, key negatives, automated checks.</td></tr>
+          <tr><td>Medium</td><td>Standard coverage: happy path and a few variations.</td></tr>
+          <tr><td>Low</td><td>Light or exploratory only; may be left untested if time runs out, knowingly.</td></tr>
+        </table>
+
+        <h2>Worked example: e-commerce checkout</h2>
+        <table>
+          <tr><th>Risk</th><th>L</th><th>I</th><th>Score</th><th>Planned testing</th></tr>
+          <tr><td>Card charged twice on double click or retry</td><td>2</td><td>3</td><td>6 High</td><td>Idempotency tests, double submit, timeout and retry in the API and the UI.</td></tr>
+          <tr><td>Wrong total with coupon + shipping + tax</td><td>3</td><td>3</td><td>9 Critical</td><td>Decision table of combinations, boundaries on thresholds, unit + API + UI check.</td></tr>
+          <tr><td>Payment provider unavailable</td><td>2</td><td>3</td><td>6 High</td><td>Simulate errors/timeouts; order stays consistent; clear message.</td></tr>
+          <tr><td>Order confirmation e-mail delayed</td><td>2</td><td>1</td><td>2 Low</td><td>One happy-path check; monitor in production.</td></tr>
+          <tr><td>Footer link opens in wrong tab</td><td>1</td><td>1</td><td>1 Low</td><td>Not planned; covered if seen in exploratory session.</td></tr>
+        </table>
+        <p>With two days left, you spend them on the first three rows and accept the last two. That is a conscious decision, not negligence.</p>
+
+        <h2>Communicating residual risk</h2>
+        <p>Residual risk is what remains after testing. Report it in plain business language, not as a pass count:</p>
+        <ul>
+          <li>What was tested, what was not, and why.</li>
+          <li>Open bugs with their impact ("3 users per 1000 could see a wrong total in rare coupon + gift-card combination").</li>
+          <li>Your recommendation (release, release with mitigation such as a feature flag and monitoring, or delay) and who accepts the risk. The decision belongs to the product owner or business, not to QA alone.</li>
+        </ul>
+        <div class="callout"><p>Note: scores are judgements, not measurements. Use them to start a conversation and to justify priorities, not as false precision.</p></div>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Scoring risk once at the start and never updating it.</li>
+          <li>Looking only at likelihood (the shiny new feature) and ignoring impact (the old billing job that never changes but costs a fortune if it breaks).</li>
+          <li>Doing the risk analysis alone, without product, support and developers.</li>
+          <li>Leaving low-risk areas out without telling anyone.</li>
+        </ul>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>Risk = likelihood x impact; test the highest first.</li>
+          <li>Distinguish product risks (quality) from project risks (delivery).</li>
+          <li>Risk drives depth, technique and order, not only what is skipped.</li>
+          <li>Report residual risk so the business can decide knowingly.</li>
+        </ul>
+        <p>Next: <a href="static-testing.html">static testing</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Teste Baseado em Risco</h1>
+        <p>Você nunca terá tempo de testar tudo (veja os <a href="principles.html">princípios do teste</a>). O teste baseado em risco responde à pergunta prática: <em>com tempo limitado, o que testamos primeiro e com que profundidade?</em> A resposta: siga o risco.</p>
+
+        <h2>O que é risco?</h2>
+        <p>Risco é algo que pode dar errado e causar dano. Tem duas dimensões:</p>
+        <p><strong>Nível de risco = probabilidade x impacto</strong></p>
+        <ul>
+          <li><strong>Probabilidade:</strong> quão provável é um problema? Depende de complexidade, tecnologia nova, tamanho da mudança, experiência de quem desenvolveu, histórico de bugs na área.</li>
+          <li><strong>Impacto:</strong> quão grave é se acontecer? Dinheiro perdido, exposição jurídica, segurança, reputação, número de usuários afetados.</li>
+        </ul>
+
+        <h2>Riscos de produto vs riscos de projeto</h2>
+        <table>
+          <tr><th></th><th>Risco de produto (de qualidade)</th><th>Risco de projeto</th></tr>
+          <tr><td><strong>Trata de</strong></td><td>O software pode não fazer o que os usuários precisam.</td><td>O projeto pode não entregar no prazo, custo ou escopo.</td></tr>
+          <tr><td><strong>Exemplos</strong></td><td>Cálculo de imposto errado; pagamento cobrado duas vezes; busca lenta; vazamento de dados.</td><td>Ambiente de testes indisponível; testador-chave sai; requisitos mudam sem parar; build entregue tarde.</td></tr>
+          <tr><td><strong>Tratado por</strong></td><td>Escolha e priorização de testes (esta página).</td><td>Planejamento, mitigação e escalonamento (veja <a href="test-plan.html">plano de testes</a>).</td></tr>
+        </table>
+
+        <h2>Matriz de risco</h2>
+        <p>Uma escala simples 3x3 basta para a maioria dos times: dê nota de 1 a 3 a cada dimensão e multiplique.</p>
+        <table>
+          <tr><th>Probabilidade \ Impacto</th><th>Baixo (1)</th><th>Médio (2)</th><th>Alto (3)</th></tr>
+          <tr><td><strong>Alta (3)</strong></td><td>3 - Médio</td><td>6 - Alto</td><td>9 - Crítico</td></tr>
+          <tr><td><strong>Média (2)</strong></td><td>2 - Baixo</td><td>4 - Médio</td><td>6 - Alto</td></tr>
+          <tr><td><strong>Baixa (1)</strong></td><td>1 - Baixo</td><td>2 - Baixo</td><td>3 - Médio</td></tr>
+        </table>
+
+        <h2>O processo</h2>
+        <ol>
+          <li><strong>Identificar</strong> riscos: workshop com devs, produto, suporte e operações; use o histórico de bugs, as características da ISO 25010 (<a href="quality-models.html">modelos de qualidade</a>) e perguntas como "o que mais machucaria?".</li>
+          <li><strong>Avaliar</strong>: pontue probabilidade e impacto em conjunto, não só pelo testador; outras pessoas veem riscos que você não vê.</li>
+          <li><strong>Priorizar</strong>: ordene pelo nível de risco.</li>
+          <li><strong>Responder</strong>: defina profundidade e técnica por risco (abaixo).</li>
+          <li><strong>Monitorar</strong>: reavalie quando o escopo muda ou quando bugs mostram que a estimativa estava errada.</li>
+        </ol>
+
+        <table>
+          <tr><th>Nível de risco</th><th>Resposta de teste</th></tr>
+          <tr><td>Crítico</td><td>Testar primeiro e fundo: várias <a href="techniques.html">técnicas</a>, casos negativos e de limite, regressão automatizada, revisão independente, tempo exploratório extra.</td></tr>
+          <tr><td>Alto</td><td>Minucioso: caminhos principais, negativos-chave, verificações automatizadas.</td></tr>
+          <tr><td>Médio</td><td>Cobertura padrão: caminho feliz e algumas variações.</td></tr>
+          <tr><td>Baixo</td><td>Leve ou só exploratório; pode ficar sem teste se o tempo acabar, de forma consciente.</td></tr>
+        </table>
+
+        <h2>Exemplo prático: checkout de e-commerce</h2>
+        <table>
+          <tr><th>Risco</th><th>P</th><th>I</th><th>Nota</th><th>Teste planejado</th></tr>
+          <tr><td>Cartão cobrado duas vezes em duplo clique ou retentativa</td><td>2</td><td>3</td><td>6 Alto</td><td>Testes de idempotência, envio duplo, timeout e retry na API e na UI.</td></tr>
+          <tr><td>Total errado com cupom + frete + imposto</td><td>3</td><td>3</td><td>9 Crítico</td><td>Tabela de decisão das combinações, limites nos valores de corte, verificação unitária + API + UI.</td></tr>
+          <tr><td>Provedor de pagamento indisponível</td><td>2</td><td>3</td><td>6 Alto</td><td>Simular erros/timeouts; pedido continua consistente; mensagem clara.</td></tr>
+          <tr><td>E-mail de confirmação do pedido atrasa</td><td>2</td><td>1</td><td>2 Baixo</td><td>Uma verificação de caminho feliz; monitorar em produção.</td></tr>
+          <tr><td>Link do rodapé abre na aba errada</td><td>1</td><td>1</td><td>1 Baixo</td><td>Não planejado; coberto se aparecer na sessão exploratória.</td></tr>
+        </table>
+        <p>Com dois dias sobrando, você gasta nas três primeiras linhas e aceita as duas últimas. Isso é uma decisão consciente, não negligência.</p>
+
+        <h2>Comunicando o risco residual</h2>
+        <p>Risco residual é o que sobra depois dos testes. Reporte em linguagem de negócio, não como contagem de testes que passaram:</p>
+        <ul>
+          <li>O que foi testado, o que não foi e por quê.</li>
+          <li>Bugs abertos com seu impacto ("3 usuários a cada 1000 podem ver um total errado em uma combinação rara de cupom + vale-presente").</li>
+          <li>Sua recomendação (liberar, liberar com mitigação, como feature flag e monitoramento, ou adiar) e quem aceita o risco. A decisão é do product owner ou do negócio, não só do QA.</li>
+        </ul>
+        <div class="callout"><p>Nota: as notas são julgamentos, não medições. Use-as para iniciar a conversa e justificar prioridades, não como falsa precisão.</p></div>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Pontuar o risco uma vez no início e nunca atualizar.</li>
+          <li>Olhar só a probabilidade (a funcionalidade nova e brilhante) e ignorar o impacto (o antigo job de cobrança que nunca muda, mas custa uma fortuna se quebrar).</li>
+          <li>Fazer a análise de risco sozinho, sem produto, suporte e desenvolvedores.</li>
+          <li>Deixar áreas de baixo risco de fora sem avisar ninguém.</li>
+        </ul>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>Risco = probabilidade x impacto; teste primeiro o maior.</li>
+          <li>Diferencie riscos de produto (qualidade) de riscos de projeto (entrega).</li>
+          <li>O risco define profundidade, técnica e ordem, não só o que fica de fora.</li>
+          <li>Reporte o risco residual para o negócio decidir com consciência.</li>
+        </ul>
+        <p>Próximo: <a href="static-testing.html">teste estático</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

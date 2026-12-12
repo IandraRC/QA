@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Testing principles</title>
+  <title>The 7 testing principles</title>
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
 </head>
@@ -11,8 +11,136 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>Testing principles</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>Princípios de teste</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>The 7 Testing Principles</h1>
+        <p>The ISTQB syllabus condenses decades of testing experience into seven principles. They are not rules to memorise for an exam: they explain why testers behave the way they do, and they are the best answer when someone asks "why didn't you test everything?" or "why did a bug escape?".</p>
+
+        <h2>First, three words you must not mix up</h2>
+        <table>
+          <tr><th>Term</th><th>Meaning</th><th>Example</th></tr>
+          <tr><td><strong>Error (mistake)</strong></td><td>A human action that produces something wrong.</td><td>A developer misreads "discount applies to orders over 100" as "100 or more".</td></tr>
+          <tr><td><strong>Defect (bug, fault)</strong></td><td>The flaw in the code, document or configuration caused by the error.</td><td>The condition <code>total &gt;= 100</code> in the source.</td></tr>
+          <tr><td><strong>Failure</strong></td><td>Wrong behaviour seen when the defect is executed.</td><td>An order of exactly 100.00 gets a discount it should not get.</td></tr>
+        </table>
+        <p>Not every defect causes a failure (the code may never run in that way), and a failure can also come from the environment (radiation, hardware, a full disk) rather than a code defect.</p>
+
+        <h2>Verification vs validation</h2>
+        <ul>
+          <li><strong>Verification:</strong> "Are we building the product right?" Does it conform to the specification? Reviews, static analysis, checking behaviour against requirements.</li>
+          <li><strong>Validation:</strong> "Are we building the right product?" Does it meet the real needs of the users? Demos, acceptance tests, feedback from real users.</li>
+        </ul>
+        <p>A product can pass verification (it does exactly what the spec says) and fail validation (the spec was wrong, and nobody wants it).</p>
+
+        <h2>The seven principles</h2>
+
+        <h3>1. Testing shows the presence of defects, not their absence</h3>
+        <p>Testing can prove that bugs exist; it can never prove that none exist. Passing tests only lower the probability of undiscovered defects. <em>Example:</em> 200 passing tests do not let you say "the app is bug-free"; you say "no failures found in the areas and conditions we covered".</p>
+
+        <h3>2. Exhaustive testing is impossible</h3>
+        <p>Testing every input, path and environment combination is infeasible except in trivial cases. A single field accepting 10 characters has an astronomical number of possible values. Use risk analysis, priorities and techniques (equivalence partitioning, boundary values) to choose a small, effective set. See <a href="techniques.html">test design techniques</a> and <a href="risk-based.html">risk-based testing</a>.</p>
+
+        <h3>3. Early testing saves time and money</h3>
+        <p>Start testing activities as early as possible: review requirements, write test ideas while the feature is being designed. A defect found in a requirement costs minutes to fix; the same defect found in production can cost an incident, a hotfix and customer trust. <em>Example:</em> noticing in refinement that "fast delivery" has no definition avoids a rework sprint. See <a href="static-testing.html">static testing</a>.</p>
+
+        <h3>4. Defects cluster together</h3>
+        <p>A small number of modules usually contain most of the defects (the Pareto idea, often described as roughly 80/20, but only as a rule of thumb). <em>Example:</em> if the payment module produced 12 of the last 20 bugs, it deserves deeper testing and a closer code review. Use bug history and change frequency to find the clusters.</p>
+
+        <h3>5. Beware of the pesticide paradox</h3>
+        <p>If you run the same tests over and over, they stop finding new bugs, like insects becoming resistant to the same pesticide. Review and update test cases, add new data and new scenarios, and complement scripted tests with <a href="exploratorios.html">exploratory testing</a>. A green regression suite that never changes gives false comfort.</p>
+
+        <h3>6. Testing is context dependent</h3>
+        <p>How you test depends on what you test. A banking app, a mobile game, a medical device and a marketing landing page need different depth, techniques and documentation. Safety-critical software needs formal evidence; a prototype may need quick exploratory sessions. Copying another team's process without looking at your own risks is a common mistake.</p>
+
+        <h3>7. Absence-of-defects fallacy</h3>
+        <p>Finding and fixing many bugs does not help if the system is unusable or does not meet user needs. <em>Example:</em> a perfectly working app for booking appointments that nobody understands how to use, or that solves the wrong problem, is still a failure. This is why validation matters as much as verification.</p>
+
+        <div class="callout"><p><strong>Using the principles in practice:</strong> when a stakeholder asks for "100% coverage, zero bugs", answer with principles 1 and 2 and offer a risk-based plan instead of a promise.</p></div>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Saying "tested, no bugs" instead of reporting what was and was not covered.</li>
+          <li>Reusing the same regression data for years (pesticide paradox).</li>
+          <li>Spreading effort evenly instead of focusing on high-risk, bug-prone areas.</li>
+          <li>Treating testing as a phase at the end instead of an activity from day one.</li>
+        </ul>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>Error causes defect, defect may cause failure.</li>
+          <li>Verification checks the spec; validation checks the real need.</li>
+          <li>You cannot test everything: choose by risk.</li>
+          <li>Test early, test where bugs cluster, and keep renewing your tests.</li>
+          <li>Context decides the approach; a bug-free product can still be the wrong product.</li>
+        </ul>
+        <p>Next: <a href="levels.html">test levels</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Os 7 Princípios do Teste</h1>
+        <p>O syllabus do ISTQB condensa décadas de experiência em sete princípios. Eles não são regras para decorar para a prova: explicam por que testadores agem como agem, e são a melhor resposta quando alguém pergunta "por que você não testou tudo?" ou "por que esse bug escapou?".</p>
+
+        <h2>Primeiro, três palavras que não se misturam</h2>
+        <table>
+          <tr><th>Termo</th><th>Significado</th><th>Exemplo</th></tr>
+          <tr><td><strong>Erro (engano)</strong></td><td>Ação humana que produz algo errado.</td><td>O dev lê "desconto para pedidos acima de 100" como "100 ou mais".</td></tr>
+          <tr><td><strong>Defeito (bug, falha no código)</strong></td><td>A falha no código, documento ou configuração causada pelo erro.</td><td>A condição <code>total &gt;= 100</code> no código-fonte.</td></tr>
+          <tr><td><strong>Falha (failure)</strong></td><td>Comportamento errado visto quando o defeito é executado.</td><td>Um pedido de exatamente 100,00 ganha um desconto que não deveria.</td></tr>
+        </table>
+        <p>Nem todo defeito causa uma falha (o código pode nunca ser executado daquele jeito), e uma falha também pode vir do ambiente (radiação, hardware, disco cheio) e não de um defeito de código.</p>
+
+        <h2>Verificação vs validação</h2>
+        <ul>
+          <li><strong>Verificação:</strong> "Estamos construindo o produto da forma certa?" Ou seja: ele está em conformidade com a especificação? Revisões, análise estática, conferir o comportamento contra os requisitos.</li>
+          <li><strong>Validação:</strong> "Estamos construindo o produto certo?" Ele atende às necessidades reais dos usuários? Demonstrações, testes de aceite, feedback de usuários reais.</li>
+        </ul>
+        <p>Um produto pode passar na verificação (faz exatamente o que a especificação diz) e falhar na validação (a especificação estava errada e ninguém quer aquilo).</p>
+
+        <h2>Os sete princípios</h2>
+
+        <h3>1. O teste mostra a presença de defeitos, não a ausência</h3>
+        <p>Testar pode provar que existem bugs; nunca prova que não existem. Testes passando apenas reduzem a probabilidade de defeitos não descobertos. <em>Exemplo:</em> 200 testes passando não permitem dizer "o app não tem bugs"; você diz "não encontramos falhas nas áreas e condições que cobrimos".</p>
+
+        <h3>2. Teste exaustivo é impossível</h3>
+        <p>Testar todas as entradas, caminhos e combinações de ambiente é inviável, salvo em casos triviais. Um único campo de 10 caracteres tem uma quantidade astronômica de valores possíveis. Use análise de risco, prioridades e técnicas (partição de equivalência, valores-limite) para escolher um conjunto pequeno e eficaz. Veja <a href="techniques.html">técnicas de projeto de testes</a> e <a href="risk-based.html">teste baseado em risco</a>.</p>
+
+        <h3>3. Testar cedo economiza tempo e dinheiro</h3>
+        <p>Comece as atividades de teste o quanto antes: revise requisitos, escreva ideias de teste enquanto a funcionalidade é desenhada. Um defeito achado no requisito custa minutos para corrigir; o mesmo defeito em produção pode custar um incidente, um hotfix e a confiança do cliente. <em>Exemplo:</em> perceber no refinamento que "entrega rápida" não tem definição evita uma sprint de retrabalho. Veja <a href="static-testing.html">teste estático</a>.</p>
+
+        <h3>4. Defeitos se agrupam</h3>
+        <p>Poucos módulos costumam concentrar a maior parte dos defeitos (a ideia de Pareto, muitas vezes descrita como cerca de 80/20, mas só como regra prática). <em>Exemplo:</em> se o módulo de pagamento gerou 12 dos últimos 20 bugs, ele merece testes mais profundos e uma revisão de código mais atenta. Use o histórico de bugs e a frequência de mudanças para achar os agrupamentos.</p>
+
+        <h3>5. Cuidado com o paradoxo do pesticida</h3>
+        <p>Se você roda sempre os mesmos testes, eles deixam de achar bugs novos, como insetos que ficam resistentes ao mesmo pesticida. Revise e atualize os casos de teste, adicione novos dados e cenários, e complemente os testes roteirizados com <a href="exploratorios.html">testes exploratórios</a>. Uma suíte de regressão verde que nunca muda dá falsa segurança.</p>
+
+        <h3>6. O teste depende do contexto</h3>
+        <p>Como você testa depende do que você testa. Um app bancário, um jogo mobile, um dispositivo médico e uma landing page de marketing exigem profundidade, técnicas e documentação diferentes. Software crítico para segurança exige evidência formal; um protótipo pode pedir apenas sessões exploratórias rápidas. Copiar o processo de outro time sem olhar os seus próprios riscos é um erro comum.</p>
+
+        <h3>7. A falácia da ausência de defeitos</h3>
+        <p>Achar e corrigir muitos bugs não adianta se o sistema é inutilizável ou não atende às necessidades dos usuários. <em>Exemplo:</em> um app de agendamento que funciona perfeitamente, mas que ninguém entende como usar, ou que resolve o problema errado, continua sendo um fracasso. Por isso a validação importa tanto quanto a verificação.</p>
+
+        <div class="callout"><p><strong>Usando os princípios na prática:</strong> quando um stakeholder pede "100% de cobertura, zero bugs", responda com os princípios 1 e 2 e ofereça um plano baseado em risco em vez de uma promessa.</p></div>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Dizer "testado, sem bugs" em vez de relatar o que foi e o que não foi coberto.</li>
+          <li>Reusar os mesmos dados de regressão por anos (paradoxo do pesticida).</li>
+          <li>Distribuir o esforço por igual em vez de focar em áreas de alto risco e propensas a bugs.</li>
+          <li>Tratar teste como uma fase no final, e não como atividade desde o primeiro dia.</li>
+        </ul>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>Erro causa defeito, defeito pode causar falha.</li>
+          <li>Verificação confere a especificação; validação confere a necessidade real.</li>
+          <li>Não dá para testar tudo: escolha por risco.</li>
+          <li>Teste cedo, teste onde os bugs se agrupam e renove seus testes.</li>
+          <li>O contexto define a abordagem; um produto sem bugs ainda pode ser o produto errado.</li>
+        </ul>
+        <p>Próximo: <a href="levels.html">níveis de teste</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

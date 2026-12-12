@@ -11,8 +11,206 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>Mobile testing</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>Testes mobile</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>Mobile Testing</h1>
+        <p>Phones are not small computers. They have unreliable networks, limited battery and memory, interruptions, touch gestures, permissions and many different devices. A feature that works perfectly on the developer's desktop browser can fail on a three-year-old phone in a subway tunnel. Mobile testing covers these realities.</p>
+
+        <h2>Types of mobile applications</h2>
+        <table>
+          <tr><th>Type</th><th>What it is</th><th>Testing notes</th></tr>
+          <tr><td><strong>Native</strong></td><td>Built for one OS (Kotlin/Java for Android, Swift for iOS), installed from the store</td><td>Full device access; test installation, permissions, OS integration.</td></tr>
+          <tr><td><strong>Hybrid</strong></td><td>Web content inside a native shell, or cross-platform frameworks (e.g. React Native, Flutter)</td><td>Test on both OSs; behaviour can differ per platform.</td></tr>
+          <tr><td><strong>Mobile web</strong></td><td>Website in the phone's browser</td><td>Test several browsers (Chrome, Safari), responsive layout, touch.</td></tr>
+          <tr><td><strong>PWA</strong></td><td>Web app that can be installed, work offline and send notifications</td><td>Test offline mode, install prompt, service worker updates.</td></tr>
+        </table>
+
+        <h2>Android vs iOS and fragmentation</h2>
+        <p><strong>Android</strong> runs on thousands of device models from many manufacturers, with different OS versions, manufacturer skins, screen sizes and densities: this is <strong>fragmentation</strong>. <strong>iOS</strong> has fewer devices and users update faster, but Apple's review rules are strict and some behaviour differs (back navigation, permission dialogs, notification handling). You cannot test every device: use analytics to pick a <strong>device matrix</strong> covering the most-used OS versions, a low-end and a high-end phone, small and large screens, and at least one tablet if supported.</p>
+
+        <h2>Real devices, emulators and cloud farms</h2>
+        <ul>
+          <li><strong>Emulators (Android) / Simulators (iOS, in Xcode):</strong> free, fast to reset, good for early checks and automation. They do not reproduce real battery, sensors, camera, real network, performance or manufacturer quirks.</li>
+          <li><strong>Real devices:</strong> necessary for final validation, performance, gestures, hardware features and push notifications.</li>
+          <li><strong>Cloud device farms</strong> (e.g. BrowserStack, Sauce Labs, AWS Device Farm, Firebase Test Lab): rent many real devices remotely; good for breadth and CI. See <a href="docker-cloud.html">Docker &amp; cloud</a>.</li>
+        </ul>
+
+        <h2>Mobile-specific test areas</h2>
+        <ul>
+          <li><strong>Interruptions:</strong> incoming call, SMS, notification, alarm, low-battery warning, switching apps and coming back; the app must keep state and not lose typed data.</li>
+          <li><strong>Network:</strong> Wi-Fi to mobile data switch, offline mode, slow 3G, airplane mode, flaky connection; clear messages and safe retry (no duplicate payments).</li>
+          <li><strong>Permissions:</strong> camera, location, contacts, notifications: grant, deny, deny permanently, change later in settings.</li>
+          <li><strong>Orientation and screens:</strong> rotation, split screen, foldables, notches, dark mode, large font and display size settings.</li>
+          <li><strong>Gestures:</strong> tap, long press, swipe, pinch, scroll, pull to refresh; touch targets large enough.</li>
+          <li><strong>Lifecycle:</strong> background/foreground, process killed by the OS, restart after crash.</li>
+          <li><strong>Push notifications and deep links:</strong> arrive when the app is open, in background and closed; tapping opens the right screen; links open the app or the store.</li>
+          <li><strong>Installation, update, uninstall:</strong> fresh install, update from the previous version keeping data and login, uninstall and reinstall, low storage.</li>
+          <li><strong>Resources:</strong> battery drain, memory, storage use, heat, data usage.</li>
+          <li><strong>Store guidelines:</strong> Google Play and Apple App Store have review rules (privacy policy, permissions justification, account deletion, payments); check them before release.</li>
+        </ul>
+
+        <h2>Tools</h2>
+        <ul>
+          <li><strong>Appium:</strong> open-source cross-platform automation using the WebDriver protocol, drivers such as UiAutomator2 (Android) and XCUITest (iOS).</li>
+          <li><strong>Espresso</strong> (Android) and <strong>XCUITest</strong> (iOS): native frameworks, fast and stable, usually written with the dev team.</li>
+          <li><strong>Maestro:</strong> simple YAML-based flows for mobile UI tests. <strong>Detox:</strong> gray-box end-to-end tests for React Native.</li>
+          <li><strong>Android Studio emulator</strong> and <strong>Xcode simulators</strong> for virtual devices.</li>
+        </ul>
+
+        <h3>Useful ADB commands (Android Debug Bridge)</h3>
+<pre><code>adb devices                          # list connected devices/emulators
+adb install app-debug.apk            # install an APK (-r reinstalls keeping data)
+adb uninstall com.example.app        # uninstall by package name
+adb logcat                           # live system and app logs (add -d to dump)
+adb shell pm clear com.example.app   # clear the app's data (fresh state)
+adb shell screencap /sdcard/s.png    # screenshot (then: adb pull /sdcard/s.png)</code></pre>
+        <p>Attach <code>logcat</code> output to crash bug reports; it often shows the exception and stack trace.</p>
+
+        <h3>Appium: basic concept and example</h3>
+        <p>Your test script (client) sends WebDriver commands to the Appium server, which uses a platform driver to control the app on a device or emulator. You find elements with locators; the accessibility id is the most stable (and it improves <a href="accessibility.html">accessibility</a> too). Illustrative Python example:</p>
+<pre><code>from appium import webdriver
+from appium.options.android import UiAutomator2Options
+from appium.webdriver.common.appiumby import AppiumBy
+
+options = UiAutomator2Options()
+options.app = "/path/to/app-debug.apk"
+options.device_name = "emulator-5554"
+
+driver = webdriver.Remote("http://127.0.0.1:4723", options=options)
+try:
+    driver.find_element(AppiumBy.ACCESSIBILITY_ID, "username").send_keys("qa_user")
+    driver.find_element(AppiumBy.ACCESSIBILITY_ID, "password").send_keys("secret")
+    driver.find_element(AppiumBy.ACCESSIBILITY_ID, "login").click()
+    assert driver.find_element(AppiumBy.ACCESSIBILITY_ID, "welcome").is_displayed()
+finally:
+    driver.quit()</code></pre>
+
+        <h2>Performance, security and beta distribution</h2>
+        <p><strong>Performance:</strong> startup time, scroll smoothness, memory, battery use, app size; profile with Android Studio Profiler or Xcode Instruments (see <a href="performance.html">performance</a>). <strong>Security:</strong> the OWASP <strong>MASVS</strong> (Mobile Application Security Verification Standard) and its testing guide are the reference: check that tokens are not stored in plain text on the device, traffic uses TLS, and no secrets are hard-coded in the app (see <a href="security.html">security</a>). <strong>Beta distribution:</strong> <strong>TestFlight</strong> (iOS) and <strong>Firebase App Distribution</strong> (Android and iOS) deliver pre-release builds to testers; Google Play also offers internal and closed test tracks.</p>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Testing only on one emulator or only on the newest, fastest phone.</li>
+          <li>Ignoring upgrade paths (old version to new) and offline behaviour.</li>
+          <li>Forgetting to test denied permissions.</li>
+          <li>Reporting a crash without device model, OS version, app build and logs.</li>
+        </ul>
+
+        <h2>Mobile test checklist</h2>
+        <ul>
+          <li>Install, first launch, update and uninstall work.</li>
+          <li>Core flows pass on the device matrix (low-end, high-end, both OSs).</li>
+          <li>Network changes, offline and slow connection handled gracefully.</li>
+          <li>Interruptions, rotation, background/foreground keep state.</li>
+          <li>Permissions granted and denied; notifications and deep links work.</li>
+          <li>Text scales with large font; dark mode readable.</li>
+          <li>No crashes in logs; battery and memory reasonable.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Key takeaways:</strong> choose devices from real usage data; use emulators early and real devices for sign-off; test the messy real-world conditions (calls, networks, permissions); include logs and device details in every bug.</p></div>
+        <p>Next: <a href="game.html">game QA</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Testes Mobile</h1>
+        <p>Celulares não são computadores pequenos. Eles têm redes instáveis, bateria e memória limitadas, interrupções, gestos de toque, permissões e uma enorme variedade de aparelhos. Uma funcionalidade que funciona perfeitamente no navegador do desktop do desenvolvedor pode falhar em um celular de três anos dentro de um túnel de metrô. O teste mobile cobre essas realidades.</p>
+
+        <h2>Tipos de aplicativo mobile</h2>
+        <table>
+          <tr><th>Tipo</th><th>O que é</th><th>Observações de teste</th></tr>
+          <tr><td><strong>Nativo</strong></td><td>Feito para um sistema (Kotlin/Java no Android, Swift no iOS), instalado pela loja</td><td>Acesso total ao aparelho; teste instalação, permissões e integração com o sistema.</td></tr>
+          <tr><td><strong>Híbrido</strong></td><td>Conteúdo web dentro de uma casca nativa, ou frameworks multiplataforma (ex.: React Native, Flutter)</td><td>Teste nos dois sistemas; o comportamento pode diferir por plataforma.</td></tr>
+          <tr><td><strong>Web mobile</strong></td><td>Site no navegador do celular</td><td>Teste vários navegadores (Chrome, Safari), layout responsivo e toque.</td></tr>
+          <tr><td><strong>PWA</strong></td><td>Aplicação web que pode ser instalada, funcionar offline e enviar notificações</td><td>Teste modo offline, aviso de instalação e atualização do service worker.</td></tr>
+        </table>
+
+        <h2>Android x iOS e fragmentação</h2>
+        <p>O <strong>Android</strong> roda em milhares de modelos de muitos fabricantes, com versões de sistema, interfaces dos fabricantes, tamanhos e densidades de tela diferentes: isso é a <strong>fragmentação</strong>. O <strong>iOS</strong> tem menos aparelhos e os usuários atualizam mais rápido, mas as regras de revisão da Apple são rígidas e alguns comportamentos diferem (navegação de volta, diálogos de permissão, tratamento de notificações). Não dá para testar todos os aparelhos: use as métricas de uso para montar uma <strong>matriz de dispositivos</strong> com as versões de sistema mais usadas, um aparelho de entrada e um top de linha, telas pequenas e grandes e pelo menos um tablet, se houver suporte.</p>
+
+        <h2>Dispositivos reais, emuladores e nuvem</h2>
+        <ul>
+          <li><strong>Emuladores (Android) / Simuladores (iOS, no Xcode):</strong> gratuitos, fáceis de resetar, bons para verificações iniciais e automação. Não reproduzem bateria, sensores, câmera, rede real, performance nem as particularidades dos fabricantes.</li>
+          <li><strong>Dispositivos reais:</strong> necessários para a validação final, performance, gestos, recursos de hardware e notificações push.</li>
+          <li><strong>Fazendas de dispositivos na nuvem</strong> (ex.: BrowserStack, Sauce Labs, AWS Device Farm, Firebase Test Lab): alugam muitos aparelhos reais remotamente; ótimas para abrangência e CI. Veja <a href="docker-cloud.html">Docker e nuvem</a>.</li>
+        </ul>
+
+        <h2>Áreas de teste específicas de mobile</h2>
+        <ul>
+          <li><strong>Interrupções:</strong> ligação, SMS, notificação, alarme, aviso de bateria fraca, trocar de app e voltar; o app deve manter o estado e não perder o que foi digitado.</li>
+          <li><strong>Rede:</strong> troca de Wi-Fi para dados móveis, modo offline, 3G lento, modo avião, conexão instável; mensagens claras e nova tentativa segura (sem pagamento duplicado).</li>
+          <li><strong>Permissões:</strong> câmera, localização, contatos, notificações: conceder, negar, negar definitivamente, mudar depois nas configurações.</li>
+          <li><strong>Orientação e telas:</strong> rotação, tela dividida, dobráveis, notch, modo escuro, configurações de fonte e tamanho de tela grandes.</li>
+          <li><strong>Gestos:</strong> toque, toque longo, deslizar, pinça, rolagem, puxar para atualizar; alvos de toque grandes o bastante.</li>
+          <li><strong>Ciclo de vida:</strong> segundo plano/primeiro plano, processo encerrado pelo sistema, reinício após falha.</li>
+          <li><strong>Notificações push e deep links:</strong> chegam com o app aberto, em segundo plano e fechado; tocar abre a tela certa; links abrem o app ou a loja.</li>
+          <li><strong>Instalação, atualização, desinstalação:</strong> instalação limpa, atualização da versão anterior mantendo dados e login, desinstalar e reinstalar, pouco espaço de armazenamento.</li>
+          <li><strong>Recursos:</strong> consumo de bateria, memória, armazenamento, aquecimento, uso de dados.</li>
+          <li><strong>Regras das lojas:</strong> Google Play e Apple App Store têm regras de revisão (política de privacidade, justificativa de permissões, exclusão de conta, pagamentos); confira antes do lançamento.</li>
+        </ul>
+
+        <h2>Ferramentas</h2>
+        <ul>
+          <li><strong>Appium:</strong> automação multiplataforma de código aberto que usa o protocolo WebDriver, com drivers como UiAutomator2 (Android) e XCUITest (iOS).</li>
+          <li><strong>Espresso</strong> (Android) e <strong>XCUITest</strong> (iOS): frameworks nativos, rápidos e estáveis, em geral escritos junto com o time de desenvolvimento.</li>
+          <li><strong>Maestro:</strong> fluxos simples em YAML para testes de UI mobile. <strong>Detox:</strong> testes end-to-end gray-box para React Native.</li>
+          <li><strong>Emulador do Android Studio</strong> e <strong>simuladores do Xcode</strong> para dispositivos virtuais.</li>
+        </ul>
+
+        <h3>Comandos ADB úteis (Android Debug Bridge)</h3>
+<pre><code>adb devices                          # lista aparelhos/emuladores conectados
+adb install app-debug.apk            # instala um APK (-r reinstala mantendo os dados)
+adb uninstall com.example.app        # desinstala pelo nome do pacote
+adb logcat                           # logs do sistema e do app ao vivo (-d para despejar)
+adb shell pm clear com.example.app   # limpa os dados do app (estado limpo)
+adb shell screencap /sdcard/s.png    # captura de tela (depois: adb pull /sdcard/s.png)</code></pre>
+        <p>Anexe a saída do <code>logcat</code> aos bug reports de crash; muitas vezes ela mostra a exceção e o stack trace.</p>
+
+        <h3>Appium: conceito básico e exemplo</h3>
+        <p>Seu script de teste (cliente) envia comandos WebDriver ao servidor Appium, que usa um driver da plataforma para controlar o app em um aparelho ou emulador. Você encontra elementos com localizadores; o accessibility id é o mais estável (e ainda melhora a <a href="accessibility.html">acessibilidade</a>). Exemplo ilustrativo em Python:</p>
+<pre><code>from appium import webdriver
+from appium.options.android import UiAutomator2Options
+from appium.webdriver.common.appiumby import AppiumBy
+
+options = UiAutomator2Options()
+options.app = "/path/to/app-debug.apk"
+options.device_name = "emulator-5554"
+
+driver = webdriver.Remote("http://127.0.0.1:4723", options=options)
+try:
+    driver.find_element(AppiumBy.ACCESSIBILITY_ID, "username").send_keys("qa_user")
+    driver.find_element(AppiumBy.ACCESSIBILITY_ID, "password").send_keys("secret")
+    driver.find_element(AppiumBy.ACCESSIBILITY_ID, "login").click()
+    assert driver.find_element(AppiumBy.ACCESSIBILITY_ID, "welcome").is_displayed()
+finally:
+    driver.quit()</code></pre>
+
+        <h2>Performance, segurança e distribuição beta</h2>
+        <p><strong>Performance:</strong> tempo de abertura, fluidez da rolagem, memória, consumo de bateria, tamanho do app; faça profiling com o Android Studio Profiler ou o Xcode Instruments (veja <a href="performance.html">performance</a>). <strong>Segurança:</strong> o <strong>MASVS</strong> da OWASP (Mobile Application Security Verification Standard) e seu guia de testes são a referência: verifique se tokens não ficam em texto claro no aparelho, se o tráfego usa TLS e se não há segredos fixos no código do app (veja <a href="security.html">segurança</a>). <strong>Distribuição beta:</strong> o <strong>TestFlight</strong> (iOS) e o <strong>Firebase App Distribution</strong> (Android e iOS) entregam builds de pré-lançamento aos testadores; o Google Play também oferece trilhas de teste interno e fechado.</p>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Testar só em um emulador ou só no celular mais novo e mais rápido.</li>
+          <li>Ignorar o caminho de atualização (versão antiga para a nova) e o comportamento offline.</li>
+          <li>Esquecer de testar permissões negadas.</li>
+          <li>Reportar um crash sem modelo do aparelho, versão do sistema, build do app e logs.</li>
+        </ul>
+
+        <h2>Checklist de teste mobile</h2>
+        <ul>
+          <li>Instalação, primeira abertura, atualização e desinstalação funcionam.</li>
+          <li>Os fluxos principais passam na matriz de dispositivos (entrada, top de linha, os dois sistemas).</li>
+          <li>Troca de rede, offline e conexão lenta tratados com elegância.</li>
+          <li>Interrupções, rotação e segundo plano/primeiro plano mantêm o estado.</li>
+          <li>Permissões concedidas e negadas; notificações e deep links funcionam.</li>
+          <li>O texto escala com fonte grande; modo escuro legível.</li>
+          <li>Sem crashes nos logs; bateria e memória razoáveis.</li>
+        </ul>
+
+        <div class="callout"><p><strong>Pontos-chave:</strong> escolha os aparelhos pelos dados reais de uso; use emuladores cedo e dispositivos reais para a aprovação; teste as condições bagunçadas do mundo real (ligações, redes, permissões); inclua logs e dados do aparelho em todo bug.</p></div>
+        <p>Próximo: <a href="game.html">QA de jogos</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

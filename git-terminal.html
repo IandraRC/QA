@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Git & terminal</title>
+  <title>Git &amp; terminal for QA</title>
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
 </head>
@@ -11,8 +11,262 @@
   <header id="site-header"></header>
   <main>
     <section class="conteudo">
-      <div class="en"><h1>Git & terminal</h1><div class="callout"><p>🚧 This page is being written. Come back soon! <a href="index.html">Back to the roadmap</a></p></div></div>
-      <div class="pt"><h1>Git e terminal</h1><div class="callout"><p>🚧 Esta página está sendo escrita. Volte em breve! <a href="index.html">Voltar ao roteiro</a></p></div></div>
+
+      <div class="en">
+        <h1>Git &amp; Terminal for QA</h1>
+        <p>Almost every modern team keeps its code, and its automated tests, in Git, and runs tools from a terminal. A QA who is comfortable with both can check out the exact version under test, read what changed, run tests locally and contribute test code through pull requests.</p>
+
+        <h2>Why a QA needs this</h2>
+        <ul>
+          <li><strong>Test the right version:</strong> switch to the branch of a feature before it is merged.</li>
+          <li><strong>Risk-based testing:</strong> read the diff of a pull request to see what really changed and what to retest.</li>
+          <li><strong>Automation:</strong> test code lives in the repository and goes through review like any other code.</li>
+          <li><strong>Tooling:</strong> test runners, API calls, Docker and CI logs are all terminal-first.</li>
+        </ul>
+
+        <h2>Essential terminal commands</h2>
+        <p>The examples use a Unix-like shell (macOS, Linux, Git Bash, WSL). PowerShell has similar commands, shown in the table.</p>
+        <table>
+          <tr><th>Goal</th><th>Bash / zsh</th><th>PowerShell / cmd</th></tr>
+          <tr><td>Where am I?</td><td><code>pwd</code></td><td><code>pwd</code> / <code>cd</code></td></tr>
+          <tr><td>List files</td><td><code>ls -la</code></td><td><code>ls</code> / <code>dir</code></td></tr>
+          <tr><td>Change folder</td><td><code>cd folder</code>, <code>cd ..</code></td><td>same</td></tr>
+          <tr><td>Create folder</td><td><code>mkdir tests</code></td><td><code>mkdir tests</code></td></tr>
+          <tr><td>Show a file</td><td><code>cat file.log</code></td><td><code>cat file.log</code> / <code>type file.log</code></td></tr>
+          <tr><td>Search text</td><td><code>grep -i "error" app.log</code></td><td><code>Select-String -Pattern "error" app.log</code></td></tr>
+          <tr><td>Follow a log live</td><td><code>tail -f app.log</code></td><td><code>Get-Content app.log -Wait</code></td></tr>
+          <tr><td>Environment variable</td><td><code>echo $BASE_URL</code> / <code>export BASE_URL=...</code></td><td><code>$env:BASE_URL</code> / <code>$env:BASE_URL="..."</code></td></tr>
+          <tr><td>Is a host reachable?</td><td><code>ping example.com</code></td><td><code>ping example.com</code></td></tr>
+          <tr><td>Call an HTTP endpoint</td><td><code>curl -i https://example.com/api/health</code></td><td><code>curl.exe -i ...</code> (plain <code>curl</code> is an alias in Windows PowerShell 5.1)</td></tr>
+        </table>
+        <pre><code># quick API check from the terminal
+curl -i https://example.com/api/health
+
+# POST with JSON
+curl -X POST https://example.com/api/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"qa@example.com","password":"secret"}'
+
+# find errors in a big log, case-insensitive, with 2 lines of context
+grep -i -C 2 "exception" app.log</code></pre>
+
+        <h2>Git basics</h2>
+        <p>Git records snapshots (commits) of the project. A <strong>repository</strong> holds the history; a <strong>branch</strong> is an independent line of work; a <strong>remote</strong> (usually called <code>origin</code>) is the shared copy on GitHub, GitLab or similar.</p>
+        <table>
+          <tr><th>Command</th><th>What it does</th></tr>
+          <tr><td><code>git clone URL</code></td><td>Copy a remote repository to your machine</td></tr>
+          <tr><td><code>git status</code></td><td>Show changed, staged and untracked files</td></tr>
+          <tr><td><code>git branch</code></td><td>List branches (<code>-a</code> includes remote ones)</td></tr>
+          <tr><td><code>git switch name</code> / <code>git checkout name</code></td><td>Go to a branch (<code>switch -c</code> / <code>checkout -b</code> creates it)</td></tr>
+          <tr><td><code>git add file</code></td><td>Stage a change for the next commit</td></tr>
+          <tr><td><code>git commit -m "msg"</code></td><td>Save the staged changes as a commit</td></tr>
+          <tr><td><code>git push</code> / <code>git pull</code></td><td>Send your commits / fetch and merge others' commits</td></tr>
+          <tr><td><code>git merge name</code></td><td>Bring another branch into the current one</td></tr>
+          <tr><td><code>git rebase main</code></td><td>Replay your commits on top of the latest <code>main</code> (rewrites history: only on branches nobody else uses)</td></tr>
+          <tr><td><code>git stash</code> / <code>git stash pop</code></td><td>Put unfinished work aside, bring it back later</td></tr>
+          <tr><td><code>git log --oneline --graph</code></td><td>Compact history</td></tr>
+          <tr><td><code>git diff</code> / <code>git diff main...feature</code></td><td>Unstaged changes / what the feature branch adds compared to main</td></tr>
+        </table>
+
+        <h2>Branches and pull requests</h2>
+        <p>A common flow: nobody commits directly to <code>main</code>. A dev creates a branch (<code>feature/coupon-code</code>), pushes it and opens a <strong>pull request</strong> (PR, called merge request in GitLab). Teammates review it, CI runs the tests, and it is merged when approved. As QA you can test the branch before the merge ("shift-left") and comment on the PR.</p>
+
+        <h2>Reading a PR to decide what to test</h2>
+        <ol>
+          <li>Read the title and description: what is the intent? Does it match the ticket's acceptance criteria?</li>
+          <li>Open "Files changed". Group the files: UI, API, database migration, config, tests.</li>
+          <li>Look for risky edits: changed conditions (<code>&lt;</code> to <code>&lt;=</code>), removed validations, shared helpers used in many places, new dependencies, migrations.</li>
+          <li>Check whether the PR includes tests. Missing tests for a bug fix is a question to raise.</li>
+          <li>Write your test ideas as a PR comment or in the ticket: the changed area plus the neighbours that use the same code.</li>
+        </ol>
+        <pre><code>git fetch origin
+git diff main...origin/feature/coupon-code --stat   # which files and how much
+git diff main...origin/feature/coupon-code          # the full change</code></pre>
+
+        <h2>Resolving a simple conflict</h2>
+        <p>A conflict happens when two branches edit the same lines. Git stops and marks the file:</p>
+        <pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+const MAX_ITEMS = 10;
+=======
+const MAX_ITEMS = 20;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/bigger-cart</code></pre>
+        <p>Decide what the final line should be, delete the three marker lines, then:</p>
+        <pre><code>git add src/cart.js
+git commit            # finishes the merge (or: git rebase --continue)</code></pre>
+        <p>If it is not obvious which value is right, ask the authors; never guess in code you do not own.</p>
+
+        <h2>.gitignore and commit messages</h2>
+        <p><code>.gitignore</code> lists files Git must not track: dependencies, reports, secrets and local config.</p>
+        <pre><code>node_modules/
+test-results/
+playwright-report/
+.env
+*.log</code></pre>
+        <p>Never commit passwords, tokens or real customer data. Commit messages should be short, in the imperative, and say what and why. Many teams follow Conventional Commits (<code>feat:</code>, <code>fix:</code>, <code>test:</code>, <code>docs:</code>, <code>chore:</code>), for example <code>test: add login smoke test</code>.</p>
+
+        <h2>Walkthrough: add a test file with a branch and a PR</h2>
+        <pre><code>git clone https://github.com/your-team/shop-tests.git
+cd shop-tests
+git switch main
+git pull
+git switch -c test/login-smoke       # new branch
+
+# ... create tests/login.spec.ts in your editor ...
+
+git status                            # see the new file
+git add tests/login.spec.ts
+git commit -m "test: add login smoke test"
+git push -u origin test/login-smoke   # first push of this branch</code></pre>
+        <p>Then open the link Git prints (or go to the repository page), click "Compare &amp; pull request", write what the test covers and how to run it, and ask for review. If reviewers request changes, commit on the same branch and <code>git push</code> again: the PR updates itself. After the merge, return to <code>main</code> with <code>git switch main &amp;&amp; git pull</code> (use <code>;</code> in Windows PowerShell 5.1) and delete the branch.</p>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li>Committing straight to <code>main</code> or force-pushing (<code>git push --force</code>) a shared branch.</li>
+          <li>Huge commits with unrelated changes, and vague messages like "fix" or "changes".</li>
+          <li>Testing on an outdated local branch: run <code>git pull</code> first and note the commit hash (<code>git rev-parse --short HEAD</code>) in your bug reports.</li>
+          <li>Committing secrets or generated reports; forgetting <code>.gitignore</code>.</li>
+          <li>Running destructive commands you do not understand (<code>git reset --hard</code> discards uncommitted work). Read before you paste.</li>
+        </ul>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>Terminal and Git are everyday QA tools, not just developer tools.</li>
+          <li>Branch, small commits, clear messages, pull request: that is the standard flow.</li>
+          <li>A PR diff tells you where the risk is: use it to plan your testing.</li>
+          <li>Never commit secrets; keep reports and dependencies out with <code>.gitignore</code>.</li>
+        </ul>
+        <p>Official documentation: <a href="https://git-scm.com/doc">git-scm.com/doc</a> and <a href="https://docs.github.com">docs.github.com</a>.</p>
+        <p>Next: <a href="devtools.html">browser DevTools</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Git e Terminal para QA</h1>
+        <p>Quase todo time moderno guarda o código, e os testes automatizados, no Git, e roda ferramentas pelo terminal. Um QA à vontade com os dois consegue baixar a versão exata que está sendo testada, ler o que mudou, rodar testes localmente e contribuir com código de teste por pull requests.</p>
+
+        <h2>Por que o QA precisa disso</h2>
+        <ul>
+          <li><strong>Testar a versão certa:</strong> trocar para a branch de uma funcionalidade antes do merge.</li>
+          <li><strong>Teste baseado em risco:</strong> ler o diff de um pull request para ver o que realmente mudou e o que retestar.</li>
+          <li><strong>Automação:</strong> o código de teste vive no repositório e passa por revisão como qualquer outro código.</li>
+          <li><strong>Ferramentas:</strong> executores de teste, chamadas de API, Docker e logs de CI são todos orientados ao terminal.</li>
+        </ul>
+
+        <h2>Comandos essenciais de terminal</h2>
+        <p>Os exemplos usam um shell estilo Unix (macOS, Linux, Git Bash, WSL). O PowerShell tem comandos parecidos, mostrados na tabela.</p>
+        <table>
+          <tr><th>Objetivo</th><th>Bash / zsh</th><th>PowerShell / cmd</th></tr>
+          <tr><td>Onde estou?</td><td><code>pwd</code></td><td><code>pwd</code> / <code>cd</code></td></tr>
+          <tr><td>Listar arquivos</td><td><code>ls -la</code></td><td><code>ls</code> / <code>dir</code></td></tr>
+          <tr><td>Mudar de pasta</td><td><code>cd pasta</code>, <code>cd ..</code></td><td>igual</td></tr>
+          <tr><td>Criar pasta</td><td><code>mkdir tests</code></td><td><code>mkdir tests</code></td></tr>
+          <tr><td>Mostrar um arquivo</td><td><code>cat file.log</code></td><td><code>cat file.log</code> / <code>type file.log</code></td></tr>
+          <tr><td>Buscar texto</td><td><code>grep -i "error" app.log</code></td><td><code>Select-String -Pattern "error" app.log</code></td></tr>
+          <tr><td>Acompanhar log ao vivo</td><td><code>tail -f app.log</code></td><td><code>Get-Content app.log -Wait</code></td></tr>
+          <tr><td>Variável de ambiente</td><td><code>echo $BASE_URL</code> / <code>export BASE_URL=...</code></td><td><code>$env:BASE_URL</code> / <code>$env:BASE_URL="..."</code></td></tr>
+          <tr><td>O host responde?</td><td><code>ping example.com</code></td><td><code>ping example.com</code></td></tr>
+          <tr><td>Chamar um endpoint HTTP</td><td><code>curl -i https://example.com/api/health</code></td><td><code>curl.exe -i ...</code> (no Windows PowerShell 5.1, <code>curl</code> puro é um alias)</td></tr>
+        </table>
+        <pre><code># verificação rápida de API pelo terminal
+curl -i https://example.com/api/health
+
+# POST com JSON
+curl -X POST https://example.com/api/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"qa@example.com","password":"secret"}'
+
+# achar erros em um log grande, sem diferenciar maiúsculas, com 2 linhas de contexto
+grep -i -C 2 "exception" app.log</code></pre>
+
+        <h2>Básico de Git</h2>
+        <p>O Git registra fotografias (commits) do projeto. Um <strong>repositório</strong> guarda o histórico; uma <strong>branch</strong> é uma linha de trabalho independente; um <strong>remoto</strong> (geralmente chamado <code>origin</code>) é a cópia compartilhada no GitHub, GitLab ou similar.</p>
+        <table>
+          <tr><th>Comando</th><th>O que faz</th></tr>
+          <tr><td><code>git clone URL</code></td><td>Copia um repositório remoto para sua máquina</td></tr>
+          <tr><td><code>git status</code></td><td>Mostra arquivos alterados, em stage e não rastreados</td></tr>
+          <tr><td><code>git branch</code></td><td>Lista branches (<code>-a</code> inclui as remotas)</td></tr>
+          <tr><td><code>git switch nome</code> / <code>git checkout nome</code></td><td>Vai para uma branch (<code>switch -c</code> / <code>checkout -b</code> cria)</td></tr>
+          <tr><td><code>git add arquivo</code></td><td>Coloca uma mudança no stage para o próximo commit</td></tr>
+          <tr><td><code>git commit -m "msg"</code></td><td>Salva as mudanças do stage como um commit</td></tr>
+          <tr><td><code>git push</code> / <code>git pull</code></td><td>Envia seus commits / busca e integra os commits dos outros</td></tr>
+          <tr><td><code>git merge nome</code></td><td>Traz outra branch para a branch atual</td></tr>
+          <tr><td><code>git rebase main</code></td><td>Reaplica seus commits por cima da <code>main</code> mais recente (reescreve histórico: só em branches que ninguém mais usa)</td></tr>
+          <tr><td><code>git stash</code> / <code>git stash pop</code></td><td>Guarda trabalho inacabado de lado e traz de volta depois</td></tr>
+          <tr><td><code>git log --oneline --graph</code></td><td>Histórico compacto</td></tr>
+          <tr><td><code>git diff</code> / <code>git diff main...feature</code></td><td>Mudanças fora do stage / o que a branch da feature adiciona em relação à main</td></tr>
+        </table>
+
+        <h2>Branches e pull requests</h2>
+        <p>Um fluxo comum: ninguém faz commit direto na <code>main</code>. O dev cria uma branch (<code>feature/coupon-code</code>), envia e abre um <strong>pull request</strong> (PR, chamado merge request no GitLab). Os colegas revisam, o CI roda os testes e o merge acontece quando é aprovado. Como QA, você pode testar a branch antes do merge ("shift-left") e comentar no PR.</p>
+
+        <h2>Lendo um PR para decidir o que testar</h2>
+        <ol>
+          <li>Leia o título e a descrição: qual a intenção? Bate com os critérios de aceite do ticket?</li>
+          <li>Abra "Files changed". Agrupe os arquivos: UI, API, migração de banco, configuração, testes.</li>
+          <li>Procure mudanças arriscadas: condições alteradas (<code>&lt;</code> para <code>&lt;=</code>), validações removidas, funções compartilhadas usadas em vários lugares, novas dependências, migrações.</li>
+          <li>Veja se o PR inclui testes. Correção de bug sem teste é uma pergunta a levantar.</li>
+          <li>Escreva suas ideias de teste em um comentário no PR ou no ticket: a área alterada mais os vizinhos que usam o mesmo código.</li>
+        </ol>
+        <pre><code>git fetch origin
+git diff main...origin/feature/coupon-code --stat   # quais arquivos e quanto mudou
+git diff main...origin/feature/coupon-code          # a mudança completa</code></pre>
+
+        <h2>Resolvendo um conflito simples</h2>
+        <p>O conflito acontece quando duas branches editam as mesmas linhas. O Git para e marca o arquivo:</p>
+        <pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+const MAX_ITEMS = 10;
+=======
+const MAX_ITEMS = 20;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/bigger-cart</code></pre>
+        <p>Decida como a linha final deve ficar, apague as três linhas de marcação e então:</p>
+        <pre><code>git add src/cart.js
+git commit            # conclui o merge (ou: git rebase --continue)</code></pre>
+        <p>Se não estiver claro qual valor é o certo, pergunte aos autores; nunca chute em código que não é seu.</p>
+
+        <h2>.gitignore e mensagens de commit</h2>
+        <p>O <code>.gitignore</code> lista arquivos que o Git não deve rastrear: dependências, relatórios, segredos e configuração local.</p>
+        <pre><code>node_modules/
+test-results/
+playwright-report/
+.env
+*.log</code></pre>
+        <p>Nunca faça commit de senhas, tokens ou dados reais de clientes. Mensagens de commit devem ser curtas, no imperativo, e dizer o quê e por quê. Muitos times seguem o Conventional Commits (<code>feat:</code>, <code>fix:</code>, <code>test:</code>, <code>docs:</code>, <code>chore:</code>), por exemplo <code>test: add login smoke test</code>.</p>
+
+        <h2>Passo a passo: adicionar um arquivo de teste com branch e PR</h2>
+        <pre><code>git clone https://github.com/your-team/shop-tests.git
+cd shop-tests
+git switch main
+git pull
+git switch -c test/login-smoke       # nova branch
+
+# ... crie tests/login.spec.ts no seu editor ...
+
+git status                            # veja o arquivo novo
+git add tests/login.spec.ts
+git commit -m "test: add login smoke test"
+git push -u origin test/login-smoke   # primeiro push desta branch</code></pre>
+        <p>Depois abra o link que o Git mostra (ou vá à página do repositório), clique em "Compare &amp; pull request", escreva o que o teste cobre e como rodá-lo, e peça revisão. Se pedirem mudanças, faça commit na mesma branch e dê <code>git push</code> de novo: o PR se atualiza sozinho. Após o merge, volte para a <code>main</code> com <code>git switch main &amp;&amp; git pull</code> (use <code>;</code> no Windows PowerShell 5.1) e apague a branch.</p>
+
+        <h2>Erros comuns</h2>
+        <ul>
+          <li>Fazer commit direto na <code>main</code> ou dar force-push (<code>git push --force</code>) numa branch compartilhada.</li>
+          <li>Commits enormes com mudanças não relacionadas e mensagens vagas como "fix" ou "changes".</li>
+          <li>Testar em uma branch local desatualizada: rode <code>git pull</code> antes e anote o hash do commit (<code>git rev-parse --short HEAD</code>) nos seus bug reports.</li>
+          <li>Commitar segredos ou relatórios gerados; esquecer o <code>.gitignore</code>.</li>
+          <li>Rodar comandos destrutivos que você não entende (<code>git reset --hard</code> descarta trabalho não commitado). Leia antes de colar.</li>
+        </ul>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>Terminal e Git são ferramentas diárias do QA, não só de desenvolvedores.</li>
+          <li>Branch, commits pequenos, mensagens claras, pull request: esse é o fluxo padrão.</li>
+          <li>O diff de um PR mostra onde está o risco: use-o para planejar seus testes.</li>
+          <li>Nunca faça commit de segredos; mantenha relatórios e dependências fora com o <code>.gitignore</code>.</li>
+        </ul>
+        <p>Documentação oficial: <a href="https://git-scm.com/doc">git-scm.com/doc</a> e <a href="https://docs.github.com">docs.github.com</a>.</p>
+        <p>Próximo: <a href="devtools.html">DevTools do navegador</a>.</p>
+      </div>
+
+      <div id="studied-box" class="studied-box"></div>
     </section>
   </main>
   <footer id="site-footer" class="site-footer"></footer>
