@@ -4,13 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Automated testing</title>
+    <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
+  <meta name="description" content="Test automation uses code to run checks and compare actual results with expected ones. It does not replace human testing: it frees people from repetitive…">
+  <meta name="theme-color" content="#752838">
+  <link rel="canonical" href="https://iandrarc.github.io/QA/automatizados.html">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Automated testing">
+  <meta property="og:description" content="Test automation uses code to run checks and compare actual results with expected ones. It does not replace human testing: it frees people from repetitive…">
+  <meta property="og:url" content="https://iandrarc.github.io/QA/automatizados.html">
+  <meta property="og:image" content="https://iandrarc.github.io/QA/social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
 </head>
 <body data-page="automatizados">
   <header id="site-header"></header>
-  <main>
-    <section class="conteudo">
+  <main id="main">
+    <article class="conteudo">
 
       <div class="en">
         <h1>Automated Testing</h1>
@@ -18,8 +30,8 @@
 
         <h2>What to automate (and what not)</h2>
         <div class="grid2">
-          <div class="card"><h4>Good candidates</h4><ul><li>Regression and smoke checks</li><li>Stable, business-critical flows</li><li>Data-driven tests (many inputs, same steps)</li><li>API checks (fast and reliable)</li><li>Tests that run on every commit</li></ul></div>
-          <div class="card"><h4>Poor candidates</h4><ul><li>Features that change every week</li><li>One-off checks</li><li>Visual/usability judgement</li><li>Exploratory work</li><li>Anything you cannot make deterministic</li></ul></div>
+          <div class="card"><h3>Good candidates</h3><ul><li>Regression and smoke checks</li><li>Stable, business-critical flows</li><li>Data-driven tests (many inputs, same steps)</li><li>API checks (fast and reliable)</li><li>Tests that run on every commit</li></ul></div>
+          <div class="card"><h3>Poor candidates</h3><ul><li>Features that change every week</li><li>One-off checks</li><li>Visual/usability judgement</li><li>Exploratory work</li><li>Anything you cannot make deterministic</li></ul></div>
         </div>
 
         <h2>The test pyramid</h2>
@@ -66,8 +78,8 @@ test('login with wrong password shows an error', async ({ page }) =&gt; {
 
         <h2>O que automatizar (e o que não)</h2>
         <div class="grid2">
-          <div class="card"><h4>Bons candidatos</h4><ul><li>Regressão e smoke</li><li>Fluxos estáveis e críticos para o negócio</li><li>Testes orientados a dados (muitas entradas, mesmos passos)</li><li>Verificações de API (rápidas e confiáveis)</li><li>Testes que rodam a cada commit</li></ul></div>
-          <div class="card"><h4>Maus candidatos</h4><ul><li>Funcionalidades que mudam toda semana</li><li>Verificações únicas</li><li>Julgamento visual/de usabilidade</li><li>Trabalho exploratório</li><li>Qualquer coisa que não dá para tornar determinística</li></ul></div>
+          <div class="card"><h3>Bons candidatos</h3><ul><li>Regressão e smoke</li><li>Fluxos estáveis e críticos para o negócio</li><li>Testes orientados a dados (muitas entradas, mesmos passos)</li><li>Verificações de API (rápidas e confiáveis)</li><li>Testes que rodam a cada commit</li></ul></div>
+          <div class="card"><h3>Maus candidatos</h3><ul><li>Funcionalidades que mudam toda semana</li><li>Verificações únicas</li><li>Julgamento visual/de usabilidade</li><li>Trabalho exploratório</li><li>Qualquer coisa que não dá para tornar determinística</li></ul></div>
         </div>
 
         <h2>A pirâmide de testes</h2>
@@ -109,7 +121,7 @@ test('login com senha errada mostra erro', async ({ page }) =&gt; {
       </div>
 
       <div id="studied-box" class="studied-box"></div>
-    </section>
+    </article>
   </main>
   <footer id="site-footer" class="site-footer"></footer>
 </body>

@@ -67,8 +67,8 @@ const NAV = [
 ];
 
 const T = {
-  en: { title: "My QA Learning Journey", studied: "I studied this page", footer: "Built while studying QA" },
-  pt: { title: "Minha Jornada de Aprendizado em QA", studied: "Já estudei esta página", footer: "Feito durante os estudos de QA" },
+  en: { title: "My QA Learning Journey", studied: "I studied this page", footer: "Built while studying QA", skip: "Skip to content", nav: "Main menu", switch: "Mudar para português", cover: "Illustration of a QA analyst at a laptop, surrounded by icons for bugs, checklists, code, databases and metrics" },
+  pt: { title: "Minha Jornada de Aprendizado em QA", studied: "Já estudei esta página", footer: "Feito durante os estudos de QA", skip: "Pular para o conteúdo", nav: "Menu principal", switch: "Switch to English", cover: "Ilustração de uma analista de QA no notebook, cercada por ícones de bugs, checklists, código, banco de dados e métricas" },
 };
 
 const pageId = document.body.dataset.page || "home";
@@ -85,15 +85,30 @@ function render() {
   const here = flat().find((p) => p.id === pageId);
   document.title = (here && pageId !== "home" ? label(here) + " · " : "") + T[lang].title;
 
+  const cur = (i) => (i.id === pageId ? ' aria-current="page"' : "");
   const menu = NAV.map((g) => {
-    if (!g.items) return `<li><a href="${g.href}" class="${inGroup(g) ? "active" : ""}">${label(g)}</a></li>`;
-    const subs = g.items.map((i) => `<li><a href="${i.href}">${studied.has(i.id) ? "✓ " : ""}${label(i)}</a></li>`).join("");
-    return `<li class="dropdown"><a href="#" class="${inGroup(g) ? "active" : ""}">${label(g)} ▾</a><ul class="submenu">${subs}</ul></li>`;
+    if (!g.items) return `<li><a href="${g.href}" class="${inGroup(g) ? "active" : ""}"${cur(g)}>${label(g)}</a></li>`;
+    const subs = g.items.map((i) => `<li><a href="${i.href}"${cur(i)}>${studied.has(i.id) ? "✓ " : ""}${label(i)}</a></li>`).join("");
+    return `<li class="dropdown"><button type="button" class="group-btn ${inGroup(g) ? "active" : ""}" aria-expanded="false" aria-haspopup="true">${label(g)} ▾</button><ul class="submenu">${subs}</ul></li>`;
   }).join("");
-  document.getElementById("site-header").innerHTML = `
-    <div class="logo"><a href="index.html"><img src="emoji-iandra.png" alt="Iandra" width="45"></a></div>
-    <nav><ul class="menu">${menu}<li><button class="lang-toggle" id="lang-toggle" aria-label="Language">${lang === "en" ? "PT" : "EN"}</button></li></ul></nav>`;
+  const header = document.getElementById("site-header");
+  header.innerHTML = `
+    <a class="skip" href="#main">${T[lang].skip}</a>
+    <div class="bar">
+      <a class="logo" href="index.html" aria-label="${label(NAV[0])}"><img src="logo.webp" alt="" width="48" height="48"></a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav" aria-label="Menu">☰</button>
+      <nav id="nav" aria-label="${T[lang].nav}"><ul class="menu">${menu}<li><button type="button" class="lang-toggle" id="lang-toggle" lang="${lang === "en" ? "pt-BR" : "en"}" aria-label="${T[lang].switch}">${lang === "en" ? "PT" : "EN"}</button></li></ul></nav>
+    </div>`;
   document.getElementById("lang-toggle").onclick = () => { lang = lang === "en" ? "pt" : "en"; localStorage.setItem("qa-lang", lang); render(); };
+
+  const nav = header.querySelector("nav");
+  const toggle = header.querySelector(".nav-toggle");
+  toggle.onclick = () => { toggle.setAttribute("aria-expanded", nav.classList.toggle("open")); };
+  const groups = [...header.querySelectorAll(".dropdown")];
+  const closeAll = (except) => groups.forEach((d) => { if (d !== except) { d.classList.remove("open"); d.firstElementChild.setAttribute("aria-expanded", "false"); } });
+  groups.forEach((d) => { d.firstElementChild.onclick = () => { closeAll(d); d.firstElementChild.setAttribute("aria-expanded", d.classList.toggle("open")); }; });
+  header.onkeydown = (e) => { if (e.key === "Escape") closeAll(); };
+  document.onclick = (e) => { if (!header.contains(e.target)) closeAll(); };
 
   // "I studied this" checkbox at the end of every content page; studied pages get a ✓ in the menu
   const box = document.getElementById("studied-box");
@@ -101,6 +116,8 @@ function render() {
     box.innerHTML = `<label><input type="checkbox" ${studied.has(pageId) ? "checked" : ""}> ${T[lang].studied}</label>`;
     box.querySelector("input").onchange = (e) => { e.target.checked ? studied.add(pageId) : studied.delete(pageId); localStorage.setItem("qa-studied", JSON.stringify([...studied])); render(); };
   }
+  const cover = document.getElementById("cover");
+  if (cover) cover.alt = T[lang].cover;
   const foot = document.getElementById("site-footer");
   if (foot) foot.innerHTML = `${T[lang].footer} · <a href="https://github.com/IandraRC/QA">GitHub</a>`;
 }
