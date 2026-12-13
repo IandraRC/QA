@@ -138,6 +138,12 @@ When('the customer views the cart', function () {
   this.total = sum &gt; 100 ? sum * 0.9 : sum;
 });
 
+When('the customer removes an item worth {float}', function (price) {
+  this.cart.items.push(-price);
+  const sum = this.cart.items.reduce((a, b) =&gt; a + b, 0);
+  this.total = sum &gt; 100 ? sum * 0.9 : sum;
+});
+
 Then('the total is {float}', function (expected) {
   assert.ok(Math.abs(this.total - expected) &lt; 0.001);
 });</code></pre>
@@ -151,6 +157,12 @@ def step_cart(context, amount):
 
 @when('the customer views the cart')
 def step_view(context):
+    s = sum(context.items)
+    context.total = s * 0.9 if s &gt; 100 else s
+
+@when('the customer removes an item worth {price:f}')
+def step_remove(context, price):
+    context.items.append(-price)
     s = sum(context.items)
     context.total = s * 0.9 if s &gt; 100 else s
 
@@ -309,6 +321,12 @@ When('the customer views the cart', function () {
   this.total = sum &gt; 100 ? sum * 0.9 : sum;
 });
 
+When('the customer removes an item worth {float}', function (price) {
+  this.cart.items.push(-price);
+  const sum = this.cart.items.reduce((a, b) =&gt; a + b, 0);
+  this.total = sum &gt; 100 ? sum * 0.9 : sum;
+});
+
 Then('the total is {float}', function (expected) {
   assert.ok(Math.abs(this.total - expected) &lt; 0.001);
 });</code></pre>
@@ -322,6 +340,12 @@ def step_cart(context, amount):
 
 @when('the customer views the cart')
 def step_view(context):
+    s = sum(context.items)
+    context.total = s * 0.9 if s &gt; 100 else s
+
+@when('the customer removes an item worth {price:f}')
+def step_remove(context, price):
+    context.items.append(-price)
     s = sum(context.items)
     context.total = s * 0.9 if s &gt; 100 else s
 
