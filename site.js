@@ -65,12 +65,7 @@ const NAV = [
   ] },
   { id: "career", en: "Career", pt: "Carreira", items: [
     { id: "roles", en: "QA jobs & career paths", pt: "Vagas e trilhas de carreira em QA", href: "roles.html" },
-    { id: "soft-skills", en: "Soft skills & working in a team", pt: "Soft skills e trabalho em equipe", href: "soft-skills.html" },
-    { id: "portfolio-cv", en: "Portfolio, CV & LinkedIn", pt: "Portfólio, currículo e LinkedIn", href: "portfolio-cv.html" },
-    { id: "english-for-qa", en: "English for QA", pt: "Inglês para QA", href: "english-for-qa.html" },
-    { id: "certifications", en: "Certifications (ISTQB…)", pt: "Certificações (ISTQB…)", href: "certifications.html" },
-    { id: "interview", en: "Interview prep", pt: "Preparação para entrevistas", href: "interview.html" },
-    { id: "glossary", en: "Glossary", pt: "Glossário", href: "glossary.html" },
+    { id: "soft-skills", en: "Soft skills & working in a team", pt: "Soft skills e trabalho em equipe", href: "soft-skills.html" },    { id: "certifications", en: "Certifications (ISTQB…)", pt: "Certificações (ISTQB…)", href: "certifications.html" },    { id: "glossary", en: "Glossary", pt: "Glossário", href: "glossary.html" },
   ] },
   { id: "practice", en: "Practice", pt: "Prática", items: [
     { id: "study-plan", en: "Study plan", pt: "Plano de estudos", href: "study-plan.html" },
@@ -120,7 +115,14 @@ function render() {
   const groups = [...header.querySelectorAll(".dropdown")];
   const closeAll = (except) => groups.forEach((d) => { if (d !== except) { d.classList.remove("open"); d.firstElementChild.setAttribute("aria-expanded", "false"); } });
   groups.forEach((d) => { d.firstElementChild.onclick = () => { closeAll(d); d.firstElementChild.setAttribute("aria-expanded", d.classList.toggle("open")); }; });
-  header.onkeydown = (e) => { if (e.key === "Escape") closeAll(); };
+  // keep an open list inside the window (the menu wraps on mid-size screens)
+  const place = (d) => {
+    const s = d.querySelector(".submenu");
+    s.style.left = "0px";
+    const over = s.getBoundingClientRect().right - (innerWidth - 8);
+    if (over > 0) s.style.left = -Math.min(over, d.getBoundingClientRect().left - 8) + "px";
+  };
+  groups.forEach((d) => ["mouseenter", "focusin", "click"].forEach((ev) => d.addEventListener(ev, () => requestAnimationFrame(() => place(d)))));  header.onkeydown = (e) => { if (e.key === "Escape") closeAll(); };
   document.onclick = (e) => { if (!header.contains(e.target)) closeAll(); };
 
   const cover = document.getElementById("cover");
