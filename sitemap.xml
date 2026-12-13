@@ -3,25 +3,35 @@
   <url><loc>https://iandrarc.github.io/QA/</loc></url>
   <url><loc>https://iandrarc.github.io/QA/about.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/accessibility.html</loc></url>
+  <url><loc>https://iandrarc.github.io/QA/agile-devops-testing.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/ai-for-qa.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/ai-testing.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/api-testing.html</loc></url>
+  <url><loc>https://iandrarc.github.io/QA/automation-strategy.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/automatizados.html</loc></url>
+  <url><loc>https://iandrarc.github.io/QA/backend-testing.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/bdd.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/bug-report.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/certifications.html</loc></url>
+  <url><loc>https://iandrarc.github.io/QA/cheatsheets.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/ci-cd.html</loc></url>
+  <url><loc>https://iandrarc.github.io/QA/compatibility.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/contract-testing.html</loc></url>
+  <url><loc>https://iandrarc.github.io/QA/data-formats.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/data-testing.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/devtools.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/docker-cloud.html</loc></url>
+  <url><loc>https://iandrarc.github.io/QA/domains-compliance.html</loc></url>
+  <url><loc>https://iandrarc.github.io/QA/english-for-qa.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/examples.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/exercises.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/exploratorios.html</loc></url>
+  <url><loc>https://iandrarc.github.io/QA/famous-failures.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/funcionais.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/game.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/git-terminal.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/glossary.html</loc></url>
+  <url><loc>https://iandrarc.github.io/QA/heuristics-oracles.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/interview.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/levels.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/localization.html</loc></url>
@@ -31,6 +41,7 @@
   <url><loc>https://iandrarc.github.io/QA/nao-funcionais.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/observability.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/performance.html</loc></url>
+  <url><loc>https://iandrarc.github.io/QA/portfolio-cv.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/principles.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/programming.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/quality-models.html</loc></url>
@@ -47,6 +58,9 @@
   <url><loc>https://iandrarc.github.io/QA/test-data.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/test-management.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/test-plan.html</loc></url>
+  <url><loc>https://iandrarc.github.io/QA/uat-release.html</loc></url>
+  <url><loc>https://iandrarc.github.io/QA/unit-testing.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/usability.html</loc></url>
   <url><loc>https://iandrarc.github.io/QA/web-automation.html</loc></url>
+  <url><loc>https://iandrarc.github.io/QA/web-fundamentals.html</loc></url>
 </urlset>

@@ -1,0 +1,205 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Test heuristics, oracles &amp; thinking like a tester</title>  <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
+  <meta name="description" content="Test techniques tell you how to derive cases; heuristics and oracles tell you what to try and how to recognise a problem. This page collects the mental…">
+  <meta name="theme-color" content="#5b3d99">
+  <link rel="canonical" href="https://iandrarc.github.io/QA/heuristics-oracles.html">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Test heuristics, oracles &amp; thinking like a tester">
+  <meta property="og:description" content="Test techniques tell you how to derive cases; heuristics and oracles tell you what to try and how to recognise a problem. This page collects the mental…">
+  <meta property="og:url" content="https://iandrarc.github.io/QA/heuristics-oracles.html">
+  <meta property="og:image" content="https://iandrarc.github.io/QA/social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css"><script src="site.js" defer></script></head><body data-page="heuristics-oracles"><header id="site-header"></header><main id="main"><article class="conteudo">
+
+<div class="en">
+<h1>Test Heuristics, Oracles &amp; Thinking Like a Tester</h1>
+<p>Test techniques tell you how to derive cases; heuristics and oracles tell you <em>what to try</em> and <em>how to recognise a problem</em>. This page collects the mental tools that make a tester effective when the specification is incomplete, which is most of the time. Many of these ideas come from the context-driven testing community and the exploratory testing tradition.</p>
+
+<h2>Why it matters to a QA</h2>
+<p>Running steps and comparing with an expected result is only half the work. The harder half is deciding which steps to run and noticing that something is wrong when no document says so. Heuristics help you generate ideas; oracles help you judge outcomes. Both complement the formal <a href="techniques.html">test design techniques</a> and are the engine of <a href="exploratorios.html">exploratory testing</a>.</p>
+
+<h2>Oracles and the oracle problem</h2>
+<p>A <strong>test oracle</strong> is a principle or mechanism by which you recognise a problem. Given an observed behaviour, the oracle answers "is this acceptable?". The <strong>oracle problem</strong> is that no oracle is complete or infallible: requirements can be wrong or silent, a comparable product can be wrong too, and your own expectations can be mistaken. Oracles are <em>heuristic</em>: they give strong hints, not proofs. A good tester therefore uses several oracles and states which one supports a bug report (see <a href="bug-report.html">bug reports</a>).</p>
+
+<h3>Common oracles (FEW HICCUPPS)</h3>
+<p>FEW HICCUPPS is a mnemonic for a set of consistency oracles. The product should be consistent with:</p>
+<table>
+<tr><th>Letter</th><th>Oracle</th><th>Example</th></tr>
+<tr><td>F</td><td>Familiar problems</td><td>It looks like a bug type you have seen before (a classic off-by-one, a double submit).</td></tr>
+<tr><td>E</td><td>Explainability</td><td>You can explain its behaviour to a colleague; if you cannot, something may be wrong.</td></tr>
+<tr><td>W</td><td>World</td><td>It matches how the real world works: dates, units, currencies, calendars.</td></tr>
+<tr><td>H</td><td>History</td><td>It behaves as earlier versions did, unless the change is intended.</td></tr>
+<tr><td>I</td><td>Image</td><td>It fits the image the company wants to project (professional wording, brand).</td></tr>
+<tr><td>C</td><td>Comparable products</td><td>Similar products behave similarly (a competitor's search, a standard widget).</td></tr>
+<tr><td>C</td><td>Claims</td><td>It does what documentation, help, marketing and tickets say.</td></tr>
+<tr><td>U</td><td>User expectations</td><td>It does what a reasonable user would expect.</td></tr>
+<tr><td>P</td><td>Product</td><td>It is consistent with itself: the same action behaves the same elsewhere in the product.</td></tr>
+<tr><td>P</td><td>Purpose</td><td>It supports the purposes it was built for.</td></tr>
+<tr><td>S</td><td>Statutes</td><td>It obeys laws and regulations (see <a href="domains-compliance.html">domains and compliance</a>).</td></tr>
+</table>
+<p>In plain words: look for inconsistency with the specification, other versions, other products, the user's intent, the law and the product itself.</p>
+
+<h2>Heuristics</h2>
+<p>A heuristic is a fallible rule of thumb. It helps you find problems; it does not guarantee you will, and it is not a rule to follow blindly.</p>
+<div class="grid2">
+<div class="card"><h3>SFDIPOT (product elements)</h3><p>A checklist of what to examine in a product: <strong>S</strong>tructure, <strong>F</strong>unction, <strong>D</strong>ata, <strong>I</strong>nterfaces, <strong>P</strong>latform, <strong>O</strong>perations, <strong>T</strong>ime. Ask a question about each for any feature.</p></div>
+<div class="card"><h3>CRUD</h3><p>Create, Read, Update, Delete: for any entity, try all four, and also what happens if you read after delete or update something that does not exist.</p></div>
+<div class="card"><h3>Goldilocks</h3><p>Try values that are too big, too small and just right. Test the extremes and the normal case.</p></div>
+<div class="card"><h3>Zero-One-Many</h3><p>Zero items, exactly one, and many: empty cart, a single product, thousands.</p></div>
+<div class="card"><h3>RCRCRC (regression focus)</h3><p>What to retest when time is short: <strong>R</strong>ecent changes, <strong>C</strong>ore functions, <strong>R</strong>isky areas, <strong>C</strong>onfiguration-sensitive code, <strong>R</strong>epaired bugs, <strong>C</strong>hronic problem areas. See <a href="regressao.html">regression</a>.</p></div>
+<div class="card"><h3>Boundaries</h3><p>Defects cluster at edges: minimum, maximum, just inside and just outside (see <a href="techniques.html">techniques</a>).</p></div>
+<div class="card"><h3>Tours</h3><p>Guided explorations of a product with a theme, such as a "money tour" (features that bring revenue), a "back-alley tour" (rarely used features) or a "landmark tour" (the main features in sequence).</p></div>
+<div class="card"><h3>Error guessing and checklists</h3><p>Use experience of where bugs hide (empty input, special characters, double clicks, back button) and keep a personal checklist that grows with every escaped bug.</p></div>
+</div>
+<p>For a learning plan on these practices, also see the <a href="principles.html">testing principles</a>.</p>
+
+<h2>Cognitive biases that fool testers</h2>
+<ul>
+<li><strong>Confirmation bias:</strong> designing tests that show the feature works, not that it fails. Counter: deliberately try to disprove it.</li>
+<li><strong>Inattentional blindness:</strong> missing an obvious problem because you are focused on something else (the famous "gorilla" experiment). Counter: change focus, test with a different goal, use a second pair of eyes.</li>
+<li><strong>Anchoring:</strong> over-relying on the first piece of information, such as the developer's explanation or the first bug found. Counter: form your own model before reading the solution.</li>
+<li><strong>"Works on my machine":</strong> assuming your environment represents all. Counter: vary data, accounts, browsers and configuration (see <a href="compatibility.html">compatibility</a>).</li>
+<li><strong>Familiarity:</strong> after weeks with a product, you stop seeing its oddities. Counter: bring in a fresh tester or follow a new-user persona.</li>
+</ul>
+
+<h2>Worked example: test ideas for "file upload"</h2>
+<p>Feature: a profile page lets a user upload a picture (JPG or PNG, up to 5 MB). Using SFDIPOT and FEW HICCUPPS to generate ideas:</p>
+<table>
+<tr><th>Element</th><th>Test idea</th><th>Oracle</th></tr>
+<tr><td>Function</td><td>Upload a valid JPG and PNG; replace; remove</td><td>Claims</td></tr>
+<tr><td>Data</td><td>Exactly 5 MB, 5 MB + 1 byte, 0 bytes, huge file</td><td>Claims, Goldilocks</td></tr>
+<tr><td>Data</td><td>Wrong extension (a .exe renamed .jpg), double extension, uppercase .JPG, no extension</td><td>Purpose, Statutes (security)</td></tr>
+<tr><td>Data</td><td>File name with accents, spaces, emoji, 255+ characters</td><td>World, Familiar problems</td></tr>
+<tr><td>Data</td><td>Image with rotation metadata, transparency, animated GIF, CMYK, very wide image</td><td>User expectations</td></tr>
+<tr><td>Interfaces</td><td>Drag and drop, file chooser, paste, cancel the dialog, upload via API</td><td>Comparable products</td></tr>
+<tr><td>Platform</td><td>Mobile camera, gallery, slow network, different browsers</td><td>World</td></tr>
+<tr><td>Operations</td><td>Cancel mid-upload, lose connection, upload twice, two tabs at once</td><td>Explainability</td></tr>
+<tr><td>Time</td><td>Session expires during upload; uploading a second file before the first ends</td><td>Product</td></tr>
+<tr><td>Structure</td><td>Where is the file stored, is it virus-scanned, is the thumbnail generated</td><td>Statutes, Image</td></tr>
+<tr><td>Zero-One-Many</td><td>No file, one file, many files selected together</td><td>Claims</td></tr>
+</table>
+<p>Notice that most ideas come from asking questions, not from the written requirement. Record them in a <strong>mind map</strong> (branches per element) or a short checklist; both are fast to create and easy to review with the team. Turn the important ones into <a href="test-cases.html">test cases</a> or exploratory charters.</p>
+
+<h2>Questioning skills</h2>
+<p>Testers find problems early by asking good questions during refinement: "What happens if...?", "What is the maximum?", "Who are the users and what do they want?", "How will we know it works?", "What would make you unhappy about this?". Prefer open questions, ask for examples, and challenge ambiguous words ("fast", "secure", "user-friendly"). This is a core part of <a href="soft-skills.html">soft skills</a> for QA.</p>
+
+<h2>Testing and checking</h2>
+<p>James Bach and Michael Bolton, writing within the context-driven community, distinguish <strong>checking</strong> (evaluating a product by applying algorithmic decision rules to specific observations, something a machine can do) from <strong>testing</strong> (a human activity of learning, exploring and evaluating a product, which includes designing the checks, interpreting results and judging value). The distinction does not say checks are bad: automated checks are valuable (see <a href="automatizados.html">automated testing</a>). The point is that a green automated suite does not equal "tested", because it only reports on what someone thought to check. Not every practitioner uses these terms, but the underlying idea is a useful reminder.</p>
+
+<h2>Common mistakes</h2>
+<ul>
+<li>Treating one oracle (the written requirement) as the only truth.</li>
+<li>Using a mnemonic as a ritual and not as a prompt for thinking.</li>
+<li>Testing only the happy path because the specification only describes it.</li>
+<li>Reporting a "bug" without saying which expectation it violates.</li>
+<li>Skipping notes: heuristics work better when you record ideas and learn from escaped bugs.</li>
+</ul>
+
+<h2>Key takeaways</h2>
+<ul>
+<li>An oracle is how you recognise a problem; all oracles are fallible, so use several.</li>
+<li>FEW HICCUPPS lists consistency oracles: familiar problems, explainability, world, history, image, comparable products, claims, user expectations, product, purpose, statutes.</li>
+<li>Heuristics such as SFDIPOT, CRUD, Goldilocks, Zero-One-Many and RCRCRC generate ideas; none is a guarantee.</li>
+<li>Know your biases and counter them on purpose.</li>
+<li>Testing is more than running checks: it is learning and judging.</li>
+</ul>
+<p>Next: <a href="agile-devops-testing.html">testing in Agile &amp; DevOps teams</a>.</p>
+</div>
+
+<div class="pt">
+<h1>Heurísticas, Oráculos de Teste e Pensar como Testador</h1>
+<p>As técnicas de teste dizem como derivar casos; heurísticas e oráculos dizem <em>o que tentar</em> e <em>como reconhecer um problema</em>. Esta página reúne as ferramentas mentais que tornam um testador eficaz quando a especificação está incompleta, o que acontece quase sempre. Muitas dessas ideias vêm da comunidade de testes orientados ao contexto (context-driven) e da tradição do teste exploratório.</p>
+
+<h2>Por que importa para o QA</h2>
+<p>Executar passos e comparar com um resultado esperado é só metade do trabalho. A metade mais difícil é decidir quais passos executar e perceber que algo está errado quando nenhum documento diz isso. Heurísticas ajudam a gerar ideias; oráculos ajudam a julgar resultados. Ambos complementam as <a href="techniques.html">técnicas formais de projeto de testes</a> e são o motor do <a href="exploratorios.html">teste exploratório</a>.</p>
+
+<h2>Oráculos e o problema do oráculo</h2>
+<p>Um <strong>oráculo de teste</strong> é um princípio ou mecanismo pelo qual você reconhece um problema. Dado um comportamento observado, o oráculo responde "isto é aceitável?". O <strong>problema do oráculo</strong> é que nenhum oráculo é completo nem infalível: requisitos podem estar errados ou omissos, um produto comparável também pode estar errado, e suas próprias expectativas podem estar equivocadas. Oráculos são <em>heurísticos</em>: dão indícios fortes, não provas. Um bom testador, portanto, usa vários oráculos e diz qual deles sustenta um relato de bug (veja <a href="bug-report.html">relatos de bug</a>).</p>
+
+<h3>Oráculos comuns (FEW HICCUPPS)</h3>
+<p>FEW HICCUPPS é um mnemônico, em inglês, para um conjunto de oráculos de consistência. O produto deve ser consistente com:</p>
+<table>
+<tr><th>Letra</th><th>Oráculo</th><th>Exemplo</th></tr>
+<tr><td>F</td><td>Problemas familiares (Familiar problems)</td><td>Parece um tipo de bug que você já viu (um clássico erro de um a mais, um envio duplo).</td></tr>
+<tr><td>E</td><td>Explicabilidade (Explainability)</td><td>Você consegue explicar o comportamento a um colega; se não consegue, algo pode estar errado.</td></tr>
+<tr><td>W</td><td>Mundo (World)</td><td>Combina com o funcionamento do mundo real: datas, unidades, moedas, calendários.</td></tr>
+<tr><td>H</td><td>Histórico (History)</td><td>Comporta-se como as versões anteriores, a menos que a mudança seja intencional.</td></tr>
+<tr><td>I</td><td>Imagem (Image)</td><td>Combina com a imagem que a empresa quer passar (texto profissional, marca).</td></tr>
+<tr><td>C</td><td>Produtos comparáveis (Comparable products)</td><td>Produtos parecidos se comportam de modo parecido (a busca de um concorrente, um componente padrão).</td></tr>
+<tr><td>C</td><td>Alegações (Claims)</td><td>Faz o que a documentação, a ajuda, o marketing e os tickets dizem.</td></tr>
+<tr><td>U</td><td>Expectativas do usuário (User expectations)</td><td>Faz o que um usuário razoável esperaria.</td></tr>
+<tr><td>P</td><td>Produto (Product)</td><td>É consistente consigo mesmo: a mesma ação se comporta igual em outras partes do produto.</td></tr>
+<tr><td>P</td><td>Propósito (Purpose)</td><td>Apoia os propósitos para os quais foi construído.</td></tr>
+<tr><td>S</td><td>Normas legais (Statutes)</td><td>Obedece a leis e regulamentos (veja <a href="domains-compliance.html">domínios e conformidade</a>).</td></tr>
+</table>
+<p>Em palavras simples: procure inconsistência com a especificação, com outras versões, com outros produtos, com a intenção do usuário, com a lei e com o próprio produto.</p>
+
+<h2>Heurísticas</h2>
+<p>Uma heurística é uma regra prática falível. Ela ajuda a encontrar problemas; não garante que você vai encontrá-los e não é uma regra a seguir às cegas.</p>
+<div class="grid2">
+<div class="card"><h3>SFDIPOT (elementos do produto)</h3><p>Um checklist do que examinar num produto: <strong>S</strong>tructure (estrutura), <strong>F</strong>unction (função), <strong>D</strong>ata (dados), <strong>I</strong>nterfaces, <strong>P</strong>latform (plataforma), <strong>O</strong>perations (operações), <strong>T</strong>ime (tempo). Faça uma pergunta sobre cada um para qualquer funcionalidade.</p></div>
+<div class="card"><h3>CRUD</h3><p>Create, Read, Update, Delete (criar, ler, atualizar, apagar): para qualquer entidade, tente os quatro, e também o que acontece ao ler depois de apagar ou atualizar algo que não existe.</p></div>
+<div class="card"><h3>Goldilocks (Cachinhos Dourados)</h3><p>Tente valores grandes demais, pequenos demais e na medida certa. Teste os extremos e o caso normal.</p></div>
+<div class="card"><h3>Zero-Um-Muitos</h3><p>Zero itens, exatamente um e muitos: carrinho vazio, um único produto, milhares.</p></div>
+<div class="card"><h3>RCRCRC (foco em regressão)</h3><p>O que retestar quando o tempo é curto: <strong>R</strong>ecent (mudanças recentes), <strong>C</strong>ore (funções centrais), <strong>R</strong>isky (áreas de risco), <strong>C</strong>onfiguration-sensitive (código sensível a configuração), <strong>R</strong>epaired (bugs corrigidos), <strong>C</strong>hronic (áreas problemáticas crônicas). Veja <a href="regressao.html">regressão</a>.</p></div>
+<div class="card"><h3>Limites</h3><p>Defeitos se agrupam nas bordas: mínimo, máximo, logo dentro e logo fora (veja <a href="techniques.html">técnicas</a>).</p></div>
+<div class="card"><h3>Tours (passeios)</h3><p>Explorações guiadas de um produto com um tema, como o "money tour" (funcionalidades que geram receita), o "back-alley tour" (funcionalidades pouco usadas) ou o "landmark tour" (as funcionalidades principais em sequência).</p></div>
+<div class="card"><h3>Error guessing e checklists</h3><p>Use a experiência sobre onde os bugs se escondem (entrada vazia, caracteres especiais, cliques duplos, botão voltar) e mantenha um checklist pessoal que cresce a cada bug que escapou.</p></div>
+</div>
+<p>Para um plano de estudo dessas práticas, veja também os <a href="principles.html">princípios de teste</a>.</p>
+
+<h2>Vieses cognitivos que enganam testadores</h2>
+<ul>
+<li><strong>Viés de confirmação:</strong> desenhar testes que mostram que a funcionalidade funciona, e não que ela falha. Contramedida: tente refutá-la de propósito.</li>
+<li><strong>Cegueira por desatenção:</strong> deixar passar um problema óbvio porque o foco está em outra coisa (o famoso experimento do "gorila"). Contramedida: mude o foco, teste com outro objetivo, peça um segundo par de olhos.</li>
+<li><strong>Ancoragem:</strong> depender demais da primeira informação, como a explicação do desenvolvedor ou o primeiro bug achado. Contramedida: forme seu próprio modelo antes de ler a solução.</li>
+<li><strong>"Funciona na minha máquina":</strong> supor que seu ambiente representa todos. Contramedida: varie dados, contas, navegadores e configuração (veja <a href="compatibility.html">compatibilidade</a>).</li>
+<li><strong>Familiaridade:</strong> depois de semanas com um produto, você deixa de ver suas esquisitices. Contramedida: chame um testador novo ou siga uma persona de usuário iniciante.</li>
+</ul>
+
+<h2>Exemplo prático: ideias de teste para "upload de arquivo"</h2>
+<p>Funcionalidade: a página de perfil permite enviar uma foto (JPG ou PNG, até 5 MB). Usando SFDIPOT e FEW HICCUPPS para gerar ideias:</p>
+<table>
+<tr><th>Elemento</th><th>Ideia de teste</th><th>Oráculo</th></tr>
+<tr><td>Função</td><td>Enviar um JPG e um PNG válidos; substituir; remover</td><td>Alegações</td></tr>
+<tr><td>Dados</td><td>Exatamente 5 MB, 5 MB + 1 byte, 0 byte, arquivo enorme</td><td>Alegações, Goldilocks</td></tr>
+<tr><td>Dados</td><td>Extensão errada (um .exe renomeado para .jpg), extensão dupla, .JPG em maiúsculas, sem extensão</td><td>Propósito, Normas (segurança)</td></tr>
+<tr><td>Dados</td><td>Nome de arquivo com acentos, espaços, emoji, mais de 255 caracteres</td><td>Mundo, Problemas familiares</td></tr>
+<tr><td>Dados</td><td>Imagem com metadados de rotação, transparência, GIF animado, CMYK, imagem muito larga</td><td>Expectativas do usuário</td></tr>
+<tr><td>Interfaces</td><td>Arrastar e soltar, seletor de arquivo, colar, cancelar a janela, enviar via API</td><td>Produtos comparáveis</td></tr>
+<tr><td>Plataforma</td><td>Câmera do celular, galeria, rede lenta, navegadores diferentes</td><td>Mundo</td></tr>
+<tr><td>Operações</td><td>Cancelar no meio do envio, perder a conexão, enviar duas vezes, duas abas ao mesmo tempo</td><td>Explicabilidade</td></tr>
+<tr><td>Tempo</td><td>Sessão expira durante o envio; enviar um segundo arquivo antes de o primeiro terminar</td><td>Produto</td></tr>
+<tr><td>Estrutura</td><td>Onde o arquivo é guardado, se passa por antivírus, se a miniatura é gerada</td><td>Normas, Imagem</td></tr>
+<tr><td>Zero-Um-Muitos</td><td>Nenhum arquivo, um arquivo, vários arquivos selecionados juntos</td><td>Alegações</td></tr>
+</table>
+<p>Note que a maioria das ideias vem de fazer perguntas, não do requisito escrito. Registre-as em um <strong>mapa mental</strong> (ramos por elemento) ou em um checklist curto; ambos são rápidos de criar e fáceis de revisar com o time. Transforme as mais importantes em <a href="test-cases.html">casos de teste</a> ou em missões (charters) exploratórias.</p>
+
+<h2>Habilidade de questionar</h2>
+<p>Testadores encontram problemas cedo fazendo boas perguntas durante o refinamento: "E se...?", "Qual é o máximo?", "Quem são os usuários e o que eles querem?", "Como vamos saber que funciona?", "O que deixaria você insatisfeito nisso?". Prefira perguntas abertas, peça exemplos e questione palavras ambíguas ("rápido", "seguro", "fácil de usar"). Isso é uma parte central das <a href="soft-skills.html">habilidades interpessoais</a> do QA.</p>
+
+<h2>Testar e checar</h2>
+<p>James Bach e Michael Bolton, escrevendo dentro da comunidade context-driven, distinguem <strong>checar</strong> (avaliar um produto aplicando regras de decisão algorítmicas a observações específicas, algo que uma máquina faz) de <strong>testar</strong> (uma atividade humana de aprender, explorar e avaliar um produto, que inclui projetar as checagens, interpretar resultados e julgar o valor). A distinção não diz que checagens são ruins: checagens automatizadas são valiosas (veja <a href="automatizados.html">testes automatizados</a>). O ponto é que uma suíte automatizada verde não equivale a "testado", porque ela só informa sobre o que alguém pensou em checar. Nem todo profissional usa esses termos, mas a ideia por trás é um lembrete útil.</p>
+
+<h2>Erros comuns</h2>
+<ul>
+<li>Tratar um único oráculo (o requisito escrito) como a única verdade.</li>
+<li>Usar um mnemônico como ritual e não como estímulo para pensar.</li>
+<li>Testar só o caminho feliz porque a especificação só descreve esse.</li>
+<li>Relatar um "bug" sem dizer qual expectativa ele viola.</li>
+<li>Não tomar notas: heurísticas funcionam melhor quando você registra ideias e aprende com os bugs que escaparam.</li>
+</ul>
+
+<h2>Pontos-chave</h2>
+<ul>
+<li>Um oráculo é como você reconhece um problema; todos são falíveis, então use vários.</li>
+<li>FEW HICCUPPS lista oráculos de consistência: problemas familiares, explicabilidade, mundo, histórico, imagem, produtos comparáveis, alegações, expectativas do usuário, produto, propósito, normas legais.</li>
+<li>Heurísticas como SFDIPOT, CRUD, Goldilocks, Zero-Um-Muitos e RCRCRC geram ideias; nenhuma é garantia.</li>
+<li>Conheça seus vieses e combata-os de propósito.</li>
+<li>Testar é mais do que executar checagens: é aprender e julgar.</li>
+</ul>
+<p>Próximo: <a href="agile-devops-testing.html">testes em times Ágeis e DevOps</a>.</p>
+</div>
+
+</article></main><footer id="site-footer" class="site-footer"></footer></body></html>

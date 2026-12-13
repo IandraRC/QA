@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Testing in Agile &amp; DevOps teams</title>  <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
+  <meta name="description" content="In Agile and DevOps teams, testing is not a phase that happens after development. It is a continuous activity shared by the whole team, from the first…">
+  <meta name="theme-color" content="#5b3d99">
+  <link rel="canonical" href="https://iandrarc.github.io/QA/agile-devops-testing.html">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Testing in Agile &amp; DevOps teams">
+  <meta property="og:description" content="In Agile and DevOps teams, testing is not a phase that happens after development. It is a continuous activity shared by the whole team, from the first…">
+  <meta property="og:url" content="https://iandrarc.github.io/QA/agile-devops-testing.html">
+  <meta property="og:image" content="https://iandrarc.github.io/QA/social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css"><script src="site.js" defer></script></head><body data-page="agile-devops-testing"><header id="site-header"></header><main id="main"><article class="conteudo">
+
+<div class="en">
+<h1>Testing in Agile &amp; DevOps Teams</h1>
+<p>In Agile and DevOps teams, testing is not a phase that happens after development. It is a continuous activity shared by the whole team, from the first conversation about a story to monitoring in production. This page explains how QA works in that model.</p>
+
+<h2>Why it matters to a QA</h2>
+<p>Most modern QA jobs are in teams that work in sprints or flow, release often and automate delivery. A QA who only "receives builds and tests them" becomes a bottleneck. A QA who helps the team prevent defects, design testable features and build fast feedback is far more valuable. See also <a href="methodology.html">methodology</a> and <a href="roles.html">QA roles</a>.</p>
+
+<h2>Whole-team quality</h2>
+<p>Quality is everyone's responsibility: product owners clarify intent, developers write unit tests and testable code, testers bring a critical view, test strategy and exploration, operations people provide reliable environments and monitoring. The tester is often the one who facilitates the conversation, but does not "own" quality alone.</p>
+
+<h2>The Agile Testing Quadrants</h2>
+<p>The quadrants model, originated by Brian Marick and popularised by Lisa Crispin and Janet Gregory in their book on agile testing, classifies tests by two axes: <em>business-facing vs technology-facing</em> and <em>supporting the team vs critiquing the product</em>. It is a planning aid, not a sequence: quadrants do not have to be done in numeric order.</p>
+<table>
+<tr><th>Quadrant</th><th>Focus</th><th>Examples</th></tr>
+<tr><td>Q1</td><td>Technology-facing, supports the team</td><td>Unit tests, component tests, TDD; mostly automated (<a href="unit-testing.html">unit testing</a>)</td></tr>
+<tr><td>Q2</td><td>Business-facing, supports the team</td><td>Acceptance tests, examples from the story, API and functional tests, prototypes; often automated (<a href="bdd.html">BDD</a>)</td></tr>
+<tr><td>Q3</td><td>Business-facing, critiques the product</td><td>Exploratory testing, usability testing, user acceptance testing, demos; mostly manual (<a href="exploratorios.html">exploratory</a>, <a href="usability.html">usability</a>, <a href="uat-release.html">UAT</a>)</td></tr>
+<tr><td>Q4</td><td>Technology-facing, critiques the product</td><td>Performance, load, security and other quality attributes; tool-supported (<a href="performance.html">performance</a>, <a href="security.html">security</a>)</td></tr>
+</table>
+<p>Use it as a checklist: "Which quadrants have we covered for this feature, and which are we ignoring?" Teams often neglect Q3 and Q4.</p>
+
+<h2>TDD, BDD and ATDD</h2>
+<table>
+<tr><th>Practice</th><th>Driven by</th><th>Who</th><th>Output</th></tr>
+<tr><td>TDD (test-driven development)</td><td>A failing unit test, written before the code</td><td>Developers</td><td>Clean code with unit tests</td></tr>
+<tr><td>ATDD (acceptance test-driven development)</td><td>Acceptance criteria agreed before development</td><td>Business, developers, testers</td><td>Executable or reviewable acceptance tests</td></tr>
+<tr><td>BDD (behaviour-driven development)</td><td>Concrete examples in shared, readable language (Given/When/Then)</td><td>Whole team</td><td>Shared understanding, living documentation</td></tr>
+</table>
+<p>They overlap: all push the thinking about "what does done mean" to the start. See <a href="bdd.html">BDD</a> for syntax and tooling.</p>
+
+<h2>Three amigos, definition of ready and done</h2>
+<p>The <strong>three amigos</strong> meeting (business, development, testing) reviews a story before work starts: clarify the goal, find examples and edge cases, spot risks and missing rules. A tester typically asks the "what if" questions (see <a href="heuristics-oracles.html">heuristics &amp; oracles</a>).</p>
+<div class="grid2">
+<div class="card"><h3>Definition of Ready (with QA items)</h3><p>Acceptance criteria written and testable; examples agreed; test data and environment identified; dependencies known; non-functional needs (performance, accessibility) stated; story small enough to finish in the sprint.</p></div>
+<div class="card"><h3>Definition of Done (with QA items)</h3><p>Code reviewed; unit and API tests passing in the pipeline; acceptance criteria verified; exploratory session done; no open critical bugs; regression suite green; docs and monitoring updated; accepted by the product owner.</p></div>
+</div>
+
+<h2>Testing within a sprint: a day-by-day example</h2>
+<p>A two-week sprint (10 working days) with a tester in the team. This is one possible pattern, adapt it to your context.</p>
+<table>
+<tr><th>Day</th><th>QA activity</th></tr>
+<tr><td>1</td><td>Planning: question stories, estimate testing effort, identify risks. Three amigos for the first stories.</td></tr>
+<tr><td>2-3</td><td>Write examples and acceptance criteria; prepare test data; pair with developers on unit and API tests; test small pieces as soon as they are merged to a branch or test environment.</td></tr>
+<tr><td>4-7</td><td>Continuous: test each story as it becomes available (do not wait for the sprint end); exploratory sessions; add automated checks to the pipeline; report bugs and discuss them in person.</td></tr>
+<tr><td>8</td><td>Stories that are not nearly done are flagged; focus on risk areas; regression run.</td></tr>
+<tr><td>9</td><td>Final exploratory pass, verify fixes, update docs; demo preparation.</td></tr>
+<tr><td>10</td><td>Review/demo, retrospective: what slipped through, what to improve in tests and process.</td></tr>
+</table>
+<p>The aim is that stories finish one by one throughout the sprint, not all on day 9.</p>
+
+<h2>Handling late changes</h2>
+<ul>
+<li>Welcome change, but make impact visible: which tests, data and docs change?</li>
+<li>Use risk-based thinking to retest what matters (<a href="risk-based.html">risk-based testing</a>).</li>
+<li>Keep stories small so change is cheap; split a story rather than rushing it.</li>
+<li>If something cannot be tested properly, say so and let the product owner decide the trade-off. Do not silently lower the bar.</li>
+</ul>
+
+<h2>Shift-left and shift-right</h2>
+<p><strong>Shift-left</strong> means moving quality activities earlier: reviewing requirements (<a href="static-testing.html">static testing</a>), three amigos, unit tests, contract tests, static analysis. <strong>Shift-right</strong> means learning from production: monitoring, logging, canary releases, A/B tests, feature-flag experiments and testing in production safely. It complements, not replaces, pre-release testing. See <a href="observability.html">observability</a>.</p>
+
+<h2>Continuous testing in a pipeline</h2>
+<p>A typical sequence, from fast to slow, so that failures are reported quickly:</p>
+<ol>
+<li>Commit stage: static analysis, unit tests (seconds to a few minutes).</li>
+<li>Build and component/API/contract tests.</li>
+<li>Deploy to a test environment, run smoke tests.</li>
+<li>Selected end-to-end and regression tests, in parallel.</li>
+<li>Non-functional checks (security scans, performance baseline) as scheduled or gated.</li>
+<li>Deploy, post-deploy smoke test, monitor.</li>
+</ol>
+<p>Details in <a href="ci-cd.html">CI/CD</a> and <a href="automation-strategy.html">automation strategy</a>.</p>
+
+<h2>DevOps practices that affect testing</h2>
+<ul>
+<li><strong>"You build it, you run it":</strong> the team that builds a service is responsible for it in production, which raises interest in testability, logging and alerts.</li>
+<li><strong>Trunk-based development:</strong> developers integrate small changes into the main branch frequently, with short-lived branches. It requires fast, trustworthy automated tests and good code review.</li>
+<li><strong>Feature flags:</strong> code can be deployed switched off and enabled gradually. Test both states (on and off) and the transition; remove old flags.</li>
+<li><strong>Canary and blue-green releases:</strong> expose a new version to a small share of traffic or run two environments in parallel, so problems are limited and rollback is quick.</li>
+<li><strong>Release trains:</strong> a fixed schedule of releases; whatever is ready ships, the rest waits for the next train.</li>
+<li><strong>Infrastructure as code and containers:</strong> reproducible environments (<a href="docker-cloud.html">Docker &amp; cloud</a>).</li>
+</ul>
+<p>In larger organisations, frameworks such as SAFe coordinate many Agile teams through shared planning cycles and release trains. For QA, the consequences are usually more dependencies between teams, more integration and end-to-end testing across teams, and more emphasis on contract tests and shared environments. The principles above still apply at team level.</p>
+
+<h2>QA metrics in Agile</h2>
+<p>Prefer metrics that drive improvement over those that rank people: lead time and cycle time, escaped defects, defect age, build and test duration, flaky-test rate, deployment frequency, change failure rate and time to restore service (the last three are commonly used DevOps delivery measures). Avoid "bugs found per tester" and "test cases executed" as goals. See <a href="metrics.html">metrics</a>.</p>
+
+<h2>Common dysfunctions and fixes</h2>
+<table>
+<tr><th>Dysfunction</th><th>Symptom</th><th>Fix</th></tr>
+<tr><td>Mini-waterfall in the sprint</td><td>Developers code for 8 days, testers test on days 9-10</td><td>Smaller stories, test as each story is ready, pair, automate at lower levels</td></tr>
+<tr><td>"Testing" column at the end of the board</td><td>Work piles up waiting for the tester</td><td>Limit work in progress; the team swarms on testing; developers test too</td></tr>
+<tr><td>QA as bottleneck or gatekeeper</td><td>Only QA can approve; releases wait</td><td>Shared Definition of Done; automated checks; QA as coach and risk advisor</td></tr>
+<tr><td>Bugs found late and argued over</td><td>Blame, long bug threads</td><td>Talk early and in person; three amigos; fix and retest quickly</td></tr>
+<tr><td>Automation lagging a sprint behind</td><td>New features never in the suite</td><td>Include automation in the story's Definition of Done</td></tr>
+<tr><td>Ignoring non-functional needs</td><td>Performance or accessibility found in production</td><td>Add them to acceptance criteria and quadrant 4 planning</td></tr>
+</table>
+
+<h2>Key takeaways</h2>
+<ul>
+<li>Quality is a whole-team responsibility; QA helps prevent defects and gives fast, honest information.</li>
+<li>The Agile Testing Quadrants help you balance automated checks, exploration and non-functional testing.</li>
+<li>TDD, ATDD and BDD move the question "what is done?" to the start; three amigos make it a conversation.</li>
+<li>Test inside the sprint, story by story, not after it.</li>
+<li>Shift-left prevents; shift-right learns from production; both are needed.</li>
+<li>Watch for mini-waterfall, a testing column at the end and QA as bottleneck.</li>
+</ul>
+<p>Next: <a href="uat-release.html">UAT &amp; release</a>.</p>
+</div>
+
+<div class="pt">
+<h1>Testes em Times Ágeis e DevOps</h1>
+<p>Em times Ágeis e DevOps, testar não é uma fase que acontece depois do desenvolvimento. É uma atividade contínua, compartilhada por todo o time, desde a primeira conversa sobre uma história até o monitoramento em produção. Esta página explica como o QA atua nesse modelo.</p>
+
+<h2>Por que importa para o QA</h2>
+<p>A maioria das vagas de QA hoje está em times que trabalham em sprints ou em fluxo contínuo, lançam com frequência e automatizam a entrega. Um QA que apenas "recebe builds e testa" vira gargalo. Um QA que ajuda o time a prevenir defeitos, a projetar funcionalidades testáveis e a construir feedback rápido vale muito mais. Veja também <a href="methodology.html">metodologia</a> e <a href="roles.html">papéis de QA</a>.</p>
+
+<h2>Qualidade de responsabilidade do time todo</h2>
+<p>Qualidade é responsabilidade de todos: product owners esclarecem a intenção, desenvolvedores escrevem testes unitários e código testável, testadores trazem o olhar crítico, a estratégia de testes e a exploração, e o pessoal de operações oferece ambientes confiáveis e monitoramento. O testador costuma ser quem facilita a conversa, mas não "é dono" da qualidade sozinho.</p>
+
+<h2>Os Quadrantes de Testes Ágeis</h2>
+<p>O modelo dos quadrantes, criado por Brian Marick e popularizado por Lisa Crispin e Janet Gregory no livro delas sobre testes ágeis, classifica os testes por dois eixos: <em>voltado ao negócio vs voltado à tecnologia</em> e <em>apoia o time vs critica o produto</em>. É uma ajuda de planejamento, não uma sequência: os quadrantes não precisam ser feitos em ordem numérica.</p>
+<table>
+<tr><th>Quadrante</th><th>Foco</th><th>Exemplos</th></tr>
+<tr><td>Q1</td><td>Voltado à tecnologia, apoia o time</td><td>Testes unitários, de componente, TDD; majoritariamente automatizados (<a href="unit-testing.html">testes unitários</a>)</td></tr>
+<tr><td>Q2</td><td>Voltado ao negócio, apoia o time</td><td>Testes de aceitação, exemplos da história, testes funcionais e de API, protótipos; frequentemente automatizados (<a href="bdd.html">BDD</a>)</td></tr>
+<tr><td>Q3</td><td>Voltado ao negócio, critica o produto</td><td>Teste exploratório, de usabilidade, de aceitação do usuário, demonstrações; majoritariamente manuais (<a href="exploratorios.html">exploratório</a>, <a href="usability.html">usabilidade</a>, <a href="uat-release.html">UAT</a>)</td></tr>
+<tr><td>Q4</td><td>Voltado à tecnologia, critica o produto</td><td>Desempenho, carga, segurança e outros atributos de qualidade; apoiados por ferramentas (<a href="performance.html">desempenho</a>, <a href="security.html">segurança</a>)</td></tr>
+</table>
+<p>Use como checklist: "Quais quadrantes cobrimos para esta funcionalidade e quais estamos ignorando?" Os times costumam negligenciar Q3 e Q4.</p>
+
+<h2>TDD, BDD e ATDD</h2>
+<table>
+<tr><th>Prática</th><th>Guiada por</th><th>Quem</th><th>Resultado</th></tr>
+<tr><td>TDD (desenvolvimento guiado por testes)</td><td>Um teste unitário que falha, escrito antes do código</td><td>Desenvolvedores</td><td>Código limpo com testes unitários</td></tr>
+<tr><td>ATDD (desenvolvimento guiado por testes de aceitação)</td><td>Critérios de aceitação combinados antes do desenvolvimento</td><td>Negócio, desenvolvedores, testadores</td><td>Testes de aceitação executáveis ou revisáveis</td></tr>
+<tr><td>BDD (desenvolvimento guiado por comportamento)</td><td>Exemplos concretos em linguagem compartilhada e legível (Dado/Quando/Então)</td><td>Time todo</td><td>Entendimento compartilhado, documentação viva</td></tr>
+</table>
+<p>Elas se sobrepõem: todas levam o pensamento sobre "o que significa pronto" para o início. Veja <a href="bdd.html">BDD</a> para sintaxe e ferramentas.</p>
+
+<h2>Três amigos, definição de pronto para começar e de concluído</h2>
+<p>A reunião dos <strong>três amigos</strong> (negócio, desenvolvimento, teste) revisa uma história antes de o trabalho começar: esclarecer o objetivo, achar exemplos e casos extremos, identificar riscos e regras faltando. O testador costuma fazer as perguntas "e se" (veja <a href="heuristics-oracles.html">heurísticas e oráculos</a>).</p>
+<div class="grid2">
+<div class="card"><h3>Definition of Ready (com itens de QA)</h3><p>Critérios de aceitação escritos e testáveis; exemplos combinados; dados de teste e ambiente identificados; dependências conhecidas; necessidades não funcionais (desempenho, acessibilidade) declaradas; história pequena o bastante para terminar na sprint.</p></div>
+<div class="card"><h3>Definition of Done (com itens de QA)</h3><p>Código revisado; testes unitários e de API passando no pipeline; critérios de aceitação verificados; sessão exploratória feita; nenhum bug crítico aberto; suíte de regressão verde; documentação e monitoramento atualizados; aceito pelo product owner.</p></div>
+</div>
+
+<h2>Testando dentro da sprint: exemplo dia a dia</h2>
+<p>Uma sprint de duas semanas (10 dias úteis) com um testador no time. É um padrão possível; adapte ao seu contexto.</p>
+<table>
+<tr><th>Dia</th><th>Atividade do QA</th></tr>
+<tr><td>1</td><td>Planejamento: questionar as histórias, estimar o esforço de teste, identificar riscos. Três amigos para as primeiras histórias.</td></tr>
+<tr><td>2-3</td><td>Escrever exemplos e critérios de aceitação; preparar dados de teste; fazer par com desenvolvedores em testes unitários e de API; testar pequenas partes assim que forem integradas a uma branch ou ambiente de teste.</td></tr>
+<tr><td>4-7</td><td>Contínuo: testar cada história assim que fica disponível (sem esperar o fim da sprint); sessões exploratórias; adicionar checagens automatizadas ao pipeline; relatar bugs e discuti-los pessoalmente.</td></tr>
+<tr><td>8</td><td>Sinalizar histórias que estão longe de terminar; focar nas áreas de risco; rodar a regressão.</td></tr>
+<tr><td>9</td><td>Passada exploratória final, verificar correções, atualizar documentação; preparar a demonstração.</td></tr>
+<tr><td>10</td><td>Review/demo e retrospectiva: o que escapou, o que melhorar nos testes e no processo.</td></tr>
+</table>
+<p>O objetivo é que as histórias terminem uma a uma ao longo da sprint, e não todas no dia 9.</p>
+
+<h2>Lidando com mudanças tardias</h2>
+<ul>
+<li>Receba bem a mudança, mas torne o impacto visível: quais testes, dados e documentos mudam?</li>
+<li>Use raciocínio baseado em risco para retestar o que importa (<a href="risk-based.html">testes baseados em risco</a>).</li>
+<li>Mantenha histórias pequenas para que a mudança seja barata; divida uma história em vez de apressá-la.</li>
+<li>Se algo não puder ser testado direito, diga isso e deixe o product owner decidir a troca. Não baixe a barra em silêncio.</li>
+</ul>
+
+<h2>Shift-left e shift-right</h2>
+<p><strong>Shift-left</strong> é mover atividades de qualidade para mais cedo: revisar requisitos (<a href="static-testing.html">teste estático</a>), três amigos, testes unitários, testes de contrato, análise estática. <strong>Shift-right</strong> é aprender com a produção: monitoramento, logs, releases canário, testes A/B, experimentos com feature flags e testes em produção feitos com segurança. Complementa, não substitui, o teste antes do lançamento. Veja <a href="observability.html">observabilidade</a>.</p>
+
+<h2>Teste contínuo em um pipeline</h2>
+<p>Uma sequência típica, do rápido ao lento, para que as falhas sejam informadas logo:</p>
+<ol>
+<li>Etapa de commit: análise estática, testes unitários (segundos a poucos minutos).</li>
+<li>Build e testes de componente/API/contrato.</li>
+<li>Deploy em ambiente de teste, execução de testes de smoke.</li>
+<li>Testes end-to-end e de regressão selecionados, em paralelo.</li>
+<li>Verificações não funcionais (varreduras de segurança, linha de base de desempenho) agendadas ou como portão.</li>
+<li>Deploy, smoke test pós-deploy, monitoramento.</li>
+</ol>
+<p>Detalhes em <a href="ci-cd.html">CI/CD</a> e <a href="automation-strategy.html">estratégia de automação</a>.</p>
+
+<h2>Práticas de DevOps que afetam o teste</h2>
+<ul>
+<li><strong>"You build it, you run it" (quem constrói, opera):</strong> o time que constrói um serviço é responsável por ele em produção, o que aumenta o interesse por testabilidade, logs e alertas.</li>
+<li><strong>Desenvolvimento baseado em tronco (trunk-based):</strong> desenvolvedores integram mudanças pequenas na branch principal com frequência, com branches de vida curta. Exige testes automatizados rápidos e confiáveis e boa revisão de código.</li>
+<li><strong>Feature flags:</strong> o código pode ser implantado desligado e habilitado aos poucos. Teste os dois estados (ligado e desligado) e a transição; remova flags antigas.</li>
+<li><strong>Releases canário e blue-green:</strong> expõem a nova versão a uma pequena parcela do tráfego ou mantêm dois ambientes em paralelo, limitando os problemas e tornando o rollback rápido.</li>
+<li><strong>Trens de release:</strong> um calendário fixo de lançamentos; o que está pronto sai, o resto espera o próximo trem.</li>
+<li><strong>Infraestrutura como código e contêineres:</strong> ambientes reprodutíveis (<a href="docker-cloud.html">Docker e nuvem</a>).</li>
+</ul>
+<p>Em organizações maiores, frameworks como o SAFe coordenam muitos times Ágeis por meio de ciclos de planejamento compartilhados e trens de release. Para o QA, as consequências costumam ser mais dependências entre times, mais testes de integração e end-to-end entre times e mais ênfase em testes de contrato e ambientes compartilhados. Os princípios acima continuam valendo no nível do time.</p>
+
+<h2>Métricas de QA em Ágil</h2>
+<p>Prefira métricas que impulsionem melhoria, não que classifiquem pessoas: lead time e cycle time, defeitos escapados, idade dos defeitos, duração do build e dos testes, taxa de testes instáveis, frequência de deploy, taxa de falha nas mudanças e tempo para restaurar o serviço (as três últimas são medidas de entrega DevOps muito usadas). Evite "bugs encontrados por testador" e "casos executados" como meta. Veja <a href="metrics.html">métricas</a>.</p>
+
+<h2>Disfunções comuns e correções</h2>
+<table>
+<tr><th>Disfunção</th><th>Sintoma</th><th>Correção</th></tr>
+<tr><td>Mini-cascata dentro da sprint</td><td>Devs codificam por 8 dias, testadores testam nos dias 9 e 10</td><td>Histórias menores, testar cada história quando fica pronta, trabalhar em par, automatizar em níveis mais baixos</td></tr>
+<tr><td>Coluna "Testing" no fim do quadro</td><td>O trabalho se acumula esperando o testador</td><td>Limitar o trabalho em andamento; o time todo ajuda a testar; devs também testam</td></tr>
+<tr><td>QA como gargalo ou porteiro</td><td>Só o QA pode aprovar; releases esperam</td><td>Definition of Done compartilhada; checagens automatizadas; QA como coach e consultor de risco</td></tr>
+<tr><td>Bugs achados tarde e discutidos em disputa</td><td>Culpa, longas conversas em tickets</td><td>Conversar cedo e pessoalmente; três amigos; corrigir e retestar rápido</td></tr>
+<tr><td>Automação uma sprint atrasada</td><td>Funcionalidades novas nunca entram na suíte</td><td>Incluir a automação na Definition of Done da história</td></tr>
+<tr><td>Ignorar necessidades não funcionais</td><td>Desempenho ou acessibilidade descobertos em produção</td><td>Incluí-los nos critérios de aceitação e no planejamento do quadrante 4</td></tr>
+</table>
+
+<h2>Pontos-chave</h2>
+<ul>
+<li>Qualidade é responsabilidade do time todo; o QA ajuda a prevenir defeitos e dá informação rápida e honesta.</li>
+<li>Os Quadrantes de Testes Ágeis ajudam a equilibrar checagens automatizadas, exploração e testes não funcionais.</li>
+<li>TDD, ATDD e BDD levam a pergunta "o que é pronto?" para o início; os três amigos a tornam uma conversa.</li>
+<li>Teste dentro da sprint, história a história, e não depois dela.</li>
+<li>Shift-left previne; shift-right aprende com a produção; os dois são necessários.</li>
+<li>Cuidado com mini-cascata, coluna de teste no fim e QA como gargalo.</li>
+</ul>
+<p>Próximo: <a href="uat-release.html">UAT e release</a>.</p>
+</div>
+
+</article></main><footer id="site-footer" class="site-footer"></footer></body></html>

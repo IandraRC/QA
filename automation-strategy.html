@@ -1,0 +1,259 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Test automation strategy &amp; framework design</title>  <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
+  <meta name="description" content="Writing a script that clicks through a page is easy. Building an automation suite that is still trusted, fast and cheap to maintain two years later is the…">
+  <meta name="theme-color" content="#5b3d99">
+  <link rel="canonical" href="https://iandrarc.github.io/QA/automation-strategy.html">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Test automation strategy &amp; framework design">
+  <meta property="og:description" content="Writing a script that clicks through a page is easy. Building an automation suite that is still trusted, fast and cheap to maintain two years later is the…">
+  <meta property="og:url" content="https://iandrarc.github.io/QA/automation-strategy.html">
+  <meta property="og:image" content="https://iandrarc.github.io/QA/social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css"><script src="site.js" defer></script></head><body data-page="automation-strategy"><header id="site-header"></header><main id="main"><article class="conteudo">
+
+<div class="en">
+<h1>Test Automation Strategy &amp; Framework Design</h1>
+<p>Writing a script that clicks through a page is easy. Building an automation suite that is still trusted, fast and cheap to maintain two years later is the real job. This page is about the decisions that come before and around the code: what to automate, where in the stack, how to structure the framework and how to keep it healthy.</p>
+
+<h2>Why strategy matters to a QA</h2>
+<p>Most failed automation projects did not fail because of the tool. They failed because the team automated the wrong things, at the wrong level, with no rules for data, flakiness or ownership. A strategy turns "let's automate" into a set of explicit, reviewable choices. See also <a href="automatizados.html">automated testing</a> for the basics and <a href="web-automation.html">web automation</a> for tool usage.</p>
+
+<h2>What and when to automate</h2>
+<table>
+<tr><th>Criterion</th><th>Good candidate</th><th>Poor candidate</th></tr>
+<tr><td>Frequency</td><td>Runs every build or release</td><td>Runs once</td></tr>
+<tr><td>Stability of the feature</td><td>Behaviour is settled</td><td>UI and rules change weekly</td></tr>
+<tr><td>Risk / business impact</td><td>Login, payment, core flows</td><td>Rarely used corner of the product</td></tr>
+<tr><td>Determinism</td><td>Same input gives same output</td><td>Depends on human judgement ("does it look nice?")</td></tr>
+<tr><td>Data volume</td><td>Many combinations (data-driven)</td><td>One-off check</td></tr>
+<tr><td>Manual pain</td><td>Tedious, error-prone, slow</td><td>Quick and easy by hand</td></tr>
+<tr><td>Testability</td><td>Stable locators, API available</td><td>Needs hardware, CAPTCHA, unstable third parties</td></tr>
+</table>
+<p>Do not try to automate everything. Exploratory testing, usability and first-time testing of new features remain human work (see <a href="exploratorios.html">exploratory testing</a>).</p>
+
+<h2>ROI, break-even and a worked example</h2>
+<p>A simple model helps to argue with managers using numbers instead of feelings:</p>
+<pre><code>Break-even runs = build cost / (manual cost per run - automated cost per run)
+ROI            = (savings - total automation cost) / total automation cost</code></pre>
+<p>Illustrative numbers (invented for the example, use your own): a regression of 200 manual cases takes 2 testers x 2 days = 32 hours per release. The team releases 24 times a year, so 768 hours per year. Automating those cases costs 120 hours to build. Each automated run needs about 1 hour of human attention (triage of failures), and maintenance averages 2 hours per release.</p>
+<table>
+<tr><th>Item</th><th>Value</th></tr>
+<tr><td>Manual cost per run</td><td>32 h</td></tr>
+<tr><td>Automated cost per run (triage + maintenance)</td><td>1 h + 2 h = 3 h</td></tr>
+<tr><td>Saving per run</td><td>29 h</td></tr>
+<tr><td>Break-even</td><td>120 / 29 = about 4.1 runs, so the 5th release</td></tr>
+<tr><td>Year-1 saving</td><td>24 x 29 = 696 h, minus 120 h build = 576 h</td></tr>
+<tr><td>Year-1 ROI</td><td>576 / 120 = 4.8 (480%)</td></tr>
+</table>
+<div class="callout"><p><strong>Warning:</strong> the model hides benefits (faster feedback, fewer escaped bugs, testers freed for exploration) and costs (infrastructure, licences, training, flaky-test investigation). Treat the result as an order of magnitude, not a promise.</p></div>
+
+<h2>Pyramid or diamond?</h2>
+<p>The classic test pyramid suggests many fast unit tests, fewer service/API tests and very few end-to-end UI tests. Some teams, especially with thin business logic and many integrations, end up with a "diamond": few unit tests, a thick middle of API/integration tests, few UI tests. Both agree on the principle: <strong>push each check to the lowest level that can detect the problem</strong>, because lower levels are faster, more stable and point to the cause. An inverted pyramid ("ice-cream cone", mostly UI tests) is slow and flaky. See <a href="unit-testing.html">unit testing</a>, <a href="api-testing.html">API testing</a> and <a href="levels.html">test levels</a>.</p>
+
+<h2>Framework layers</h2>
+<div class="grid2">
+<div class="card"><h3>Runner and assertions</h3><p>The engine that discovers, runs and reports tests (Playwright Test, pytest, JUnit, Jest...) and the assertion library. Prefer one runner per language; do not write your own.</p></div>
+<div class="card"><h3>Page objects / Screenplay</h3><p>Hide locators and low-level interactions behind meaningful methods (<code>loginPage.signIn(user)</code>), so a UI change is fixed in one place. Screenplay models actors, tasks and questions for larger suites.</p></div>
+<div class="card"><h3>Fixtures and setup</h3><p>Reusable setup/teardown: authenticated session, created user, clean database state. Prefer API setup over clicking through the UI.</p></div>
+<div class="card"><h3>Data layer</h3><p>Factories and builders that create valid, unique data on demand (see <a href="test-data.html">test data</a>).</p></div>
+<div class="card"><h3>Utilities</h3><p>Helpers for waiting on conditions, API clients, date handling, e-mail inbox access, logging.</p></div>
+<div class="card"><h3>Configuration</h3><p>Base URL, credentials and feature flags per environment (local, staging), read from environment variables, never hard-coded or committed.</p></div>
+<div class="card"><h3>Reporting</h3><p>Readable results with failure screenshots, traces, logs and links to the build. A failure must be diagnosable without re-running.</p></div>
+</div>
+
+<h2>Folder structure example</h2>
+<pre><code>project/
+  tests/
+    smoke/            # tagged @smoke, minutes
+    regression/
+    api/
+  pages/              # page objects
+  fixtures/           # auth, data setup
+  factories/          # test data builders
+  utils/              # helpers, api clients
+  config/             # env.staging.json, env.local.json
+  reports/            # generated, git-ignored
+  playwright.config.ts</code></pre>
+
+<h2>Conventions that scale</h2>
+<ul>
+<li><strong>Naming:</strong> describe behaviour, not implementation: "guest cannot checkout with expired card".</li>
+<li><strong>Tagging:</strong> <code>@smoke</code>, <code>@regression</code>, <code>@critical</code>, <code>@slow</code>, so the pipeline runs the right subset (see <a href="regressao.html">regression</a>).</li>
+<li><strong>Independence:</strong> each test creates its own data and can run alone, in any order, in parallel.</li>
+<li><strong>Idempotency:</strong> running twice gives the same result; clean up or use unique data (for example a timestamp in the e-mail).</li>
+<li><strong>One reason to fail:</strong> a test checks one behaviour, so a red result is meaningful.</li>
+</ul>
+
+<h2>Flaky tests: a policy, not a hope</h2>
+<p>A flaky test passes and fails with no code change. Typical causes: fixed sleeps, shared data, race conditions, unstable environments, time zones. A written policy might say: (1) a flaky test is quarantined (excluded from the blocking gate but still run and reported) within one day; (2) it has an owner and a deadline; (3) after the deadline it is fixed or deleted; (4) automatic retries are allowed only as a diagnostic, never to hide the problem. Track the flaky rate openly.</p>
+
+<h2>Test data, parallelisation and versioning</h2>
+<ul>
+<li><strong>Data:</strong> create via API or factory per test; avoid a shared "golden" user that everyone edits; mask any production data.</li>
+<li><strong>Parallelisation:</strong> only possible if tests are independent. Shard across machines to keep the full run under the team's tolerance (many teams aim for a feedback time of minutes, not hours).</li>
+<li><strong>Versioning:</strong> keep tests in the same repository as the application (or at least branch-aligned), so a change and its tests are reviewed and merged together. Run them in <a href="ci-cd.html">CI/CD</a>.</li>
+<li><strong>Review:</strong> test code gets code review like production code: readability, no duplicated locators, no sleeps, meaningful assertions.</li>
+</ul>
+
+<h2>Maintaining the suite</h2>
+<p>Automation is software and accumulates technical debt. Schedule regular clean-up: delete obsolete tests, merge duplicates, upgrade dependencies, refactor page objects. Useful metrics: total runtime, pass rate, flaky rate, mean time to fix a red build, and coverage of <em>critical flows</em> (not raw line coverage alone). See <a href="metrics.html">metrics</a> and <a href="test-management.html">test management</a>.</p>
+
+<h2>Build vs buy and low-code</h2>
+<p>Open-source frameworks give flexibility and no licence cost but need engineering skill. Commercial platforms and low-code/no-code tools (record-and-playback, visual flow builders, AI-assisted maintenance) lower the entry barrier and can suit teams with few programmers, but may bring vendor lock-in, limited customisation and costs per seat or run. Evaluate with a time-boxed proof of concept on your real application, not on the vendor demo. Whatever you choose, the strategy rules above still apply.</p>
+
+<h2>Common anti-patterns</h2>
+<ul>
+<li>Automating bad manual cases: a confusing, redundant test becomes a confusing, redundant script.</li>
+<li>UI-only automation, ignoring API and unit levels.</li>
+<li><code>sleep(5000)</code> instead of waiting for a condition.</li>
+<li>Shared state between tests and dependence on execution order.</li>
+<li>Giant end-to-end tests with dozens of assertions.</li>
+<li>Locators tied to layout (long XPath) instead of stable attributes or roles.</li>
+<li>Ignoring red builds, or "fixing" them by re-running.</li>
+<li>One person owning all the automation (bus factor of one).</li>
+</ul>
+
+<h2>Maturity roadmap from zero</h2>
+<ol>
+<li><strong>Start small:</strong> pick one tool, automate 5-10 smoke tests on the most critical flow, run them on every build.</li>
+<li><strong>Stabilise:</strong> fix flakiness, add reports, define naming and tags.</li>
+<li><strong>Grow in the right places:</strong> add API tests, then regression for stable critical flows, plus a test for every escaped bug.</li>
+<li><strong>Integrate:</strong> pipeline gates, parallel runs, environment per branch if possible.</li>
+<li><strong>Optimise:</strong> metrics, pruning, shared ownership with developers, visual and non-functional checks.</li>
+</ol>
+
+<h2>Key takeaways</h2>
+<ul>
+<li>Automate what is repetitive, stable, risky and deterministic; keep humans for judgement and discovery.</li>
+<li>Use a simple ROI and break-even model, but treat it as an estimate.</li>
+<li>Test at the lowest level that can catch the problem.</li>
+<li>Layered, independent, data-isolated tests with clear reports survive; shared state and sleeps do not.</li>
+<li>Have a flaky-test policy and treat the suite as code that needs maintenance.</li>
+</ul>
+<p>Next: <a href="compatibility.html">compatibility, cross-browser &amp; visual testing</a>.</p>
+</div>
+
+<div class="pt">
+<h1>Estratégia de Automação de Testes e Design de Framework</h1>
+<p>Escrever um script que clica numa página é fácil. Construir uma suíte de automação que continue confiável, rápida e barata de manter dois anos depois é o trabalho de verdade. Esta página trata das decisões que vêm antes e ao redor do código: o que automatizar, em que camada, como estruturar o framework e como mantê-lo saudável.</p>
+
+<h2>Por que estratégia importa para o QA</h2>
+<p>A maioria dos projetos de automação que fracassam não falha por causa da ferramenta. Falha porque o time automatizou as coisas erradas, no nível errado, sem regras para dados, instabilidade ou responsabilidade. Uma estratégia transforma "vamos automatizar" em escolhas explícitas e revisáveis. Veja também <a href="automatizados.html">testes automatizados</a> para o básico e <a href="web-automation.html">automação web</a> para o uso das ferramentas.</p>
+
+<h2>O que e quando automatizar</h2>
+<table>
+<tr><th>Critério</th><th>Bom candidato</th><th>Candidato ruim</th></tr>
+<tr><td>Frequência</td><td>Roda a cada build ou release</td><td>Roda uma vez</td></tr>
+<tr><td>Estabilidade da funcionalidade</td><td>Comportamento já definido</td><td>Interface e regras mudam toda semana</td></tr>
+<tr><td>Risco / impacto no negócio</td><td>Login, pagamento, fluxos centrais</td><td>Canto raramente usado do produto</td></tr>
+<tr><td>Determinismo</td><td>Mesma entrada, mesma saída</td><td>Depende de julgamento humano ("está bonito?")</td></tr>
+<tr><td>Volume de dados</td><td>Muitas combinações (orientado a dados)</td><td>Verificação única</td></tr>
+<tr><td>Dor manual</td><td>Tediosa, sujeita a erro, lenta</td><td>Rápida e fácil de fazer à mão</td></tr>
+<tr><td>Testabilidade</td><td>Seletores estáveis, API disponível</td><td>Exige hardware, CAPTCHA, terceiros instáveis</td></tr>
+</table>
+<p>Não tente automatizar tudo. Teste exploratório, usabilidade e o primeiro teste de funcionalidades novas continuam sendo trabalho humano (veja <a href="exploratorios.html">testes exploratórios</a>).</p>
+
+<h2>ROI, ponto de equilíbrio e um exemplo prático</h2>
+<p>Um modelo simples ajuda a conversar com gestores usando números em vez de impressões:</p>
+<pre><code>Execuções de equilíbrio = custo de construção / (custo manual por execução - custo automatizado por execução)
+ROI                     = (economia - custo total da automação) / custo total da automação</code></pre>
+<p>Números ilustrativos (inventados para o exemplo, use os seus): uma regressão de 200 casos manuais leva 2 testadores x 2 dias = 32 horas por release. O time faz 24 releases por ano, ou seja, 768 horas por ano. Automatizar esses casos custa 120 horas. Cada execução automatizada precisa de cerca de 1 hora de atenção humana (análise das falhas) e a manutenção custa em média 2 horas por release.</p>
+<table>
+<tr><th>Item</th><th>Valor</th></tr>
+<tr><td>Custo manual por execução</td><td>32 h</td></tr>
+<tr><td>Custo automatizado por execução (análise + manutenção)</td><td>1 h + 2 h = 3 h</td></tr>
+<tr><td>Economia por execução</td><td>29 h</td></tr>
+<tr><td>Ponto de equilíbrio</td><td>120 / 29 = cerca de 4,1 execuções, ou seja, na 5ª release</td></tr>
+<tr><td>Economia no ano 1</td><td>24 x 29 = 696 h, menos 120 h de construção = 576 h</td></tr>
+<tr><td>ROI no ano 1</td><td>576 / 120 = 4,8 (480%)</td></tr>
+</table>
+<div class="callout"><p><strong>Atenção:</strong> o modelo esconde benefícios (feedback mais rápido, menos bugs escapando, testadores livres para explorar) e custos (infraestrutura, licenças, treinamento, investigação de testes instáveis). Trate o resultado como ordem de grandeza, não como promessa.</p></div>
+
+<h2>Pirâmide ou diamante?</h2>
+<p>A pirâmide de testes clássica sugere muitos testes unitários rápidos, menos testes de serviço/API e pouquíssimos testes end-to-end de interface. Alguns times, sobretudo com pouca lógica de negócio e muitas integrações, acabam num "diamante": poucos unitários, um meio grosso de testes de API/integração e poucos de UI. Ambos concordam no princípio: <strong>leve cada verificação para o nível mais baixo capaz de detectar o problema</strong>, porque os níveis baixos são mais rápidos, mais estáveis e apontam a causa. Uma pirâmide invertida ("casquinha de sorvete", quase só testes de UI) é lenta e instável. Veja <a href="unit-testing.html">testes unitários</a>, <a href="api-testing.html">testes de API</a> e <a href="levels.html">níveis de teste</a>.</p>
+
+<h2>Camadas do framework</h2>
+<div class="grid2">
+<div class="card"><h3>Runner e asserções</h3><p>O motor que descobre, executa e reporta os testes (Playwright Test, pytest, JUnit, Jest...) e a biblioteca de asserções. Prefira um runner por linguagem; não escreva o seu.</p></div>
+<div class="card"><h3>Page objects / Screenplay</h3><p>Escondem seletores e interações de baixo nível atrás de métodos com significado (<code>loginPage.signIn(user)</code>), para que uma mudança de interface seja corrigida em um só lugar. O Screenplay modela atores, tarefas e perguntas em suítes maiores.</p></div>
+<div class="card"><h3>Fixtures e preparação</h3><p>Setup/teardown reutilizável: sessão autenticada, usuário criado, estado limpo do banco. Prefira preparar via API em vez de clicar pela interface.</p></div>
+<div class="card"><h3>Camada de dados</h3><p>Factories e builders que criam dados válidos e únicos sob demanda (veja <a href="test-data.html">dados de teste</a>).</p></div>
+<div class="card"><h3>Utilitários</h3><p>Helpers para esperar por condições, clientes de API, tratamento de datas, acesso a caixa de e-mail, logs.</p></div>
+<div class="card"><h3>Configuração</h3><p>URL base, credenciais e feature flags por ambiente (local, homologação), lidos de variáveis de ambiente, nunca fixos no código nem commitados.</p></div>
+<div class="card"><h3>Relatórios</h3><p>Resultados legíveis com capturas de tela, traces, logs e links para o build. Uma falha precisa ser diagnosticável sem rodar de novo.</p></div>
+</div>
+
+<h2>Exemplo de estrutura de pastas</h2>
+<pre><code>project/
+  tests/
+    smoke/            # tagged @smoke, minutos
+    regression/
+    api/
+  pages/              # page objects
+  fixtures/           # auth, preparação de dados
+  factories/          # construtores de dados de teste
+  utils/              # helpers, clientes de API
+  config/             # env.staging.json, env.local.json
+  reports/            # gerado, ignorado pelo git
+  playwright.config.ts</code></pre>
+
+<h2>Convenções que escalam</h2>
+<ul>
+<li><strong>Nomes:</strong> descreva o comportamento, não a implementação: "visitante não consegue finalizar compra com cartão vencido".</li>
+<li><strong>Etiquetas:</strong> <code>@smoke</code>, <code>@regression</code>, <code>@critical</code>, <code>@slow</code>, para o pipeline rodar o subconjunto certo (veja <a href="regressao.html">regressão</a>).</li>
+<li><strong>Independência:</strong> cada teste cria seus próprios dados e roda sozinho, em qualquer ordem, em paralelo.</li>
+<li><strong>Idempotência:</strong> rodar duas vezes dá o mesmo resultado; limpe ou use dados únicos (por exemplo, um timestamp no e-mail).</li>
+<li><strong>Uma razão para falhar:</strong> um teste verifica um comportamento, então um resultado vermelho tem significado.</li>
+</ul>
+
+<h2>Testes instáveis: uma política, não uma esperança</h2>
+<p>Um teste instável (flaky) passa e falha sem mudança de código. Causas típicas: esperas fixas, dados compartilhados, condições de corrida, ambientes instáveis, fusos horários. Uma política escrita pode dizer: (1) o teste instável é colocado em quarentena (fora do portão que bloqueia, mas ainda executado e reportado) em até um dia; (2) tem um responsável e um prazo; (3) vencido o prazo, é consertado ou apagado; (4) retentativas automáticas só valem como diagnóstico, nunca para esconder o problema. Acompanhe a taxa de instabilidade abertamente.</p>
+
+<h2>Dados de teste, paralelização e versionamento</h2>
+<ul>
+<li><strong>Dados:</strong> crie por API ou factory a cada teste; evite um usuário "dourado" compartilhado que todos editam; mascare qualquer dado de produção.</li>
+<li><strong>Paralelização:</strong> só é possível se os testes forem independentes. Distribua em várias máquinas para manter a execução completa dentro da tolerância do time (muitos times buscam feedback em minutos, não em horas).</li>
+<li><strong>Versionamento:</strong> mantenha os testes no mesmo repositório da aplicação (ou ao menos alinhados por branch), para que uma mudança e seus testes sejam revisadas e integradas juntas. Execute-os no <a href="ci-cd.html">CI/CD</a>.</li>
+<li><strong>Revisão:</strong> código de teste passa por code review como o de produção: legibilidade, sem seletores duplicados, sem sleeps, asserções com significado.</li>
+</ul>
+
+<h2>Manutenção da suíte</h2>
+<p>Automação é software e acumula dívida técnica. Agende limpezas regulares: apague testes obsoletos, una duplicados, atualize dependências, refatore page objects. Métricas úteis: tempo total de execução, taxa de aprovação, taxa de instabilidade, tempo médio para consertar um build vermelho e cobertura dos <em>fluxos críticos</em> (não só cobertura de linhas). Veja <a href="metrics.html">métricas</a> e <a href="test-management.html">gestão de testes</a>.</p>
+
+<h2>Construir ou comprar, e low-code</h2>
+<p>Frameworks de código aberto dão flexibilidade e custo zero de licença, mas exigem habilidade de engenharia. Plataformas comerciais e ferramentas low-code/no-code (gravação e reprodução, construtores visuais de fluxo, manutenção assistida por IA) reduzem a barreira de entrada e podem servir a times com poucos programadores, mas podem trazer dependência do fornecedor, pouca customização e custos por usuário ou por execução. Avalie com uma prova de conceito de prazo curto na sua aplicação real, não na demonstração do fornecedor. Seja qual for a escolha, as regras de estratégia acima continuam valendo.</p>
+
+<h2>Antipadrões comuns</h2>
+<ul>
+<li>Automatizar casos manuais ruins: um teste confuso e redundante vira um script confuso e redundante.</li>
+<li>Automação só de interface, ignorando os níveis de API e unitário.</li>
+<li><code>sleep(5000)</code> em vez de esperar por uma condição.</li>
+<li>Estado compartilhado entre testes e dependência da ordem de execução.</li>
+<li>Testes end-to-end gigantes com dezenas de asserções.</li>
+<li>Seletores presos ao layout (XPath longo) em vez de atributos ou papéis estáveis.</li>
+<li>Ignorar builds vermelhos, ou "consertá-los" rodando de novo.</li>
+<li>Uma única pessoa dona de toda a automação (fator de ônibus igual a um).</li>
+</ul>
+
+<h2>Roteiro de maturidade a partir do zero</h2>
+<ol>
+<li><strong>Comece pequeno:</strong> escolha uma ferramenta, automatize 5 a 10 testes de smoke do fluxo mais crítico e rode a cada build.</li>
+<li><strong>Estabilize:</strong> corrija a instabilidade, adicione relatórios, defina nomes e etiquetas.</li>
+<li><strong>Cresça nos lugares certos:</strong> adicione testes de API, depois regressão dos fluxos críticos estáveis, mais um teste para cada bug que escapou.</li>
+<li><strong>Integre:</strong> portões no pipeline, execução paralela, ambiente por branch se possível.</li>
+<li><strong>Otimize:</strong> métricas, poda, responsabilidade compartilhada com os desenvolvedores, verificações visuais e não funcionais.</li>
+</ol>
+
+<h2>Pontos-chave</h2>
+<ul>
+<li>Automatize o que é repetitivo, estável, arriscado e determinístico; deixe o julgamento e a descoberta para as pessoas.</li>
+<li>Use um modelo simples de ROI e ponto de equilíbrio, mas como estimativa.</li>
+<li>Teste no nível mais baixo capaz de pegar o problema.</li>
+<li>Testes em camadas, independentes e com dados isolados, com bons relatórios, sobrevivem; estado compartilhado e sleeps não.</li>
+<li>Tenha uma política para testes instáveis e trate a suíte como código que precisa de manutenção.</li>
+</ul>
+<p>Próximo: <a href="compatibility.html">compatibilidade, cross-browser e testes visuais</a>.</p>
+</div>
+
+</article></main><footer id="site-footer" class="site-footer"></footer></body></html>

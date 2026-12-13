@@ -1,0 +1,261 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Backend testing beyond simple REST</title>  <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
+  <meta name="description" content="Modern backends are not just &quot;request in, response out&quot;. They publish events, call other services, receive webhooks, run scheduled jobs, send emails and…">
+  <meta name="theme-color" content="#5b3d99">
+  <link rel="canonical" href="https://iandrarc.github.io/QA/backend-testing.html">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Backend testing beyond simple REST">
+  <meta property="og:description" content="Modern backends are not just &quot;request in, response out&quot;. They publish events, call other services, receive webhooks, run scheduled jobs, send emails and…">
+  <meta property="og:url" content="https://iandrarc.github.io/QA/backend-testing.html">
+  <meta property="og:image" content="https://iandrarc.github.io/QA/social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css"><script src="site.js" defer></script></head><body data-page="backend-testing"><header id="site-header"></header><main id="main"><article class="conteudo">
+
+<div class="en">
+<h1>Backend Testing Beyond Simple REST</h1>
+<p>Modern backends are not just "request in, response out". They publish events, call other services, receive webhooks, run scheduled jobs, send emails and stream data. Many of the worst production incidents (duplicated charges, lost messages, orders stuck in "processing") live in these invisible paths, and the UI never shows them. This page gives a QA the vocabulary and test ideas to cover them. For plain REST basics see <a href="api-testing.html">API testing</a>.</p>
+
+<h2>Microservices testing strategy</h2>
+<p>With many services, end-to-end tests become slow and fragile. A balanced strategy:</p>
+<ul>
+<li><strong>Unit and component tests</strong> inside each service, with external dependencies replaced by stubs or fakes (see <a href="unit-testing.html">unit testing</a>).</li>
+<li><strong>Contract tests</strong> between consumer and provider so a change in one does not silently break the other (see <a href="contract-testing.html">contract testing</a>).</li>
+<li><strong>Integration tests</strong> with real dependencies (database, broker) in containers (see <a href="docker-cloud.html">Docker and cloud</a>).</li>
+<li>A <strong>few end-to-end tests</strong> for critical business journeys, run in a shared environment.</li>
+<li><strong>Resilience tests</strong>: what happens when a dependency is slow, down, or returns garbage? Check timeouts, retries, circuit breakers and fallbacks.</li>
+<li><strong>Observability</strong> in tests: correlation/trace IDs let you follow one request across services (see <a href="observability.html">observability</a>).</li>
+</ul>
+
+<h2>Asynchronous systems: queues and event streams</h2>
+<p>In asynchronous designs a service puts a message on a broker and returns immediately; another service processes it later. Brokers you will meet: <strong>RabbitMQ</strong> (queues, routing), <strong>Apache Kafka</strong> (distributed log, topics and partitions, consumer groups), <strong>Amazon SQS</strong> (managed queue). They differ in detail, but the testing concerns are shared.</p>
+<table>
+<tr><th>Concept</th><th>Risk</th><th>What to test</th></tr>
+<tr><td>At-least-once delivery</td><td>The same message arrives twice</td><td>Send duplicates; the effect must happen once</td></tr>
+<tr><td>Idempotency</td><td>Double charge, double email, double stock decrement</td><td>Replay the same event/ID; compare database before and after</td></tr>
+<tr><td>Retries</td><td>Retry storms, repeated side effects</td><td>Make the consumer fail; check retry count, backoff, final state</td></tr>
+<tr><td>Dead-letter queue (DLQ)</td><td>Poison messages block or vanish</td><td>Send an invalid message; it must land in the DLQ with a reason, and be reprocessable</td></tr>
+<tr><td>Ordering</td><td>"Cancelled" processed before "Created"</td><td>Publish out of order; check per-key ordering (Kafka orders only inside a partition; SQS standard queues do not guarantee order, FIFO queues do)</td></tr>
+<tr><td>Eventual consistency</td><td>Reading too early shows old data</td><td>Poll with a timeout instead of fixed sleeps; test the UI/API during the delay</td></tr>
+<tr><td>Message schema</td><td>Producer adds/removes a field, consumer breaks</td><td>Schema/contract checks, old and new versions together</td></tr>
+<tr><td>Backpressure / lag</td><td>Consumer slower than producer</td><td>Load test; monitor queue depth or consumer lag</td></tr>
+</table>
+<p><strong>How to test:</strong> publish messages with the broker's management UI or CLI, or from test code; consume and assert on the outcome (database row, outgoing event, API state) using <em>polling with timeout</em> (e.g. wait up to 10 s, check every 200 ms) rather than <code>sleep(5)</code>. Use unique IDs per test so tests do not read each other's messages, and clean up queues.</p>
+
+<h2>Webhooks</h2>
+<p>A webhook is an HTTP call a system makes <em>to you</em> when something happens (payment confirmed, shipment sent). Test: signature verification (HMAC header; reject a wrong or missing signature), idempotency (providers retry, so the same event may arrive several times), out-of-order events, slow processing (answer 2xx fast, work asynchronously), behaviour when your endpoint returns 5xx (provider retries with backoff), and replay protection with timestamps. Tools: a request-catching service such as webhook.site to inspect what is sent, a local tunnel to expose a dev machine, or your own stub server.</p>
+
+<h2>GraphQL</h2>
+<p>One endpoint (usually <code>POST /graphql</code>); the client describes exactly the fields it wants. <strong>Queries</strong> read, <strong>mutations</strong> change data, <strong>subscriptions</strong> stream updates. Errors often come back with HTTP 200 and an <code>errors</code> array, so assert on the body, not only the status.</p>
+<pre><code>query {
+  order(id: "42") {
+    id
+    status
+    customer { name }
+    items { sku quantity price }
+  }
+}
+
+mutation {
+  cancelOrder(id: "42") { id status }
+}</code></pre>
+<ul>
+<li><strong>Introspection</strong> lets clients ask for the schema; useful for exploring and generating tests, but often should be disabled in production (check the policy).</li>
+<li><strong>Over/under-fetching:</strong> verify only requested fields are returned and the needed ones are available in a single call.</li>
+<li><strong>N+1 queries:</strong> a list of 100 orders triggering 100 extra database queries for customers; watch response time and query logs as the list grows.</li>
+<li><strong>Authorization per field/object:</strong> a user may see <code>order.status</code> but not <code>order.customer.email</code>; test with different roles and with IDs of other users.</li>
+<li><strong>Abuse:</strong> deeply nested queries and huge page sizes; check depth/complexity limits and pagination.</li>
+<li><strong>Nullability:</strong> a failing nested field can null out its parent; test partial errors.</li>
+</ul>
+<p>Tools: Postman, Insomnia, the GraphiQL/Apollo explorers, and plain <code>curl</code>.</p>
+
+<h2>gRPC</h2>
+<p>gRPC uses HTTP/2 and <strong>Protocol Buffers</strong> (protobuf): a <code>.proto</code> file defines services, methods and typed messages; data travels in a compact binary format. It supports unary calls and streaming. Testing points: the contract in the <code>.proto</code> (field numbers must never be reused; adding optional fields is backward compatible), status codes (<code>OK</code>, <code>INVALID_ARGUMENT</code>, <code>NOT_FOUND</code>, <code>UNAUTHENTICATED</code>, <code>PERMISSION_DENIED</code>, <code>DEADLINE_EXCEEDED</code>, <code>UNAVAILABLE</code>), deadlines and timeouts, metadata (headers), and streaming behaviour.</p>
+<pre><code>grpcurl -plaintext localhost:50051 list
+grpcurl -plaintext localhost:50051 describe shop.OrderService
+grpcurl -plaintext -d '{"id": "42"}' localhost:50051 shop.OrderService/GetOrder</code></pre>
+<p>Tools by name: grpcurl (command line, needs server reflection or the proto files), Postman (supports gRPC), and gRPC clients in your test language.</p>
+
+<h2>WebSockets and Server-Sent Events</h2>
+<ul>
+<li><strong>WebSocket:</strong> a long-lived two-way connection (chat, live prices, collaborative editing). Test: connection and authentication at handshake, message formats, ordering, reconnect after a dropped network, behaviour with several clients, server restart, idle timeout and heartbeat (ping/pong), large or malformed messages. Tools: browser DevTools (Network, WS filter), Postman, websocat.</li>
+<li><strong>SSE:</strong> one-way server-to-browser stream over HTTP (<code>text/event-stream</code>). Test automatic reconnection and resuming with <code>Last-Event-ID</code>, proxy buffering that delays events, and auth expiry in a long connection. Quick look with <code>curl -N URL</code>.</li>
+</ul>
+
+<h2>Scheduled and batch jobs</h2>
+<p>Jobs run by cron or a scheduler (nightly report, invoice generation, cleanup). A cron expression like <code>0 2 * * *</code> means every day at 02:00, in the scheduler's time zone. Test: the job runs at the right time and zone (including daylight saving where relevant), can be triggered manually for testing, is <strong>idempotent</strong> (running twice does not duplicate), handles zero records, a huge volume, partial failure and restart, does not overlap with its own previous run, and produces alerts and logs on failure. Do not wait for the clock: trigger the job on demand or make time injectable.</p>
+
+<h2>File upload and download</h2>
+<p>Test allowed and blocked types (check the real content, not only the extension), size limits (exactly at, just over), empty file, special characters and very long names, duplicate names, interrupted upload, virus-scan hook if any, and access control on download links (can user B download user A's file by guessing the URL?). For downloads verify <code>Content-Type</code>, <code>Content-Disposition</code>, file integrity (checksum) and large-file behaviour.</p>
+
+<h2>Email and SMS flows</h2>
+<p>Never send test emails to real people. Use a fake SMTP inbox: <strong>Mailpit</strong> or <strong>MailHog</strong> (local, catch all outgoing mail, web UI and API) or a similar hosted test inbox. Check subject, sender, recipients, rendering in HTML and plain text, links (correct environment, token not expired, single-use), encoding of accents, language/localization, unsubscribe, and that the email is sent once. For SMS, use the provider's sandbox/test numbers and check message length and character set. Tests can read the Mailpit/MailHog API to fetch the message and extract the verification link automatically.</p>
+
+<h2>Idempotent endpoints</h2>
+<p>An operation is idempotent if repeating it has the same effect as doing it once. <code>PUT</code> and <code>DELETE</code> should be; <code>POST</code> usually is not, so payment-like APIs accept an <strong>idempotency key</strong> header: same key and same payload returns the original result without a second charge; same key with a different payload should be rejected. Test double-clicks, network retries and concurrent identical requests (race conditions).</p>
+
+<h2>Worked example: order-placed event flow</h2>
+<p>Flow: Checkout service saves the order and publishes <code>OrderPlaced</code>; Payment charges; Inventory reserves stock; Notification sends the confirmation email; failed messages go to a DLQ.</p>
+<table>
+<tr><th>#</th><th>Scenario</th><th>Action</th><th>Expected</th></tr>
+<tr><td>1</td><td>Happy path</td><td>Place a valid order</td><td>One <code>OrderPlaced</code> event; one charge; stock reduced once; one email in Mailpit; order status becomes "confirmed" within the agreed time</td></tr>
+<tr><td>2</td><td>Duplicate event</td><td>Publish the same <code>OrderPlaced</code> (same ID) twice</td><td>Still one charge, one stock reservation, one email</td></tr>
+<tr><td>3</td><td>Consumer crash</td><td>Kill Payment while processing, restart it</td><td>Message redelivered; no lost order, no double charge</td></tr>
+<tr><td>4</td><td>Poison message</td><td>Publish an event with a missing required field</td><td>Rejected after configured retries, lands in DLQ with error reason; others keep flowing</td></tr>
+<tr><td>5</td><td>Out-of-order</td><td>Deliver <code>OrderCancelled</code> before <code>OrderPlaced</code></td><td>Final state consistent (cancelled), no stock leak</td></tr>
+<tr><td>6</td><td>Insufficient stock</td><td>Order more than available</td><td>Compensating action: payment refunded or voided, customer notified, status "failed"</td></tr>
+<tr><td>7</td><td>Dependency down</td><td>Stop the email service</td><td>Order still confirmed; email retried later; no user-facing error</td></tr>
+<tr><td>8</td><td>Eventual consistency</td><td>Read order status right after placing</td><td>Shows "pending" then "confirmed"; UI never shows a wrong final state</td></tr>
+<tr><td>9</td><td>Concurrency</td><td>Two users buy the last unit</td><td>Exactly one succeeds</td></tr>
+<tr><td>10</td><td>Payment webhook</td><td>Send "paid" webhook twice and with a bad signature</td><td>Processed once; bad signature rejected with 401/403</td></tr>
+</table>
+
+<h2>Checklist</h2>
+<ul>
+<li>Is every consumer idempotent? Is there a unique key per event?</li>
+<li>Retry policy with backoff and a limit; a DLQ and a way to reprocess it?</li>
+<li>Ordering guarantees known and tested where they matter?</li>
+<li>Schemas versioned; old and new messages tested together?</li>
+<li>Timeouts, circuit breakers and fallbacks verified?</li>
+<li>Tests poll with timeouts, use unique IDs and clean up?</li>
+<li>Logs and trace IDs allow following one order through all services?</li>
+<li>Time zones, scheduled jobs and manual triggers covered?</li>
+</ul>
+
+<h2>Common mistakes</h2>
+<ul>
+<li>Using fixed sleeps, which make tests slow and flaky.</li>
+<li>Testing only the happy path and never replaying, failing or reordering messages.</li>
+<li>Checking only the HTTP status of the first call and not the final state of the whole flow.</li>
+<li>Sharing queues and inboxes between tests or testers.</li>
+<li>Assuming the broker guarantees exactly-once delivery and ordering without checking its documentation and configuration.</li>
+</ul>
+
+<div class="callout"><p><strong>Key takeaways:</strong> think in flows and final states, not single requests. Assume messages can be duplicated, delayed, reordered and lost, and test idempotency, retries, DLQs and eventual consistency. Cover webhooks, GraphQL, gRPC, streaming, jobs, files and emails with the specific risks of each. Poll instead of sleeping, and use fake inboxes like Mailpit.</p></div>
+<p>Next: <a href="contract-testing.html">contract testing</a>.</p>
+</div>
+
+<div class="pt">
+<h1>Testes de Backend Além do REST Simples</h1>
+<p>Backends modernos não são apenas "requisição entra, resposta sai". Eles publicam eventos, chamam outros serviços, recebem webhooks, rodam tarefas agendadas, enviam e-mails e fazem streaming de dados. Muitos dos piores incidentes em produção (cobrança duplicada, mensagem perdida, pedido preso em "processando") moram nesses caminhos invisíveis, que a interface nunca mostra. Esta página dá ao QA o vocabulário e as ideias de teste para cobri-los. Para o básico de REST veja <a href="api-testing.html">testes de API</a>.</p>
+
+<h2>Estratégia de testes para microsserviços</h2>
+<p>Com muitos serviços, testes de ponta a ponta ficam lentos e frágeis. Uma estratégia equilibrada:</p>
+<ul>
+<li><strong>Testes unitários e de componente</strong> dentro de cada serviço, com dependências externas trocadas por stubs ou fakes (veja <a href="unit-testing.html">testes unitários</a>).</li>
+<li><strong>Testes de contrato</strong> entre consumidor e provedor, para que uma mudança de um lado não quebre o outro em silêncio (veja <a href="contract-testing.html">testes de contrato</a>).</li>
+<li><strong>Testes de integração</strong> com dependências reais (banco, broker) em contêineres (veja <a href="docker-cloud.html">Docker e nuvem</a>).</li>
+<li><strong>Poucos testes ponta a ponta</strong> para as jornadas críticas do negócio, rodando em um ambiente compartilhado.</li>
+<li><strong>Testes de resiliência</strong>: o que acontece quando uma dependência está lenta, fora do ar ou devolve lixo? Verifique timeouts, retentativas, circuit breakers e fallbacks.</li>
+<li><strong>Observabilidade</strong> nos testes: IDs de correlação/trace permitem acompanhar uma requisição por vários serviços (veja <a href="observability.html">observabilidade</a>).</li>
+</ul>
+
+<h2>Sistemas assíncronos: filas e streams de eventos</h2>
+<p>Em desenhos assíncronos, um serviço coloca uma mensagem no broker e retorna na hora; outro serviço a processa depois. Brokers que você vai encontrar: <strong>RabbitMQ</strong> (filas, roteamento), <strong>Apache Kafka</strong> (log distribuído, tópicos e partições, consumer groups), <strong>Amazon SQS</strong> (fila gerenciada). Diferem nos detalhes, mas as preocupações de teste são as mesmas.</p>
+<table>
+<tr><th>Conceito</th><th>Risco</th><th>O que testar</th></tr>
+<tr><td>Entrega at-least-once</td><td>A mesma mensagem chega duas vezes</td><td>Envie duplicatas; o efeito deve acontecer uma só vez</td></tr>
+<tr><td>Idempotência</td><td>Cobrança dupla, e-mail duplo, baixa de estoque dupla</td><td>Reenvie o mesmo evento/ID; compare o banco antes e depois</td></tr>
+<tr><td>Retentativas (retries)</td><td>Tempestade de retentativas, efeitos colaterais repetidos</td><td>Faça o consumidor falhar; verifique número de tentativas, backoff e estado final</td></tr>
+<tr><td>Dead-letter queue (DLQ)</td><td>Mensagens "venenosas" bloqueiam ou somem</td><td>Envie uma mensagem inválida; deve ir para a DLQ com o motivo e poder ser reprocessada</td></tr>
+<tr><td>Ordenação</td><td>"Cancelado" processado antes de "Criado"</td><td>Publique fora de ordem; verifique a ordem por chave (o Kafka ordena apenas dentro de uma partição; filas SQS standard não garantem ordem, as FIFO garantem)</td></tr>
+<tr><td>Consistência eventual</td><td>Ler cedo demais mostra dado antigo</td><td>Faça polling com timeout em vez de sleeps fixos; teste a UI/API durante o atraso</td></tr>
+<tr><td>Schema da mensagem</td><td>Produtor adiciona/remove um campo e o consumidor quebra</td><td>Verificações de schema/contrato, versões antiga e nova juntas</td></tr>
+<tr><td>Backpressure / lag</td><td>Consumidor mais lento que o produtor</td><td>Teste de carga; monitore o tamanho da fila ou o lag do consumidor</td></tr>
+</table>
+<p><strong>Como testar:</strong> publique mensagens pela interface de gerenciamento ou CLI do broker, ou a partir do código de teste; consuma e verifique o resultado (linha no banco, evento de saída, estado da API) usando <em>polling com timeout</em> (por exemplo, esperar até 10 s, checando a cada 200 ms) em vez de <code>sleep(5)</code>. Use IDs únicos por teste para que um teste não leia mensagens de outro, e limpe as filas.</p>
+
+<h2>Webhooks</h2>
+<p>Um webhook é uma chamada HTTP que um sistema faz <em>para você</em> quando algo acontece (pagamento confirmado, envio despachado). Teste: verificação de assinatura (cabeçalho HMAC; rejeite assinatura errada ou ausente), idempotência (provedores reenviam, então o mesmo evento pode chegar várias vezes), eventos fora de ordem, processamento lento (responda 2xx rápido e trabalhe de forma assíncrona), comportamento quando seu endpoint devolve 5xx (o provedor tenta de novo com backoff) e proteção contra replay com timestamps. Ferramentas: um serviço que captura requisições como o webhook.site para inspecionar o que é enviado, um túnel local para expor a máquina de desenvolvimento, ou seu próprio servidor stub.</p>
+
+<h2>GraphQL</h2>
+<p>Um único endpoint (geralmente <code>POST /graphql</code>); o cliente descreve exatamente os campos que quer. <strong>Queries</strong> leem, <strong>mutations</strong> alteram dados, <strong>subscriptions</strong> transmitem atualizações. Erros muitas vezes voltam com HTTP 200 e um array <code>errors</code>, então verifique o corpo, não só o status.</p>
+<pre><code>query {
+  order(id: "42") {
+    id
+    status
+    customer { name }
+    items { sku quantity price }
+  }
+}
+
+mutation {
+  cancelOrder(id: "42") { id status }
+}</code></pre>
+<ul>
+<li><strong>Introspecção</strong> permite aos clientes pedirem o schema; útil para explorar e gerar testes, mas muitas vezes deve ser desativada em produção (confira a política).</li>
+<li><strong>Over/under-fetching:</strong> verifique que só os campos pedidos voltam e que os necessários estão disponíveis numa única chamada.</li>
+<li><strong>Consultas N+1:</strong> uma lista de 100 pedidos que dispara 100 consultas extras ao banco para os clientes; observe o tempo de resposta e os logs de consulta conforme a lista cresce.</li>
+<li><strong>Autorização por campo/objeto:</strong> um usuário pode ver <code>order.status</code> mas não <code>order.customer.email</code>; teste com perfis diferentes e com IDs de outros usuários.</li>
+<li><strong>Abuso:</strong> consultas muito aninhadas e páginas gigantes; verifique limites de profundidade/complexidade e paginação.</li>
+<li><strong>Nulidade:</strong> um campo aninhado que falha pode anular o pai; teste erros parciais.</li>
+</ul>
+<p>Ferramentas: Postman, Insomnia, os exploradores GraphiQL/Apollo e o simples <code>curl</code>.</p>
+
+<h2>gRPC</h2>
+<p>O gRPC usa HTTP/2 e <strong>Protocol Buffers</strong> (protobuf): um arquivo <code>.proto</code> define serviços, métodos e mensagens tipadas; os dados trafegam em formato binário compacto. Suporta chamadas unárias e streaming. Pontos de teste: o contrato no <code>.proto</code> (números de campo nunca devem ser reutilizados; adicionar campos opcionais é compatível com versões anteriores), códigos de status (<code>OK</code>, <code>INVALID_ARGUMENT</code>, <code>NOT_FOUND</code>, <code>UNAUTHENTICATED</code>, <code>PERMISSION_DENIED</code>, <code>DEADLINE_EXCEEDED</code>, <code>UNAVAILABLE</code>), deadlines e timeouts, metadados (cabeçalhos) e comportamento de streaming.</p>
+<pre><code>grpcurl -plaintext localhost:50051 list
+grpcurl -plaintext localhost:50051 describe shop.OrderService
+grpcurl -plaintext -d '{"id": "42"}' localhost:50051 shop.OrderService/GetOrder</code></pre>
+<p>Ferramentas pelo nome: grpcurl (linha de comando, precisa de reflection no servidor ou dos arquivos proto), Postman (suporta gRPC) e clientes gRPC na linguagem dos seus testes.</p>
+
+<h2>WebSockets e Server-Sent Events</h2>
+<ul>
+<li><strong>WebSocket:</strong> conexão bidirecional de longa duração (chat, cotações ao vivo, edição colaborativa). Teste: conexão e autenticação no handshake, formatos de mensagem, ordem, reconexão após queda de rede, comportamento com vários clientes, reinício do servidor, timeout de ociosidade e heartbeat (ping/pong), mensagens grandes ou malformadas. Ferramentas: DevTools do navegador (Network, filtro WS), Postman, websocat.</li>
+<li><strong>SSE:</strong> fluxo unidirecional do servidor para o navegador sobre HTTP (<code>text/event-stream</code>). Teste a reconexão automática e a retomada com <code>Last-Event-ID</code>, buffering de proxies que atrasa eventos e expiração de autenticação numa conexão longa. Olhada rápida com <code>curl -N URL</code>.</li>
+</ul>
+
+<h2>Jobs agendados e em lote</h2>
+<p>Tarefas executadas por cron ou agendador (relatório noturno, geração de faturas, limpeza). Uma expressão cron como <code>0 2 * * *</code> significa todo dia às 02:00, no fuso do agendador. Teste: o job roda na hora e no fuso certos (incluindo horário de verão quando relevante), pode ser disparado manualmente para testes, é <strong>idempotente</strong> (rodar duas vezes não duplica), lida com zero registros, volume enorme, falha parcial e reinício, não se sobrepõe à própria execução anterior e gera alertas e logs na falha. Não espere o relógio: dispare o job sob demanda ou torne o tempo injetável.</p>
+
+<h2>Upload e download de arquivos</h2>
+<p>Teste tipos permitidos e bloqueados (confira o conteúdo real, não só a extensão), limites de tamanho (exatamente no limite e logo acima), arquivo vazio, caracteres especiais e nomes muito longos, nomes duplicados, upload interrompido, gancho de antivírus se houver, e controle de acesso nos links de download (o usuário B baixa o arquivo do usuário A adivinhando a URL?). Em downloads verifique <code>Content-Type</code>, <code>Content-Disposition</code>, integridade do arquivo (checksum) e comportamento com arquivos grandes.</p>
+
+<h2>Fluxos de e-mail e SMS</h2>
+<p>Nunca envie e-mails de teste para pessoas reais. Use uma caixa SMTP falsa: <strong>Mailpit</strong> ou <strong>MailHog</strong> (locais, capturam todo e-mail enviado, com interface web e API) ou uma caixa de teste hospedada semelhante. Confira assunto, remetente, destinatários, renderização em HTML e texto simples, links (ambiente correto, token não expirado, uso único), codificação de acentos, idioma/localização, descadastro, e que o e-mail seja enviado uma única vez. Para SMS, use o sandbox/números de teste do provedor e confira tamanho da mensagem e conjunto de caracteres. Os testes podem ler a API do Mailpit/MailHog para buscar a mensagem e extrair o link de verificação automaticamente.</p>
+
+<h2>Endpoints idempotentes</h2>
+<p>Uma operação é idempotente se repeti-la tem o mesmo efeito de fazê-la uma vez. <code>PUT</code> e <code>DELETE</code> deveriam ser; <code>POST</code> normalmente não é, por isso APIs de pagamento aceitam um cabeçalho de <strong>chave de idempotência</strong>: mesma chave e mesmo payload devolvem o resultado original sem segunda cobrança; mesma chave com payload diferente deve ser rejeitada. Teste duplo clique, retentativas de rede e requisições idênticas concorrentes (condições de corrida).</p>
+
+<h2>Exemplo prático: fluxo do evento pedido-realizado</h2>
+<p>Fluxo: o serviço de Checkout salva o pedido e publica <code>OrderPlaced</code>; Pagamento cobra; Estoque reserva; Notificação envia o e-mail de confirmação; mensagens com falha vão para uma DLQ.</p>
+<table>
+<tr><th>#</th><th>Cenário</th><th>Ação</th><th>Esperado</th></tr>
+<tr><td>1</td><td>Caminho feliz</td><td>Fazer um pedido válido</td><td>Um evento <code>OrderPlaced</code>; uma cobrança; estoque reduzido uma vez; um e-mail no Mailpit; status do pedido vira "confirmado" dentro do prazo combinado</td></tr>
+<tr><td>2</td><td>Evento duplicado</td><td>Publicar o mesmo <code>OrderPlaced</code> (mesmo ID) duas vezes</td><td>Continua uma cobrança, uma reserva de estoque, um e-mail</td></tr>
+<tr><td>3</td><td>Queda do consumidor</td><td>Derrubar o Pagamento durante o processamento e reiniciar</td><td>Mensagem reentregue; sem pedido perdido, sem cobrança dupla</td></tr>
+<tr><td>4</td><td>Mensagem venenosa</td><td>Publicar um evento sem campo obrigatório</td><td>Rejeitada após as retentativas configuradas, vai para a DLQ com o motivo; as demais continuam fluindo</td></tr>
+<tr><td>5</td><td>Fora de ordem</td><td>Entregar <code>OrderCancelled</code> antes de <code>OrderPlaced</code></td><td>Estado final consistente (cancelado), sem vazamento de estoque</td></tr>
+<tr><td>6</td><td>Estoque insuficiente</td><td>Pedir mais do que há disponível</td><td>Ação compensatória: pagamento estornado ou anulado, cliente avisado, status "falhou"</td></tr>
+<tr><td>7</td><td>Dependência fora do ar</td><td>Parar o serviço de e-mail</td><td>Pedido ainda confirmado; e-mail reenviado depois; sem erro para o usuário</td></tr>
+<tr><td>8</td><td>Consistência eventual</td><td>Ler o status do pedido logo após criá-lo</td><td>Mostra "pendente" e depois "confirmado"; a UI nunca mostra um estado final errado</td></tr>
+<tr><td>9</td><td>Concorrência</td><td>Dois usuários compram a última unidade</td><td>Exatamente um consegue</td></tr>
+<tr><td>10</td><td>Webhook de pagamento</td><td>Enviar o webhook "pago" duas vezes e com assinatura inválida</td><td>Processado uma vez; assinatura inválida rejeitada com 401/403</td></tr>
+</table>
+
+<h2>Checklist</h2>
+<ul>
+<li>Todo consumidor é idempotente? Há uma chave única por evento?</li>
+<li>Política de retentativas com backoff e limite; existe uma DLQ e uma forma de reprocessá-la?</li>
+<li>Garantias de ordenação conhecidas e testadas onde importam?</li>
+<li>Schemas versionados; mensagens antigas e novas testadas juntas?</li>
+<li>Timeouts, circuit breakers e fallbacks verificados?</li>
+<li>Os testes fazem polling com timeout, usam IDs únicos e limpam depois?</li>
+<li>Logs e trace IDs permitem seguir um pedido por todos os serviços?</li>
+<li>Fusos horários, jobs agendados e disparo manual cobertos?</li>
+</ul>
+
+<h2>Erros comuns</h2>
+<ul>
+<li>Usar sleeps fixos, que deixam os testes lentos e instáveis.</li>
+<li>Testar só o caminho feliz e nunca reenviar, fazer falhar ou reordenar mensagens.</li>
+<li>Verificar apenas o status HTTP da primeira chamada e não o estado final do fluxo inteiro.</li>
+<li>Compartilhar filas e caixas de e-mail entre testes ou testadores.</li>
+<li>Presumir que o broker garante entrega exactly-once e ordenação sem conferir a documentação e a configuração.</li>
+</ul>
+
+<div class="callout"><p><strong>Pontos-chave:</strong> pense em fluxos e estados finais, não em requisições isoladas. Assuma que mensagens podem ser duplicadas, atrasadas, reordenadas e perdidas, e teste idempotência, retentativas, DLQs e consistência eventual. Cubra webhooks, GraphQL, gRPC, streaming, jobs, arquivos e e-mails com os riscos específicos de cada um. Faça polling em vez de sleep e use caixas falsas como o Mailpit.</p></div>
+<p>Próximo: <a href="contract-testing.html">testes de contrato</a>.</p>
+</div>
+
+</article></main><footer id="site-footer" class="site-footer"></footer></body></html>

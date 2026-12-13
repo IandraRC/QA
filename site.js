@@ -1,4 +1,4 @@
-/* Shared header, language toggle (EN / PT-BR) and "I studied this" checkbox for every page.
+/* Shared header and language toggle (EN / PT-BR) for every page.
    To add a page: create the .html file (copy any page), then add one line in NAV below. */
 const NAV = [
   { id: "home", en: "Home", pt: "Início", href: "index.html" },
@@ -10,6 +10,8 @@ const NAV = [
     { id: "quality-models", en: "Quality models (ISO 25010)", pt: "Modelos de qualidade (ISO 25010)", href: "quality-models.html" },
     { id: "risk-based", en: "Risk-based testing", pt: "Testes baseados em risco", href: "risk-based.html" },
     { id: "static-testing", en: "Static testing & reviews", pt: "Testes estáticos e revisões", href: "static-testing.html" },
+    { id: "agile-devops-testing", en: "Testing in Agile & DevOps", pt: "Testes em times Ágeis e DevOps", href: "agile-devops-testing.html" },
+    { id: "famous-failures", en: "Famous software failures", pt: "Falhas famosas de software", href: "famous-failures.html" },
   ] },
   { id: "tests", en: "Test types", pt: "Tipos de teste", items: [
     { id: "funcionais", en: "Functional tests", pt: "Testes funcionais", href: "funcionais.html" },
@@ -19,9 +21,12 @@ const NAV = [
     { id: "automatizados", en: "Automated testing", pt: "Testes automatizados", href: "automatizados.html" },
     { id: "usability", en: "Usability & UX testing", pt: "Testes de usabilidade e UX", href: "usability.html" },
     { id: "localization", en: "Localization & i18n testing", pt: "Testes de localização e i18n", href: "localization.html" },
+    { id: "compatibility", en: "Compatibility & visual testing", pt: "Testes de compatibilidade e visuais", href: "compatibility.html" },
+    { id: "uat-release", en: "UAT & release testing", pt: "UAT e testes de release", href: "uat-release.html" },
   ] },
   { id: "design", en: "Test design", pt: "Projeto de testes", items: [
     { id: "techniques", en: "Test design techniques", pt: "Técnicas de teste", href: "techniques.html" },
+    { id: "heuristics-oracles", en: "Heuristics & test oracles", pt: "Heurísticas e oráculos de teste", href: "heuristics-oracles.html" },
     { id: "test-cases", en: "Writing test cases", pt: "Escrevendo casos de teste", href: "test-cases.html" },
     { id: "bug-report", en: "Bug reports", pt: "Relatos de bug", href: "bug-report.html" },
     { id: "test-plan", en: "Test plan & strategy", pt: "Plano e estratégia de teste", href: "test-plan.html" },
@@ -29,12 +34,17 @@ const NAV = [
     { id: "metrics", en: "QA metrics & reporting", pt: "Métricas e relatórios de QA", href: "metrics.html" },
   ] },
   { id: "tech", en: "Tools & tech", pt: "Ferramentas e técnica", items: [
+    { id: "web-fundamentals", en: "How the web works", pt: "Como a web funciona", href: "web-fundamentals.html" },
     { id: "api-testing", en: "API testing (HTTP/REST)", pt: "Testes de API (HTTP/REST)", href: "api-testing.html" },
+    { id: "backend-testing", en: "Microservices, queues & GraphQL", pt: "Microsserviços, filas e GraphQL", href: "backend-testing.html" },
+    { id: "data-formats", en: "Data formats & regex", pt: "Formatos de dados e regex", href: "data-formats.html" },
     { id: "sql", en: "SQL for QA", pt: "SQL para QA", href: "sql.html" },
     { id: "git-terminal", en: "Git & terminal", pt: "Git e terminal", href: "git-terminal.html" },
     { id: "devtools", en: "Browser DevTools", pt: "DevTools do navegador", href: "devtools.html" },
     { id: "programming", en: "Programming for QA", pt: "Programação para QA", href: "programming.html" },
+    { id: "unit-testing", en: "Unit testing & TDD", pt: "Testes unitários e TDD", href: "unit-testing.html" },
     { id: "web-automation", en: "Web automation (Playwright/Cypress/Selenium)", pt: "Automação web (Playwright/Cypress/Selenium)", href: "web-automation.html" },
+    { id: "automation-strategy", en: "Automation strategy & frameworks", pt: "Estratégia e frameworks de automação", href: "automation-strategy.html" },
     { id: "bdd", en: "BDD & Gherkin", pt: "BDD e Gherkin", href: "bdd.html" },
     { id: "contract-testing", en: "Contract testing", pt: "Testes de contrato", href: "contract-testing.html" },
     { id: "ci-cd", en: "CI/CD for testers", pt: "CI/CD para testers", href: "ci-cd.html" },
@@ -51,29 +61,32 @@ const NAV = [
     { id: "game", en: "Game QA", pt: "QA de games", href: "game.html" },
     { id: "data-testing", en: "Data / ETL testing", pt: "Testes de dados / ETL", href: "data-testing.html" },
     { id: "ai-testing", en: "Testing AI systems", pt: "Testando sistemas de IA", href: "ai-testing.html" },
+    { id: "domains-compliance", en: "Domains & compliance (LGPD…)", pt: "Domínios e conformidade (LGPD…)", href: "domains-compliance.html" },
   ] },
   { id: "career", en: "Career", pt: "Carreira", items: [
     { id: "roles", en: "QA jobs & career paths", pt: "Vagas e trilhas de carreira em QA", href: "roles.html" },
     { id: "soft-skills", en: "Soft skills & working in a team", pt: "Soft skills e trabalho em equipe", href: "soft-skills.html" },
+    { id: "portfolio-cv", en: "Portfolio, CV & LinkedIn", pt: "Portfólio, currículo e LinkedIn", href: "portfolio-cv.html" },
+    { id: "english-for-qa", en: "English for QA", pt: "Inglês para QA", href: "english-for-qa.html" },
     { id: "certifications", en: "Certifications (ISTQB…)", pt: "Certificações (ISTQB…)", href: "certifications.html" },
     { id: "interview", en: "Interview prep", pt: "Preparação para entrevistas", href: "interview.html" },
     { id: "glossary", en: "Glossary", pt: "Glossário", href: "glossary.html" },
   ] },
   { id: "practice", en: "Practice", pt: "Prática", items: [
     { id: "study-plan", en: "Study plan", pt: "Plano de estudos", href: "study-plan.html" },
+    { id: "cheatsheets", en: "Cheat sheets", pt: "Folhas de consulta rápida", href: "cheatsheets.html" },
     { id: "examples", en: "Examples & templates", pt: "Exemplos e modelos", href: "examples.html" },
     { id: "exercises", en: "Exercises & practice sites", pt: "Exercícios e sites de prática", href: "exercises.html" },
   ] },
 ];
 
 const T = {
-  en: { title: "My QA Learning Journey", studied: "I studied this page", footer: "Built while studying QA", skip: "Skip to content", nav: "Main menu", switch: "Mudar para português", cover: "Illustration of a QA analyst at a laptop, surrounded by icons for bugs, checklists, code, databases and metrics" },
-  pt: { title: "Minha Jornada de Aprendizado em QA", studied: "Já estudei esta página", footer: "Feito durante os estudos de QA", skip: "Pular para o conteúdo", nav: "Menu principal", switch: "Switch to English", cover: "Ilustração de uma analista de QA no notebook, cercada por ícones de bugs, checklists, código, banco de dados e métricas" },
+  en: { title: "My QA Learning Journey", footer: "Built while studying QA", skip: "Skip to content", nav: "Main menu", switch: "Mudar para português", cover: "Illustration of a QA analyst at a laptop, surrounded by icons for bugs, checklists, code, databases and metrics" },
+  pt: { title: "Minha Jornada de Aprendizado em QA", footer: "Feito durante os estudos de QA", skip: "Pular para o conteúdo", nav: "Menu principal", switch: "Switch to English", cover: "Ilustração de uma analista de QA no notebook, cercada por ícones de bugs, checklists, código, banco de dados e métricas" },
 };
 
 const pageId = document.body.dataset.page || "home";
 let lang = localStorage.getItem("qa-lang") || ((navigator.language || "en").toLowerCase().startsWith("pt") ? "pt" : "en");
-const studied = new Set(JSON.parse(localStorage.getItem("qa-studied") || "[]"));
 const flat = () => NAV.flatMap((g) => g.items || [g]);
 const label = (o) => o[lang];
 
@@ -88,7 +101,7 @@ function render() {
   const cur = (i) => (i.id === pageId ? ' aria-current="page"' : "");
   const menu = NAV.map((g) => {
     if (!g.items) return `<li><a href="${g.href}" class="${inGroup(g) ? "active" : ""}"${cur(g)}>${label(g)}</a></li>`;
-    const subs = g.items.map((i) => `<li><a href="${i.href}"${cur(i)}>${studied.has(i.id) ? "✓ " : ""}${label(i)}</a></li>`).join("");
+    const subs = g.items.map((i) => `<li><a href="${i.href}"${cur(i)}>${label(i)}</a></li>`).join("");
     return `<li class="dropdown"><button type="button" class="group-btn ${inGroup(g) ? "active" : ""}" aria-expanded="false" aria-haspopup="true">${label(g)} ▾</button><ul class="submenu">${subs}</ul></li>`;
   }).join("");
   const header = document.getElementById("site-header");
@@ -110,12 +123,6 @@ function render() {
   header.onkeydown = (e) => { if (e.key === "Escape") closeAll(); };
   document.onclick = (e) => { if (!header.contains(e.target)) closeAll(); };
 
-  // "I studied this" checkbox at the end of every content page; studied pages get a ✓ in the menu
-  const box = document.getElementById("studied-box");
-  if (box && here) {
-    box.innerHTML = `<label><input type="checkbox" ${studied.has(pageId) ? "checked" : ""}> ${T[lang].studied}</label>`;
-    box.querySelector("input").onchange = (e) => { e.target.checked ? studied.add(pageId) : studied.delete(pageId); localStorage.setItem("qa-studied", JSON.stringify([...studied])); render(); };
-  }
   const cover = document.getElementById("cover");
   if (cover) cover.alt = T[lang].cover;
   const foot = document.getElementById("site-footer");

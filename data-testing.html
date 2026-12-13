@@ -6,7 +6,7 @@
   <title>Data &amp; ETL testing</title>
     <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
   <meta name="description" content="Companies make decisions from reports and dashboards. If the data behind them is wrong (missing rows, duplicated customers, a currency conversion applied…">
-  <meta name="theme-color" content="#752838">
+  <meta name="theme-color" content="#5b3d99">
   <link rel="canonical" href="https://iandrarc.github.io/QA/data-testing.html">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -249,8 +249,6 @@ WHERE s.status = 1 AND f.status_name &lt;&gt; 'Active';</code></pre>
         <div class="callout"><p><strong>Pontos-chave:</strong> reconcilie contagens e somas, depois verifique valores e regras; teste duplicados, nulos, órfãos e dados incrementais/atrasados; automatize as verificações com dbt, Great Expectations ou Soda; compare sempre os dashboards com a origem.</p></div>
         <p>Próximo: <a href="sql.html">SQL para QA</a>.</p>
       </div>
-
-      <div id="studied-box" class="studied-box"></div>
     </article>
   </main>
   <footer id="site-footer" class="site-footer"></footer>

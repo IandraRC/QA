@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Data formats and text tools for QA</title>  <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
+  <meta name="description" content="Testing is mostly reading and producing data: API payloads, config files, exports, logs, test data. Knowing JSON, XML, YAML and CSV, plus a few text tools…">
+  <meta name="theme-color" content="#5b3d99">
+  <link rel="canonical" href="https://iandrarc.github.io/QA/data-formats.html">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Data formats and text tools for QA">
+  <meta property="og:description" content="Testing is mostly reading and producing data: API payloads, config files, exports, logs, test data. Knowing JSON, XML, YAML and CSV, plus a few text tools…">
+  <meta property="og:url" content="https://iandrarc.github.io/QA/data-formats.html">
+  <meta property="og:image" content="https://iandrarc.github.io/QA/social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css"><script src="site.js" defer></script></head><body data-page="data-formats"><header id="site-header"></header><main id="main"><article class="conteudo">
+
+<div class="en">
+<h1>Data Formats &amp; Text Tools for QA</h1>
+<p>Testing is mostly reading and producing data: API payloads, config files, exports, logs, test data. Knowing JSON, XML, YAML and CSV, plus a few text tools such as regular expressions and <code>jq</code>, saves hours every week and prevents "invisible" bugs (wrong encoding, wrong time zone, a stray comma).</p>
+
+<h2>JSON</h2>
+<p>The default format of web APIs. Rules that cause most errors:</p>
+<ul>
+<li>Keys <strong>must</strong> be strings in double quotes; single quotes are invalid.</li>
+<li>No trailing commas, no comments.</li>
+<li>Value types: string, number, <code>true</code>/<code>false</code>, <code>null</code>, object <code>{}</code>, array <code>[]</code>.</li>
+<li>Numbers have no quotes. <code>"price": "10"</code> (string) and <code>"price": 10</code> (number) are different things; a good API test checks the type.</li>
+<li><code>null</code>, a missing key and an empty string <code>""</code> are three different states.</li>
+</ul>
+<pre><code>{
+  "id": 42,
+  "name": "Maria",
+  "active": true,
+  "address": { "city": "Curitiba", "zip": null },
+  "tags": ["vip", "newsletter"],
+  "orders": [ { "id": 1, "total": 59.9 } ]
+}</code></pre>
+<p>Typical errors: <code>Unexpected token</code> (trailing comma, single quote, unescaped quote or line break inside a string), numbers losing precision (big IDs above 2<sup>53</sup> in JavaScript), and dates sent in different formats.</p>
+
+<h2>XML</h2>
+<p>Still common in SOAP services, banking, invoices and legacy integrations. It has elements, attributes, namespaces and must be well formed (one root, every tag closed and properly nested, special characters escaped: <code>&amp;lt; &amp;gt; &amp;amp;</code>).</p>
+<pre><code>&lt;order id="42"&gt;
+  &lt;customer&gt;Maria&lt;/customer&gt;
+  &lt;item sku="A1" qty="2"/&gt;
+&lt;/order&gt;</code></pre>
+<p>Validate against an XSD schema when one exists. Query with XPath, e.g. <code>//item[@qty&gt;1]</code>.</p>
+
+<h2>YAML</h2>
+<p>Used for configuration (CI pipelines, Docker Compose, Kubernetes, OpenAPI). It is human friendly but whitespace sensitive.</p>
+<pre><code>service:
+  name: checkout
+  replicas: 3
+  env:
+    - LOG_LEVEL=info
+    - FEATURE_X=true</code></pre>
+<ul>
+<li>Indentation uses <strong>spaces</strong>, never tabs; a wrong indentation silently changes the structure.</li>
+<li>Type surprises: in YAML 1.1 parsers <code>no</code>, <code>yes</code>, <code>on</code> can become booleans; <code>1.10</code> becomes the number <code>1.1</code>; <code>012</code> may be read as octal. Quote such values.</li>
+<li>YAML is a superset of JSON for practical purposes, so JSON tools can often help.</li>
+</ul>
+
+<h2>CSV</h2>
+<p>Plain table text, one record per line. Pitfalls testers meet daily:</p>
+<ul>
+<li><strong>Delimiter:</strong> comma, semicolon or tab. Excel in Brazilian Portuguese locales usually uses <code>;</code> because the comma is the decimal separator.</li>
+<li><strong>Quoting:</strong> fields with the delimiter, quotes or line breaks go in double quotes, and a quote inside is doubled: <code>"He said ""hi"""</code>.</li>
+<li><strong>Encoding:</strong> UTF-8 (with or without BOM) vs ISO-8859-1/Windows-1252. Wrong choice produces <code>JosÃ©</code> instead of <code>José</code>. Test names with accents, <code>ç</code>, emoji and non-Latin scripts.</li>
+<li><strong>Leading zeros and long numbers:</strong> opening in Excel turns <code>00123</code> into <code>123</code> and long IDs into scientific notation.</li>
+<li><strong>Line endings</strong> (LF vs CRLF), empty trailing lines, header row present or not.</li>
+</ul>
+
+<h2>Regular expressions</h2>
+<p>A regex describes a text pattern. QAs use them in validation tests, log searches, <code>grep</code>, test assertions and to understand what the developer implemented. Basics: <code>.</code> any character, <code>\d</code> digit, <code>\w</code> word character, <code>\s</code> whitespace, <code>[abc]</code> set, <code>[^abc]</code> negated set, <code>*</code> 0 or more, <code>+</code> 1 or more, <code>?</code> optional, <code>{n,m}</code> repetitions, <code>^</code>/<code>$</code> start/end, <code>( )</code> group, <code>|</code> or.</p>
+<table>
+<tr><th>Purpose</th><th>Pattern</th><th>Note</th></tr>
+<tr><td>Email (loose)</td><td><code>^[^\s@]+@[^\s@]+\.[^\s@]+$</code></td><td>Sanity check only; real validation is sending a confirmation email</td></tr>
+<tr><td>CPF, formatted</td><td><code>^\d{3}\.\d{3}\.\d{3}-\d{2}$</code></td><td>Format only; does not check the verification digits</td></tr>
+<tr><td>CPF, with or without punctuation</td><td><code>^(\d{3}\.?\d{3}\.?\d{3}-?\d{2})$</code></td><td>Format only</td></tr>
+<tr><td>CEP</td><td><code>^\d{5}-?\d{3}$</code></td><td>Accepts 80010-000 and 80010000</td></tr>
+<tr><td>Brazilian phone</td><td><code>^\(?\d{2}\)?\s?9?\d{4}-?\d{4}$</code></td><td>Area code + 8 or 9 digits; loose</td></tr>
+<tr><td>Date ISO</td><td><code>^\d{4}-\d{2}-\d{2}$</code></td><td>Shape only; 2026-02-31 still matches</td></tr>
+<tr><td>Date dd/mm/yyyy</td><td><code>^\d{2}/\d{2}/\d{4}$</code></td><td>Shape only</td></tr>
+<tr><td>Time 24 h</td><td><code>^([01]\d|2[0-3]):[0-5]\d$</code></td><td>00:00 to 23:59</td></tr>
+<tr><td>Positive integer</td><td><code>^[1-9]\d*$</code></td><td>No leading zero</td></tr>
+<tr><td>Money, Brazilian format</td><td><code>^\d{1,3}(\.\d{3})*,\d{2}$</code></td><td>1.234,56</td></tr>
+<tr><td>Hex colour</td><td><code>^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$</code></td><td>#fff or #1a2b3c</td></tr>
+<tr><td>UUID</td><td><code>^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$</code></td><td>Any version</td></tr>
+<tr><td>IPv4 (loose)</td><td><code>^(\d{1,3}\.){3}\d{1,3}$</code></td><td>Does not limit each part to 255</td></tr>
+<tr><td>HTTP(S) URL (loose)</td><td><code>^https?://\S+$</code></td><td>Sanity check</td></tr>
+<tr><td>Password rule</td><td><code>^(?=.*[A-Z])(?=.*\d).{8,}$</code></td><td>Lookaheads: one capital, one digit, 8+ chars</td></tr>
+<tr><td>Trim spaces</td><td><code>^\s+|\s+$</code></td><td>Find leading or trailing spaces</td></tr>
+</table>
+<h3>Greedy vs lazy</h3>
+<p>Quantifiers are <strong>greedy</strong> by default: they match as much as possible. Add <code>?</code> to make them <strong>lazy</strong>.</p>
+<pre><code>Text:   &lt;b&gt;one&lt;/b&gt; and &lt;b&gt;two&lt;/b&gt;
+&lt;b&gt;.+&lt;/b&gt;    matches the WHOLE text (greedy)
+&lt;b&gt;.+?&lt;/b&gt;   matches &lt;b&gt;one&lt;/b&gt; and then &lt;b&gt;two&lt;/b&gt; separately (lazy)</code></pre>
+<h3>Testing regex</h3>
+<p>Use regex101 (choose the right flavour, e.g. JavaScript or Python) and test <strong>both</strong> strings that must match and strings that must not: empty, spaces around, uppercase, accents, very long input. Beware of catastrophic backtracking in nested quantifiers like <code>(a+)+</code>, a real denial-of-service risk. Remember that anchors matter: without <code>^</code> and <code>$</code> an email pattern accepts <code>xx a@b.c yy</code>.</p>
+
+<h2>JSONPath and jq</h2>
+<p><strong>JSONPath</strong> addresses parts of a JSON document; it is used in Postman tests, REST Assured and other tools. <strong><code>jq</code></strong> is a command line processor for JSON.</p>
+<pre><code># JSONPath
+$.orders[0].total
+$.orders[?(@.total &gt; 50)].id
+
+# jq
+jq '.name' user.json
+jq '.orders[] | select(.total &gt; 50) | .id' user.json
+jq '.orders | length' user.json
+jq -S . response.json     # pretty print with sorted keys</code></pre>
+<p>JSONPath filter syntax varies a little between tools, so check your tool's documentation.</p>
+
+<h2>Validating with JSON Schema</h2>
+<p>A JSON Schema describes the expected shape of a payload: types, required fields, ranges, formats. Many API test tools validate responses against it, which catches a field that changed type or disappeared.</p>
+<pre><code>{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["id", "name"],
+  "properties": {
+    "id": { "type": "integer", "minimum": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "email": { "type": "string", "format": "email" }
+  },
+  "additionalProperties": false
+}</code></pre>
+<p>OpenAPI documents reuse this vocabulary, which links to <a href="api-testing.html">API testing</a> and <a href="contract-testing.html">contract testing</a>.</p>
+
+<h2>Diffing files</h2>
+<p>To compare two exports or responses: <code>diff -u old.txt new.txt</code>, <code>git diff --no-index old.txt new.txt</code> (see <a href="git-terminal.html">Git and terminal</a>), or the "Compare" feature of VS Code. For JSON, normalise first (<code>jq -S . a.json &gt; a.sorted.json</code>) so key order does not create noise.</p>
+
+<h2>Base64 and URL encoding</h2>
+<ul>
+<li><strong>Base64</strong> turns bytes into text characters (<code>hello</code> becomes <code>aGVsbG8=</code>). It is an <em>encoding</em>, not encryption: anyone can decode it. Seen in Basic auth headers, JWT parts, file uploads inside JSON.</li>
+<li><strong>URL (percent) encoding</strong> makes characters safe in URLs: space becomes <code>%20</code>, <code>&amp;</code> becomes <code>%26</code>, <code>é</code> becomes <code>%C3%A9</code>. Bugs appear when a value with <code>&amp;</code>, <code>+</code>, <code>#</code> or accents is not encoded (or is encoded twice).</li>
+</ul>
+
+<h2>Dates, timestamps and time zones</h2>
+<ul>
+<li><strong>ISO 8601</strong>: <code>2026-03-08T14:30:00Z</code> (UTC) or <code>2026-03-08T11:30:00-03:00</code> (with offset). Prefer it in APIs.</li>
+<li><strong>Unix timestamp</strong>: seconds (or milliseconds) since 1970-01-01T00:00:00Z. Confusing seconds with milliseconds gives dates in 1970 or in the far future.</li>
+<li>Store in UTC, display in the user's zone. Test around midnight, month and year end, 29 February, and daylight saving changes in countries that use them (Brazil currently does not).</li>
+<li>Ambiguous formats: <code>03/04/2026</code> is 3 April or 4 March depending on locale.</li>
+</ul>
+
+<h2>Tools</h2>
+<p>VS Code (formatting, JSON validation, compare, regex search), Postman (requests, JSONPath-style tests, schema checks), <code>jq</code> (JSON on the command line), regex101 (regex testing and explanation), plus any online JSON/YAML validator only for <em>non-sensitive</em> data: never paste real customer data or secrets into online tools.</p>
+
+<h2>Worked example</h2>
+<p>An export test: the system creates <code>customers.csv</code>. Checks: header names and order; delimiter matches the locale setting; the name "José D'Ávila, Jr." is quoted correctly and keeps accents (UTF-8); CPF <code>00123456789</code> keeps leading zeros as text; dates are ISO or documented; a row count equals the database count; re-importing the file gives the same data (round trip).</p>
+
+<h2>Common mistakes</h2>
+<ul>
+<li>Validating data with an unanchored or over-permissive regex and trusting it as complete validation.</li>
+<li>Opening CSV in Excel, saving, and sending back a corrupted file.</li>
+<li>Comparing JSON as text when only key order differs.</li>
+<li>Ignoring time zones and encoding until production.</li>
+</ul>
+
+<div class="callout"><p><strong>Key takeaways:</strong> know the rules of JSON, XML, YAML and CSV and their typical traps. Learn a dozen regex patterns and test them with positive and negative samples. Use <code>jq</code>/JSONPath to inspect payloads and JSON Schema to validate them. Treat encoding, Base64, URL encoding and time zones as test areas of their own.</p></div>
+<p>Next: <a href="unit-testing.html">unit testing and TDD</a>.</p>
+</div>
+
+<div class="pt">
+<h1>Formatos de Dados e Ferramentas de Texto para QA</h1>
+<p>Testar é, em grande parte, ler e produzir dados: payloads de API, arquivos de configuração, exportações, logs, massa de testes. Conhecer JSON, XML, YAML e CSV, mais algumas ferramentas de texto como expressões regulares e <code>jq</code>, economiza horas toda semana e evita bugs "invisíveis" (codificação errada, fuso horário errado, uma vírgula sobrando).</p>
+
+<h2>JSON</h2>
+<p>O formato padrão das APIs web. Regras que causam a maioria dos erros:</p>
+<ul>
+<li>As chaves <strong>precisam</strong> ser strings entre aspas duplas; aspas simples são inválidas.</li>
+<li>Sem vírgula sobrando no final, sem comentários.</li>
+<li>Tipos de valor: string, número, <code>true</code>/<code>false</code>, <code>null</code>, objeto <code>{}</code>, array <code>[]</code>.</li>
+<li>Números não levam aspas. <code>"price": "10"</code> (string) e <code>"price": 10</code> (número) são coisas diferentes; um bom teste de API verifica o tipo.</li>
+<li><code>null</code>, uma chave ausente e uma string vazia <code>""</code> são três estados diferentes.</li>
+</ul>
+<pre><code>{
+  "id": 42,
+  "name": "Maria",
+  "active": true,
+  "address": { "city": "Curitiba", "zip": null },
+  "tags": ["vip", "newsletter"],
+  "orders": [ { "id": 1, "total": 59.9 } ]
+}</code></pre>
+<p>Erros típicos: <code>Unexpected token</code> (vírgula sobrando, aspas simples, aspas ou quebra de linha sem escape dentro de string), números perdendo precisão (IDs grandes acima de 2<sup>53</sup> em JavaScript) e datas enviadas em formatos diferentes.</p>
+
+<h2>XML</h2>
+<p>Ainda comum em serviços SOAP, bancos, notas fiscais e integrações legadas. Tem elementos, atributos e namespaces e precisa ser bem formado (uma raiz, toda tag fechada e corretamente aninhada, caracteres especiais escapados: <code>&amp;lt; &amp;gt; &amp;amp;</code>).</p>
+<pre><code>&lt;order id="42"&gt;
+  &lt;customer&gt;Maria&lt;/customer&gt;
+  &lt;item sku="A1" qty="2"/&gt;
+&lt;/order&gt;</code></pre>
+<p>Valide contra um schema XSD quando existir. Consulte com XPath, por exemplo <code>//item[@qty&gt;1]</code>.</p>
+
+<h2>YAML</h2>
+<p>Usado em configuração (pipelines de CI, Docker Compose, Kubernetes, OpenAPI). É legível para humanos, mas sensível a espaços.</p>
+<pre><code>service:
+  name: checkout
+  replicas: 3
+  env:
+    - LOG_LEVEL=info
+    - FEATURE_X=true</code></pre>
+<ul>
+<li>A indentação usa <strong>espaços</strong>, nunca tabs; uma indentação errada muda a estrutura sem avisar.</li>
+<li>Surpresas de tipo: em parsers YAML 1.1, <code>no</code>, <code>yes</code>, <code>on</code> podem virar booleanos; <code>1.10</code> vira o número <code>1.1</code>; <code>012</code> pode ser lido como octal. Coloque esses valores entre aspas.</li>
+<li>Na prática o YAML é um superconjunto do JSON, então ferramentas de JSON muitas vezes ajudam.</li>
+</ul>
+
+<h2>CSV</h2>
+<p>Tabela em texto simples, um registro por linha. Armadilhas que testadores enfrentam todo dia:</p>
+<ul>
+<li><strong>Delimitador:</strong> vírgula, ponto e vírgula ou tab. O Excel em português do Brasil costuma usar <code>;</code> porque a vírgula é o separador decimal.</li>
+<li><strong>Aspas:</strong> campos com o delimitador, aspas ou quebras de linha vão entre aspas duplas, e uma aspa interna é duplicada: <code>"He said ""hi"""</code>.</li>
+<li><strong>Codificação:</strong> UTF-8 (com ou sem BOM) vs ISO-8859-1/Windows-1252. A escolha errada produz <code>JosÃ©</code> em vez de <code>José</code>. Teste nomes com acentos, <code>ç</code>, emoji e alfabetos não latinos.</li>
+<li><strong>Zeros à esquerda e números longos:</strong> abrir no Excel transforma <code>00123</code> em <code>123</code> e IDs longos em notação científica.</li>
+<li><strong>Fim de linha</strong> (LF vs CRLF), linhas vazias no final, cabeçalho presente ou não.</li>
+</ul>
+
+<h2>Expressões regulares</h2>
+<p>Uma regex descreve um padrão de texto. QAs usam em testes de validação, buscas em logs, <code>grep</code>, asserções de teste e para entender o que o desenvolvedor implementou. Básico: <code>.</code> qualquer caractere, <code>\d</code> dígito, <code>\w</code> caractere de palavra, <code>\s</code> espaço em branco, <code>[abc]</code> conjunto, <code>[^abc]</code> conjunto negado, <code>*</code> 0 ou mais, <code>+</code> 1 ou mais, <code>?</code> opcional, <code>{n,m}</code> repetições, <code>^</code>/<code>$</code> início/fim, <code>( )</code> grupo, <code>|</code> ou.</p>
+<table>
+<tr><th>Finalidade</th><th>Padrão</th><th>Observação</th></tr>
+<tr><td>E-mail (simples)</td><td><code>^[^\s@]+@[^\s@]+\.[^\s@]+$</code></td><td>Só uma checagem básica; validação de verdade é enviar um e-mail de confirmação</td></tr>
+<tr><td>CPF, formatado</td><td><code>^\d{3}\.\d{3}\.\d{3}-\d{2}$</code></td><td>Só o formato; não confere os dígitos verificadores</td></tr>
+<tr><td>CPF, com ou sem pontuação</td><td><code>^(\d{3}\.?\d{3}\.?\d{3}-?\d{2})$</code></td><td>Só o formato</td></tr>
+<tr><td>CEP</td><td><code>^\d{5}-?\d{3}$</code></td><td>Aceita 80010-000 e 80010000</td></tr>
+<tr><td>Telefone brasileiro</td><td><code>^\(?\d{2}\)?\s?9?\d{4}-?\d{4}$</code></td><td>DDD + 8 ou 9 dígitos; padrão frouxo</td></tr>
+<tr><td>Data ISO</td><td><code>^\d{4}-\d{2}-\d{2}$</code></td><td>Só o formato; 2026-02-31 ainda casa</td></tr>
+<tr><td>Data dd/mm/aaaa</td><td><code>^\d{2}/\d{2}/\d{4}$</code></td><td>Só o formato</td></tr>
+<tr><td>Hora 24 h</td><td><code>^([01]\d|2[0-3]):[0-5]\d$</code></td><td>00:00 a 23:59</td></tr>
+<tr><td>Inteiro positivo</td><td><code>^[1-9]\d*$</code></td><td>Sem zero à esquerda</td></tr>
+<tr><td>Valor em reais, formato brasileiro</td><td><code>^\d{1,3}(\.\d{3})*,\d{2}$</code></td><td>1.234,56</td></tr>
+<tr><td>Cor hexadecimal</td><td><code>^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$</code></td><td>#fff ou #1a2b3c</td></tr>
+<tr><td>UUID</td><td><code>^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$</code></td><td>Qualquer versão</td></tr>
+<tr><td>IPv4 (simples)</td><td><code>^(\d{1,3}\.){3}\d{1,3}$</code></td><td>Não limita cada parte a 255</td></tr>
+<tr><td>URL HTTP(S) (simples)</td><td><code>^https?://\S+$</code></td><td>Checagem básica</td></tr>
+<tr><td>Regra de senha</td><td><code>^(?=.*[A-Z])(?=.*\d).{8,}$</code></td><td>Lookaheads: uma maiúscula, um dígito, 8+ caracteres</td></tr>
+<tr><td>Remover espaços</td><td><code>^\s+|\s+$</code></td><td>Encontra espaços no início ou no fim</td></tr>
+</table>
+<h3>Guloso vs preguiçoso</h3>
+<p>Os quantificadores são <strong>gulosos</strong> (greedy) por padrão: casam o máximo possível. Acrescente <code>?</code> para torná-los <strong>preguiçosos</strong> (lazy).</p>
+<pre><code>Texto:  &lt;b&gt;one&lt;/b&gt; and &lt;b&gt;two&lt;/b&gt;
+&lt;b&gt;.+&lt;/b&gt;    casa o texto INTEIRO (guloso)
+&lt;b&gt;.+?&lt;/b&gt;   casa &lt;b&gt;one&lt;/b&gt; e depois &lt;b&gt;two&lt;/b&gt; separadamente (preguiçoso)</code></pre>
+<h3>Testando regex</h3>
+<p>Use o regex101 (escolha o sabor certo, como JavaScript ou Python) e teste <strong>os dois lados</strong>: textos que devem casar e textos que não devem: vazio, espaços ao redor, maiúsculas, acentos, entrada muito longa. Cuidado com backtracking catastrófico em quantificadores aninhados como <code>(a+)+</code>, um risco real de negação de serviço. Lembre que as âncoras importam: sem <code>^</code> e <code>$</code> um padrão de e-mail aceita <code>xx a@b.c yy</code>.</p>
+
+<h2>JSONPath e jq</h2>
+<p>O <strong>JSONPath</strong> endereça partes de um documento JSON; é usado em testes do Postman, REST Assured e outras ferramentas. O <strong><code>jq</code></strong> é um processador de JSON para a linha de comando.</p>
+<pre><code># JSONPath
+$.orders[0].total
+$.orders[?(@.total &gt; 50)].id
+
+# jq
+jq '.name' user.json
+jq '.orders[] | select(.total &gt; 50) | .id' user.json
+jq '.orders | length' user.json
+jq -S . response.json     # formata com as chaves ordenadas</code></pre>
+<p>A sintaxe de filtro do JSONPath varia um pouco entre ferramentas, então consulte a documentação da sua.</p>
+
+<h2>Validando com JSON Schema</h2>
+<p>Um JSON Schema descreve o formato esperado de um payload: tipos, campos obrigatórios, intervalos, formatos. Muitas ferramentas de teste de API validam respostas contra ele, o que pega um campo que mudou de tipo ou sumiu.</p>
+<pre><code>{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["id", "name"],
+  "properties": {
+    "id": { "type": "integer", "minimum": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "email": { "type": "string", "format": "email" }
+  },
+  "additionalProperties": false
+}</code></pre>
+<p>Documentos OpenAPI reaproveitam esse vocabulário, o que conecta com <a href="api-testing.html">testes de API</a> e <a href="contract-testing.html">testes de contrato</a>.</p>
+
+<h2>Comparando arquivos (diff)</h2>
+<p>Para comparar duas exportações ou respostas: <code>diff -u old.txt new.txt</code>, <code>git diff --no-index old.txt new.txt</code> (veja <a href="git-terminal.html">Git e terminal</a>) ou o recurso "Compare" do VS Code. Para JSON, normalize antes (<code>jq -S . a.json &gt; a.sorted.json</code>) para que a ordem das chaves não gere ruído.</p>
+
+<h2>Base64 e codificação de URL</h2>
+<ul>
+<li><strong>Base64</strong> transforma bytes em caracteres de texto (<code>hello</code> vira <code>aGVsbG8=</code>). É uma <em>codificação</em>, não criptografia: qualquer um decodifica. Aparece em cabeçalhos de Basic auth, partes de JWT, arquivos enviados dentro de JSON.</li>
+<li><strong>Codificação de URL (percent-encoding)</strong> torna caracteres seguros em URLs: espaço vira <code>%20</code>, <code>&amp;</code> vira <code>%26</code>, <code>é</code> vira <code>%C3%A9</code>. Bugs surgem quando um valor com <code>&amp;</code>, <code>+</code>, <code>#</code> ou acentos não é codificado (ou é codificado duas vezes).</li>
+</ul>
+
+<h2>Datas, timestamps e fusos horários</h2>
+<ul>
+<li><strong>ISO 8601</strong>: <code>2026-03-08T14:30:00Z</code> (UTC) ou <code>2026-03-08T11:30:00-03:00</code> (com deslocamento). Prefira em APIs.</li>
+<li><strong>Timestamp Unix</strong>: segundos (ou milissegundos) desde 1970-01-01T00:00:00Z. Confundir segundos com milissegundos gera datas em 1970 ou num futuro distante.</li>
+<li>Guarde em UTC, exiba no fuso do usuário. Teste perto da meia-noite, fim de mês e de ano, 29 de fevereiro e mudanças de horário de verão em países que o usam (o Brasil atualmente não usa).</li>
+<li>Formatos ambíguos: <code>03/04/2026</code> é 3 de abril ou 4 de março, conforme a localidade.</li>
+</ul>
+
+<h2>Ferramentas</h2>
+<p>VS Code (formatação, validação de JSON, comparação, busca com regex), Postman (requisições, testes estilo JSONPath, validação de schema), <code>jq</code> (JSON na linha de comando), regex101 (teste e explicação de regex), além de qualquer validador online de JSON/YAML apenas para dados <em>não sensíveis</em>: nunca cole dados reais de clientes ou segredos em ferramentas online.</p>
+
+<h2>Exemplo prático</h2>
+<p>Um teste de exportação: o sistema gera <code>customers.csv</code>. Verificações: nomes e ordem das colunas no cabeçalho; delimitador compatível com a configuração de idioma; o nome "José D'Ávila, Jr." entre aspas corretamente e com acentos preservados (UTF-8); o CPF <code>00123456789</code> mantém os zeros à esquerda como texto; datas em ISO ou documentadas; a contagem de linhas bate com a do banco; reimportar o arquivo devolve os mesmos dados (ida e volta).</p>
+
+<h2>Erros comuns</h2>
+<ul>
+<li>Validar dados com uma regex sem âncoras ou permissiva demais e confiar nela como validação completa.</li>
+<li>Abrir o CSV no Excel, salvar e devolver um arquivo corrompido.</li>
+<li>Comparar JSON como texto quando só a ordem das chaves difere.</li>
+<li>Ignorar fuso horário e codificação até chegar em produção.</li>
+</ul>
+
+<div class="callout"><p><strong>Pontos-chave:</strong> conheça as regras de JSON, XML, YAML e CSV e suas armadilhas típicas. Aprenda uma dúzia de padrões de regex e teste com exemplos positivos e negativos. Use <code>jq</code>/JSONPath para inspecionar payloads e JSON Schema para validá-los. Trate codificação, Base64, codificação de URL e fusos horários como áreas de teste próprias.</p></div>
+<p>Próximo: <a href="unit-testing.html">testes unitários e TDD</a>.</p>
+</div>
+
+</article></main><footer id="site-footer" class="site-footer"></footer></body></html>

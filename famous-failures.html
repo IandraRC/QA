@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Famous software failures and what QA can learn</title>  <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
+  <meta name="description" content="Software failures make memorable teaching material. They show that bugs are not abstract: they cost lives, money and trust. Each story below is summarised…">
+  <meta name="theme-color" content="#5b3d99">
+  <link rel="canonical" href="https://iandrarc.github.io/QA/famous-failures.html">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Famous software failures and what QA can learn">
+  <meta property="og:description" content="Software failures make memorable teaching material. They show that bugs are not abstract: they cost lives, money and trust. Each story below is summarised…">
+  <meta property="og:url" content="https://iandrarc.github.io/QA/famous-failures.html">
+  <meta property="og:image" content="https://iandrarc.github.io/QA/social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css"><script src="site.js" defer></script></head><body data-page="famous-failures"><header id="site-header"></header><main id="main"><article class="conteudo">
+
+<div class="en">
+<h1>Famous Software Failures &amp; What QA Can Learn</h1>
+<p>Software failures make memorable teaching material. They show that bugs are not abstract: they cost lives, money and trust. Each story below is summarised at a high level; real investigations are long and complex, and the causes are rarely a single mistake. Figures are given only when widely documented, otherwise hedged.</p>
+<div class="callout"><p><strong>Read with care:</strong> "what could have caught it" is hindsight and a learning exercise, not an accusation. Real failures usually combine technical, organisational and human factors.</p></div>
+
+<h2>The stories</h2>
+
+<h3>Therac-25 (1985-1987)</h3>
+<p><strong>What happened:</strong> a radiation therapy machine delivered massive overdoses to several patients; at least six accidents are documented and some patients died. <strong>Root cause category:</strong> concurrency (a race condition in the software), removal of hardware safety interlocks that earlier models had, reuse of older code, weak error messages for operators. <strong>What might have helped:</strong> rigorous concurrency and timing testing, hazard analysis, independent review, keeping hardware safeguards. <strong>Lesson:</strong> in safety-critical systems, never rely on software alone, and take operator reports seriously.</p>
+
+<h3>Ariane 5, flight 501 (1996)</h3>
+<p><strong>What happened:</strong> the rocket veered off course and self-destructed about 40 seconds after launch. <strong>Root cause:</strong> a conversion of a 64-bit floating-point value to a 16-bit integer overflowed in the inertial reference software, which had been reused from Ariane 4 where the values were smaller. Both redundant units ran the same software and failed the same way. <strong>What might have helped:</strong> boundary and range analysis against the new rocket's flight profile, system-level simulation with real trajectory data, requirements review for reused components. <strong>Lesson:</strong> reuse is not free; re-validate assumptions in the new context. Redundancy of identical software does not protect from design faults.</p>
+
+<h3>Mars Climate Orbiter (1999)</h3>
+<p><strong>What happened:</strong> the spacecraft was lost when approaching Mars. <strong>Root cause:</strong> one software component produced thruster data in imperial units (pound-force seconds) while another expected metric (newton-seconds). <strong>What might have helped:</strong> interface contract testing, integration testing with realistic values, explicit units in specifications and in the data itself. <strong>Lesson:</strong> check the interfaces between teams and vendors; the bug lived between components, not inside one.</p>
+
+<h3>Patriot missile, Dhahran (1991)</h3>
+<p><strong>What happened:</strong> a Patriot battery failed to intercept an incoming Scud missile, and soldiers were killed. <strong>Root cause:</strong> accumulated clock error: time was kept in a way that truncated a decimal value, and the error grew the longer the system stayed on (reportedly around 100 hours in this case). <strong>What might have helped:</strong> long-duration (soak) testing, numeric precision analysis. <strong>Lesson:</strong> small errors accumulate over time; test long runs, not only short ones.</p>
+
+<h3>Pentium FDIV bug (1994)</h3>
+<p><strong>What happened:</strong> some Pentium processors returned slightly wrong results for certain floating-point divisions. <strong>Root cause:</strong> missing entries in a lookup table used by the division algorithm. <strong>What might have helped:</strong> more exhaustive verification of tables and of edge-case inputs. <strong>Lesson:</strong> rare does not mean harmless; a defect that few users hit still destroys trust when it is public. Intel ended up replacing affected chips.</p>
+
+<h3>Y2K (around 2000)</h3>
+<p><strong>What happened:</strong> many systems stored years with two digits, so "00" could mean 1900. <strong>Root cause:</strong> an old design shortcut living far longer than expected. Worldwide remediation effort was huge, and most serious failures were avoided. <strong>What might have helped:</strong> date-boundary tests, inventory of date usage. <strong>Lesson:</strong> test dates and times at their boundaries (end of year, leap years, time zones, far future); prevention work can look like "nothing happened".</p>
+
+<h3>Knight Capital (2012)</h3>
+<p><strong>What happened:</strong> in about 45 minutes a trading firm sent a flood of unintended orders and lost a very large amount, widely reported as hundreds of millions of dollars, which threatened the company's survival. <strong>Root cause:</strong> a deployment updated only some servers; an old feature flag was reused for new functionality, so one server ran obsolete code. Manual deployment, no kill switch, slow detection. <strong>What might have helped:</strong> automated and verified deployment, removal of dead code, configuration checks, monitoring and a way to stop quickly. <strong>Lesson:</strong> deployment is part of the product; test and verify it.</p>
+
+<h3>Healthcare.gov launch (2013)</h3>
+<p><strong>What happened:</strong> the US health insurance enrolment website performed badly at launch: errors, slowness, users unable to enrol. <strong>Root cause categories:</strong> many contractors and complex integrations, changing requirements, and testing compressed into the end of the project. <strong>What might have helped:</strong> early and continuous integration testing, realistic load testing, clear ownership. <strong>Lesson:</strong> do not leave integration and performance testing for the last weeks; a hard launch date does not remove risk.</p>
+
+<h3>Heartbleed (2014)</h3>
+<p><strong>What happened:</strong> a vulnerability (CVE-2014-0160) in the OpenSSL library let attackers read chunks of server memory, potentially exposing keys and passwords. <strong>Root cause:</strong> a missing bounds check in the code handling the TLS heartbeat feature. <strong>What might have helped:</strong> negative and fuzz testing, static analysis, security-focused code review. <strong>Lesson:</strong> critical open-source dependencies need care and funding; test malformed input, not only valid input.</p>
+
+<h3>Toyota unintended acceleration (2000s-2010s)</h3>
+<p><strong>What happened:</strong> reports of unintended acceleration led to investigations and lawsuits. <strong>What is known, hedged:</strong> a US agency study with NASA in 2011 reported finding no electronic cause for large unintended accelerations, while mechanical issues such as floor mats and pedals were addressed with recalls; independent experts in a later court case criticised the quality of the firmware code. The topic remains debated. <strong>Lesson (safe to draw):</strong> embedded safety code needs strict standards, static analysis and traceable testing; and how you document and investigate matters as much as the verdict.</p>
+
+<h3>Boeing 737 MAX (2018-2019)</h3>
+<p><strong>What happened:</strong> two fatal crashes led to a worldwide grounding. <strong>Awareness-level summary:</strong> investigations pointed to a flight control function (MCAS) that relied on a single angle-of-attack sensor, plus problems in design assumptions, pilot information and training, and the certification process. It was a system-level and organisational failure rather than a simple coding bug. <strong>Lesson:</strong> test the whole system including failure of sensors, human factors, and what operators are told; independent oversight matters.</p>
+
+<h3>CrowdStrike (July 2024)</h3>
+<p><strong>What happened:</strong> a faulty content update for a security product on Windows crashed a very large number of machines (reported in the millions), disrupting airlines, hospitals and many others. <strong>Root cause:</strong> as publicly explained by the vendor, an update with a problematic content definition caused an out-of-bounds read in the sensor, and the content was rolled out to everyone quickly. <strong>What might have helped:</strong> more validation of the content type, and above all <strong>staged rollout</strong> (canary, rings) with automatic halt on crashes. <strong>Lesson:</strong> configuration and content updates are code too; release gradually, and limit the blast radius.</p>
+
+<h2>Lessons mapped to practices</h2>
+<table>
+<tr><th>Lesson</th><th>Practice</th><th>Seen in</th></tr>
+<tr><td>Values outside expected range</td><td>Boundary value analysis, range checks (<a href="techniques.html">techniques</a>)</td><td>Ariane 5, Y2K</td></tr>
+<tr><td>Units and contracts between components</td><td>Integration and contract testing (<a href="contract-testing.html">contract testing</a>)</td><td>Mars Climate Orbiter</td></tr>
+<tr><td>Behaviour over long time</td><td>Soak and endurance testing (<a href="performance.html">performance</a>)</td><td>Patriot</td></tr>
+<tr><td>Safe deployment</td><td>Automated deploys, canary, feature flags, kill switch (<a href="uat-release.html">release testing</a>, <a href="ci-cd.html">CI/CD</a>)</td><td>Knight Capital, CrowdStrike</td></tr>
+<tr><td>Concurrency and timing</td><td>Race-condition tests, code review, hazard analysis</td><td>Therac-25</td></tr>
+<tr><td>Wrong assumptions in requirements</td><td>Requirements review, static testing (<a href="static-testing.html">static testing</a>)</td><td>Ariane 5, 737 MAX</td></tr>
+<tr><td>Malformed or hostile input</td><td>Negative, fuzz and security testing (<a href="security.html">security</a>)</td><td>Heartbleed</td></tr>
+<tr><td>Load and integration late in project</td><td>Early integration and load testing</td><td>Healthcare.gov</td></tr>
+<tr><td>Exhaustive checking of data tables</td><td>Systematic verification of lookup data</td><td>Pentium FDIV</td></tr>
+</table>
+
+<h2>How to use these stories in an interview or team talk</h2>
+<ul>
+<li><strong>Pick one or two</strong> and tell them in under two minutes: what happened, root cause, what test would have helped, what you do differently because of it.</li>
+<li><strong>Connect to your work:</strong> "At my project we check units at API boundaries because of Mars Climate Orbiter."</li>
+<li><strong>Stay factual:</strong> if you do not remember a number, say "reported as" or leave it out. Interviewers value honesty over drama.</li>
+<li><strong>Avoid blame:</strong> speak about systems and processes, not "stupid engineers".</li>
+<li>In a team talk, end with one concrete action for your own product (for example, add a staged-rollout step).</li>
+</ul>
+
+<h2>Common mistakes when using failure stories</h2>
+<ul>
+<li>Claiming a single cause for a complex failure.</li>
+<li>Quoting exact figures from memory.</li>
+<li>Using hindsight to say "testers were careless".</li>
+<li>Telling the story without a lesson you can apply.</li>
+</ul>
+
+<h2>Key takeaways</h2>
+<ul>
+<li>Most famous failures come from assumptions that were never tested: ranges, units, reuse, deployment state.</li>
+<li>Integration points and deployment are as risky as code.</li>
+<li>Safety-critical systems need layers of protection beyond software.</li>
+<li>Staged rollouts and kill switches limit damage.</li>
+<li>Use these stories to explain why testing matters, with humility and accuracy.</li>
+</ul>
+<p>Next: <a href="portfolio-cv.html">portfolio and CV</a>.</p>
+</div>
+
+<div class="pt">
+<h1>Falhas Famosas de Software e o que o QA Pode Aprender</h1>
+<p>Falhas de software são ótimo material didático. Mostram que bugs não são abstratos: custam vidas, dinheiro e confiança. Cada história abaixo está resumida em alto nível; investigações reais são longas e complexas, e as causas raramente são um erro único. Números só aparecem quando são amplamente documentados; caso contrário, vêm com ressalva.</p>
+<div class="callout"><p><strong>Leia com cuidado:</strong> "o que poderia ter pego" é retrospectiva e exercício de aprendizado, não acusação. Falhas reais costumam combinar fatores técnicos, organizacionais e humanos.</p></div>
+
+<h2>As histórias</h2>
+
+<h3>Therac-25 (1985-1987)</h3>
+<p><strong>O que aconteceu:</strong> uma máquina de radioterapia aplicou overdoses enormes de radiação em vários pacientes; há pelo menos seis acidentes documentados e alguns pacientes morreram. <strong>Categoria da causa:</strong> concorrência (uma condição de corrida no software), remoção de travas de segurança em hardware que os modelos anteriores tinham, reaproveitamento de código antigo e mensagens de erro pobres para os operadores. <strong>O que poderia ter ajudado:</strong> testes rigorosos de concorrência e temporização, análise de perigos, revisão independente, manter as proteções em hardware. <strong>Lição:</strong> em sistemas críticos de segurança, nunca dependa só do software e leve a sério os relatos dos operadores.</p>
+
+<h3>Ariane 5, voo 501 (1996)</h3>
+<p><strong>O que aconteceu:</strong> o foguete saiu da trajetória e se autodestruiu cerca de 40 segundos após o lançamento. <strong>Causa:</strong> a conversão de um valor de ponto flutuante de 64 bits para um inteiro de 16 bits estourou no software de referência inercial, reaproveitado da Ariane 4, onde os valores eram menores. As duas unidades redundantes rodavam o mesmo software e falharam do mesmo jeito. <strong>O que poderia ter ajudado:</strong> análise de limites e faixas com o perfil de voo do novo foguete, simulação em nível de sistema com dados reais de trajetória, revisão de requisitos para componentes reaproveitados. <strong>Lição:</strong> reuso não é de graça; revalide as premissas no novo contexto. Redundância de software idêntico não protege de falhas de projeto.</p>
+
+<h3>Mars Climate Orbiter (1999)</h3>
+<p><strong>O que aconteceu:</strong> a sonda foi perdida ao se aproximar de Marte. <strong>Causa:</strong> um componente de software gerava dados dos propulsores em unidades imperiais (libra-força segundo) enquanto outro esperava unidades métricas (newton-segundo). <strong>O que poderia ter ajudado:</strong> testes de contrato de interface, testes de integração com valores realistas, unidades explícitas nas especificações e nos próprios dados. <strong>Lição:</strong> verifique as interfaces entre times e fornecedores; o bug vivia entre os componentes, não dentro de um deles.</p>
+
+<h3>Míssil Patriot, Dhahran (1991)</h3>
+<p><strong>O que aconteceu:</strong> uma bateria Patriot não interceptou um míssil Scud, e soldados morreram. <strong>Causa:</strong> erro acumulado do relógio: o tempo era mantido de modo que truncava um valor decimal, e o erro crescia quanto mais tempo o sistema ficava ligado (segundo relatos, cerca de 100 horas neste caso). <strong>O que poderia ter ajudado:</strong> testes de longa duração (soak), análise de precisão numérica. <strong>Lição:</strong> pequenos erros se acumulam com o tempo; teste execuções longas, não só curtas.</p>
+
+<h3>Bug FDIV do Pentium (1994)</h3>
+<p><strong>O que aconteceu:</strong> alguns processadores Pentium devolviam resultados levemente errados em certas divisões de ponto flutuante. <strong>Causa:</strong> entradas ausentes em uma tabela de consulta usada pelo algoritmo de divisão. <strong>O que poderia ter ajudado:</strong> verificação mais exaustiva das tabelas e de entradas de borda. <strong>Lição:</strong> raro não significa inofensivo; um defeito que poucos usuários encontram ainda destrói a confiança quando se torna público. A Intel acabou substituindo os chips afetados.</p>
+
+<h3>Y2K (por volta de 2000)</h3>
+<p><strong>O que aconteceu:</strong> muitos sistemas guardavam o ano com dois dígitos, então "00" podia significar 1900. <strong>Causa:</strong> um atalho de projeto antigo que viveu muito mais do que o esperado. O esforço mundial de correção foi enorme e a maioria das falhas graves foi evitada. <strong>O que poderia ter ajudado:</strong> testes de limites de datas, inventário do uso de datas. <strong>Lição:</strong> teste datas e horas nos limites (virada de ano, anos bissextos, fusos horários, futuro distante); o trabalho de prevenção pode parecer "nada aconteceu".</p>
+
+<h3>Knight Capital (2012)</h3>
+<p><strong>O que aconteceu:</strong> em cerca de 45 minutos, uma empresa de negociação enviou uma enxurrada de ordens indesejadas e perdeu uma quantia muito grande, amplamente noticiada como centenas de milhões de dólares, o que ameaçou a sobrevivência da empresa. <strong>Causa:</strong> o deploy atualizou apenas parte dos servidores; uma flag antiga foi reaproveitada para uma nova funcionalidade, e um servidor rodou código obsoleto. Deploy manual, sem botão de emergência, detecção lenta. <strong>O que poderia ter ajudado:</strong> deploy automatizado e verificado, remoção de código morto, verificação de configuração, monitoramento e uma forma de parar rápido. <strong>Lição:</strong> o deploy faz parte do produto; teste e verifique.</p>
+
+<h3>Lançamento do Healthcare.gov (2013)</h3>
+<p><strong>O que aconteceu:</strong> o site americano de inscrição em planos de saúde teve mau desempenho no lançamento: erros, lentidão, usuários sem conseguir se inscrever. <strong>Categorias da causa:</strong> muitos fornecedores e integrações complexas, requisitos mudando e testes comprimidos no fim do projeto. <strong>O que poderia ter ajudado:</strong> testes de integração cedo e contínuos, testes de carga realistas, responsabilidades claras. <strong>Lição:</strong> não deixe integração e performance para as últimas semanas; uma data de lançamento fixa não elimina o risco.</p>
+
+<h3>Heartbleed (2014)</h3>
+<p><strong>O que aconteceu:</strong> uma vulnerabilidade (CVE-2014-0160) na biblioteca OpenSSL permitia que atacantes lessem trechos da memória do servidor, podendo expor chaves e senhas. <strong>Causa:</strong> falta de verificação de limites no código que trata o recurso de heartbeat do TLS. <strong>O que poderia ter ajudado:</strong> testes negativos e de fuzzing, análise estática, revisão de código focada em segurança. <strong>Lição:</strong> dependências open source críticas precisam de cuidado e financiamento; teste entradas malformadas, não só as válidas.</p>
+
+<h3>Aceleração involuntária da Toyota (anos 2000-2010)</h3>
+<p><strong>O que aconteceu:</strong> relatos de aceleração involuntária geraram investigações e processos. <strong>O que se sabe, com ressalva:</strong> um estudo de agência americana com a NASA em 2011 informou não ter encontrado causa eletrônica para acelerações grandes involuntárias, enquanto problemas mecânicos, como tapetes e pedais, foram tratados com recalls; especialistas independentes, em um julgamento posterior, criticaram a qualidade do código do firmware. O assunto continua debatido. <strong>Lição (segura de tirar):</strong> código embarcado crítico exige padrões rígidos, análise estática e testes rastreáveis; e a forma de documentar e investigar importa tanto quanto o veredito.</p>
+
+<h3>Boeing 737 MAX (2018-2019)</h3>
+<p><strong>O que aconteceu:</strong> dois acidentes fatais levaram a uma suspensão mundial de voos. <strong>Resumo em nível de consciência:</strong> as investigações apontaram uma função de controle de voo (MCAS) que dependia de um único sensor de ângulo de ataque, além de problemas em premissas de projeto, informação e treinamento de pilotos e no processo de certificação. Foi uma falha de sistema e de organização, não um simples bug de código. <strong>Lição:</strong> teste o sistema inteiro, incluindo falha de sensores, fatores humanos e o que se informa aos operadores; a supervisão independente importa.</p>
+
+<h3>CrowdStrike (julho de 2024)</h3>
+<p><strong>O que aconteceu:</strong> uma atualização de conteúdo defeituosa de um produto de segurança no Windows derrubou um número enorme de máquinas (relatado na casa dos milhões), afetando companhias aéreas, hospitais e muitos outros. <strong>Causa:</strong> segundo a explicação pública do fornecedor, uma atualização com uma definição de conteúdo problemática causou uma leitura fora dos limites no sensor, e o conteúdo foi distribuído a todos rapidamente. <strong>O que poderia ter ajudado:</strong> mais validação desse tipo de conteúdo e, sobretudo, <strong>rollout em etapas</strong> (canary, anéis) com parada automática em caso de falhas. <strong>Lição:</strong> atualizações de configuração e conteúdo também são código; libere aos poucos e limite o raio de impacto.</p>
+
+<h2>Lições ligadas a práticas</h2>
+<table>
+<tr><th>Lição</th><th>Prática</th><th>Visto em</th></tr>
+<tr><td>Valores fora da faixa esperada</td><td>Análise de valor limite, checagem de faixas (<a href="techniques.html">técnicas</a>)</td><td>Ariane 5, Y2K</td></tr>
+<tr><td>Unidades e contratos entre componentes</td><td>Testes de integração e de contrato (<a href="contract-testing.html">testes de contrato</a>)</td><td>Mars Climate Orbiter</td></tr>
+<tr><td>Comportamento ao longo do tempo</td><td>Testes de soak e resistência (<a href="performance.html">performance</a>)</td><td>Patriot</td></tr>
+<tr><td>Deploy seguro</td><td>Deploys automatizados, canary, feature flags, botão de emergência (<a href="uat-release.html">testes de release</a>, <a href="ci-cd.html">CI/CD</a>)</td><td>Knight Capital, CrowdStrike</td></tr>
+<tr><td>Concorrência e temporização</td><td>Testes de condição de corrida, revisão de código, análise de perigos</td><td>Therac-25</td></tr>
+<tr><td>Premissas erradas nos requisitos</td><td>Revisão de requisitos, teste estático (<a href="static-testing.html">teste estático</a>)</td><td>Ariane 5, 737 MAX</td></tr>
+<tr><td>Entrada malformada ou hostil</td><td>Testes negativos, fuzzing e de segurança (<a href="security.html">segurança</a>)</td><td>Heartbleed</td></tr>
+<tr><td>Carga e integração tarde no projeto</td><td>Testes de integração e de carga desde cedo</td><td>Healthcare.gov</td></tr>
+<tr><td>Checagem exaustiva de tabelas de dados</td><td>Verificação sistemática de dados de consulta</td><td>Pentium FDIV</td></tr>
+</table>
+
+<h2>Como usar essas histórias em uma entrevista ou palestra para o time</h2>
+<ul>
+<li><strong>Escolha uma ou duas</strong> e conte em menos de dois minutos: o que aconteceu, a causa, que teste ajudaria e o que você faz diferente por causa disso.</li>
+<li><strong>Conecte com o seu trabalho:</strong> "No meu projeto conferimos unidades nas fronteiras de API por causa da Mars Climate Orbiter."</li>
+<li><strong>Seja factual:</strong> se não lembra de um número, diga "foi relatado como" ou deixe de fora. Entrevistadores valorizam honestidade mais que drama.</li>
+<li><strong>Evite culpar:</strong> fale de sistemas e processos, não de "engenheiros incompetentes".</li>
+<li>Em uma palestra para o time, termine com uma ação concreta para o seu produto (por exemplo, incluir uma etapa de rollout gradual).</li>
+</ul>
+
+<h2>Erros comuns ao usar histórias de falhas</h2>
+<ul>
+<li>Afirmar uma causa única para uma falha complexa.</li>
+<li>Citar números exatos de memória.</li>
+<li>Usar a retrospectiva para dizer que "os testadores foram descuidados".</li>
+<li>Contar a história sem uma lição aplicável.</li>
+</ul>
+
+<h2>Pontos-chave</h2>
+<ul>
+<li>A maioria das falhas famosas vem de premissas nunca testadas: faixas, unidades, reuso, estado do deploy.</li>
+<li>Pontos de integração e deploy são tão arriscados quanto o código.</li>
+<li>Sistemas críticos de segurança precisam de camadas de proteção além do software.</li>
+<li>Rollouts em etapas e botões de emergência limitam o estrago.</li>
+<li>Use essas histórias para explicar por que testar importa, com humildade e precisão.</li>
+</ul>
+<p>Próximo: <a href="portfolio-cv.html">portfólio e currículo</a>.</p>
+</div>
+
+</article></main><footer id="site-footer" class="site-footer"></footer></body></html>

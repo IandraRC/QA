@@ -1,0 +1,271 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Compatibility, cross-browser &amp; visual testing</title>  <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
+  <meta name="description" content="Your users do not all have your laptop, your browser or your network. Compatibility testing checks that the product works acceptably across the…">
+  <meta name="theme-color" content="#5b3d99">
+  <link rel="canonical" href="https://iandrarc.github.io/QA/compatibility.html">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Compatibility, cross-browser &amp; visual testing">
+  <meta property="og:description" content="Your users do not all have your laptop, your browser or your network. Compatibility testing checks that the product works acceptably across the…">
+  <meta property="og:url" content="https://iandrarc.github.io/QA/compatibility.html">
+  <meta property="og:image" content="https://iandrarc.github.io/QA/social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css"><script src="site.js" defer></script></head><body data-page="compatibility"><header id="site-header"></header><main id="main"><article class="conteudo">
+
+<div class="en">
+<h1>Compatibility, Cross-Browser &amp; Visual Testing</h1>
+<p>Your users do not all have your laptop, your browser or your network. Compatibility testing checks that the product works acceptably across the environments it claims to support: browsers, operating systems, devices, screen sizes, versions of itself and of the systems around it.</p>
+
+<h2>Why it matters to a QA</h2>
+<p>A feature that "works on my machine" can be unusable for a real share of customers: a checkout button hidden on one browser, a layout broken on a small phone, an app update that corrupts old data. Compatibility is one of the quality characteristics in the <a href="quality-models.html">quality models</a> and belongs to the <a href="nao-funcionais.html">non-functional tests</a>. It is also very costly if tried exhaustively, so it needs <em>decisions</em>, not just effort.</p>
+
+<h2>Deciding the matrix</h2>
+<p>You cannot test every combination. Build a matrix from evidence:</p>
+<ul>
+<li><strong>Analytics:</strong> which browsers, OS versions and devices real users have (from your own analytics, not from global averages alone).</li>
+<li><strong>Market share:</strong> public statistics are a guide for new products with no data yet.</li>
+<li><strong>Support policy:</strong> an explicit statement such as "latest two versions of Chrome, Edge, Firefox, Safari; iOS and Android versions up to N years old". Agree it with product owners and publish it.</li>
+<li><strong>Risk:</strong> contractual customers, accessibility requirements, regions, corporate environments with locked-down browsers.</li>
+<li><strong>Tiers:</strong> tier 1 gets full regression; tier 2 gets smoke and critical flows; tier 3 is "best effort, no known blockers".</li>
+</ul>
+
+<h3>Sample compatibility matrix</h3>
+<table>
+<tr><th>Environment</th><th>Tier</th><th>Coverage</th><th>How</th></tr>
+<tr><td>Chrome (latest), Windows/macOS</td><td>1</td><td>Full regression</td><td>Automated, every build</td></tr>
+<tr><td>Safari (latest), macOS</td><td>1</td><td>Full regression</td><td>Automated (WebKit) + manual spot checks</td></tr>
+<tr><td>Firefox (latest)</td><td>1</td><td>Full regression</td><td>Automated, every build</td></tr>
+<tr><td>Edge (latest)</td><td>2</td><td>Smoke + checkout</td><td>Automated nightly</td></tr>
+<tr><td>Safari on iPhone (current and previous iOS)</td><td>1</td><td>Critical flows, touch</td><td>Real devices / cloud</td></tr>
+<tr><td>Chrome on mid-range Android</td><td>1</td><td>Critical flows, performance</td><td>Real device / cloud</td></tr>
+<tr><td>Older browser versions</td><td>3</td><td>Opens, no blocker</td><td>Manual smoke before release</td></tr>
+</table>
+
+<h2>Rendering engines</h2>
+<p>Three main engines render the web. <strong>Blink</strong> powers Chrome, Edge and other Chromium-based browsers. <strong>WebKit</strong> powers Safari; on iOS, browsers have historically been required to use WebKit, so Chrome on an iPhone behaves like Safari (rules can differ in some regions, so check current policy). <strong>Gecko</strong> powers Firefox. Testing one browser per engine catches most engine-level differences; vendor-specific features still need the real browser.</p>
+
+<h2>What typically breaks</h2>
+<ul>
+<li><strong>Newer CSS and JS features:</strong> a property or API not yet supported in an older or different engine. Check MDN and caniuse.com for support tables.</li>
+<li><strong>Form controls:</strong> native date, time and file inputs look and behave differently per browser and OS.</li>
+<li><strong>Viewport units:</strong> on mobile, <code>100vh</code> can include the area behind the dynamic address bar; newer units such as <code>dvh</code> and <code>svh</code> exist for this.</li>
+<li><strong>Fonts:</strong> missing fallbacks, different rendering and metrics, layout shifts when web fonts load.</li>
+<li><strong>Safari and iOS particulars:</strong> stricter media autoplay rules, different behaviour of some input and scrolling features, page zoom on focusing small-text inputs.</li>
+<li><strong>Storage, cookies and permissions:</strong> third-party cookie and tracking restrictions vary by browser.</li>
+<li><strong>Encoding, locale and time zone</strong> differences (see <a href="localization.html">localization</a>).</li>
+</ul>
+
+<h2>Responsive design testing</h2>
+<ul>
+<li><strong>Breakpoints:</strong> test just below, at and just above each CSS breakpoint, not only at "phone, tablet, desktop".</li>
+<li><strong>Orientation:</strong> portrait and landscape, and rotation while a form is half-filled.</li>
+<li><strong>Zoom and text size:</strong> 200% zoom and larger system fonts; nothing should be cut off or overlap (also an <a href="accessibility.html">accessibility</a> point).</li>
+<li><strong>Touch vs hover:</strong> hover-only menus and tooltips fail on touch screens; target sizes must be easy to tap. CSS can detect this with <code>@media (hover: hover)</code>.</li>
+<li><strong>Safe areas:</strong> notches and rounded corners; sticky headers and on-screen keyboards covering fields.</li>
+<li><strong>Network and power:</strong> slow connection, offline, battery saver (see <a href="mobile.html">mobile testing</a>).</li>
+</ul>
+
+<h2>Backward and forward compatibility</h2>
+<p>Compatibility is not only visual. Ask also:</p>
+<ul>
+<li><strong>API versioning:</strong> does an old mobile app still work against the new backend? Are fields added without removing or renaming existing ones? See <a href="contract-testing.html">contract testing</a> and <a href="api-testing.html">API testing</a>.</li>
+<li><strong>Database migrations:</strong> can the new schema read old data, and can you roll back? Test migration on a copy of realistic data (<a href="sql.html">SQL</a>).</li>
+<li><strong>Upgrade paths:</strong> install version N-2 or N-1, create data, upgrade, verify nothing is lost; also test downgrade where supported.</li>
+<li><strong>Forward compatibility:</strong> an old client receiving data from a newer one should ignore unknown fields gracefully.</li>
+<li><strong>Files and formats:</strong> import/export of previous file versions (see <a href="data-formats.html">data formats</a>).</li>
+</ul>
+
+<h2>Hardware, OS, print and e-mail</h2>
+<p>Desktop and mobile apps depend on OS versions, screen density, RAM, GPU and sensors. Web apps may print or export PDFs: check page breaks, print stylesheets and fonts. If you send HTML e-mail, remember that mail clients render with limited and inconsistent CSS support (for example, classic desktop Outlook on Windows uses a Word-based engine), so test in real clients or a preview service and prefer simple, table-based layouts.</p>
+
+<h2>Tools</h2>
+<table>
+<tr><th>Tool</th><th>Use</th></tr>
+<tr><td>Browser DevTools device mode</td><td>Quick viewport, touch and network emulation. It is an emulation, not a real device (see <a href="devtools.html">DevTools</a>).</td></tr>
+<tr><td>Playwright projects</td><td>Run the same tests on Chromium, Firefox and WebKit, plus emulated devices, from one configuration.</td></tr>
+<tr><td>BrowserStack, LambdaTest</td><td>Cloud grids of real browsers and real devices for manual and automated runs.</td></tr>
+<tr><td>Real devices</td><td>Best fidelity for touch, performance, sensors; keep a small in-house set of the most important ones.</td></tr>
+</table>
+<pre><code>// playwright.config.ts (excerpt)
+import { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox',  use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit',   use: { ...devices['Desktop Safari'] } },
+    { name: 'mobile-safari', use: { ...devices['iPhone 13'] } },
+  ],
+});</code></pre>
+<p>Note: Playwright's WebKit build is not the same as Safari on a real Mac or iPhone; it catches many engine problems but does not replace a final check on the real thing.</p>
+
+<h2>Visual regression testing</h2>
+<p>Functional tests can pass while the page looks broken. Visual regression takes a screenshot, compares it with an approved <strong>baseline</strong> and flags differences. Two comparison styles exist: <strong>pixel-by-pixel</strong> (strict, noisy) and <strong>perceptual / AI-assisted</strong> (ignores differences a human would not notice, reducing false alarms).</p>
+<ul>
+<li><strong>Playwright:</strong> built-in <code>expect(page).toHaveScreenshot()</code> with thresholds; update baselines with <code>--update-snapshots</code>.</li>
+<li><strong>Percy</strong> and <strong>Applitools</strong>: hosted services with review dashboards; <strong>Chromatic</strong>: visual testing for Storybook components; <strong>BackstopJS</strong>: open-source, configuration-driven.</li>
+</ul>
+<pre><code>await expect(page).toHaveScreenshot('home.png', {
+  maxDiffPixelRatio: 0.01,
+  mask: [page.locator('.ad-banner'), page.locator('time')],
+  animations: 'disabled',
+});</code></pre>
+<h3>Handling flakiness</h3>
+<ul>
+<li>Mask or mock dynamic content: dates, ads, random avatars, carousels.</li>
+<li>Disable animations and wait for fonts and images to load.</li>
+<li>Generate baselines in the same environment that runs the comparison (a container is ideal), because anti-aliasing and font rendering differ between OS and browser versions.</li>
+<li>Review diffs as a team: every accepted change updates the baseline deliberately.</li>
+<li>Screenshot components and stable regions, not whole pages full of moving parts.</li>
+</ul>
+
+<h2>Checklist</h2>
+<ul>
+<li>Is there a written support policy and a matrix with tiers?</li>
+<li>Do critical flows run on one browser per engine in CI?</li>
+<li>Were small screens, landscape, 200% zoom and touch checked?</li>
+<li>Is the previous app/API/database version tested against the new one?</li>
+<li>Are print, PDF and e-mail outputs checked where relevant?</li>
+<li>Are visual baselines created in a controlled environment, with dynamic regions masked?</li>
+</ul>
+
+<h2>Key takeaways</h2>
+<ul>
+<li>Choose the matrix from analytics and a support policy; use tiers to spend effort where risk is.</li>
+<li>Think in rendering engines: Blink, WebKit, Gecko.</li>
+<li>Responsive testing covers breakpoints, orientation, zoom and touch, not just three sizes.</li>
+<li>Compatibility also means old data, old clients and upgrade paths.</li>
+<li>Visual regression catches what functional tests miss, but needs controlled baselines to avoid noise.</li>
+</ul>
+<p>Next: <a href="heuristics-oracles.html">test heuristics &amp; oracles</a>.</p>
+</div>
+
+<div class="pt">
+<h1>Compatibilidade, Cross-Browser e Testes Visuais</h1>
+<p>Seus usuários não têm todos o seu notebook, o seu navegador ou a sua rede. O teste de compatibilidade verifica se o produto funciona de forma aceitável nos ambientes que ele diz suportar: navegadores, sistemas operacionais, dispositivos, tamanhos de tela, versões dele mesmo e dos sistemas ao redor.</p>
+
+<h2>Por que importa para o QA</h2>
+<p>Uma funcionalidade que "funciona na minha máquina" pode ser inutilizável para uma fatia real de clientes: um botão de checkout escondido em um navegador, um layout quebrado em um celular pequeno, uma atualização do app que corrompe dados antigos. Compatibilidade é uma das características de qualidade dos <a href="quality-models.html">modelos de qualidade</a> e faz parte dos <a href="nao-funcionais.html">testes não funcionais</a>. Também é muito cara se tentada de forma exaustiva, então exige <em>decisões</em>, não só esforço.</p>
+
+<h2>Decidindo a matriz</h2>
+<p>Não dá para testar todas as combinações. Monte uma matriz a partir de evidências:</p>
+<ul>
+<li><strong>Analytics:</strong> quais navegadores, versões de SO e dispositivos os usuários reais têm (dos seus próprios dados, não só de médias globais).</li>
+<li><strong>Participação de mercado:</strong> estatísticas públicas servem de guia para produtos novos, ainda sem dados.</li>
+<li><strong>Política de suporte:</strong> uma declaração explícita, como "as duas últimas versões de Chrome, Edge, Firefox e Safari; versões de iOS e Android de até N anos". Combine com os donos do produto e publique.</li>
+<li><strong>Risco:</strong> clientes contratuais, requisitos de acessibilidade, regiões, ambientes corporativos com navegadores restritos.</li>
+<li><strong>Camadas (tiers):</strong> o tier 1 recebe regressão completa; o tier 2, smoke e fluxos críticos; o tier 3 é "melhor esforço, sem bloqueios conhecidos".</li>
+</ul>
+
+<h3>Exemplo de matriz de compatibilidade</h3>
+<table>
+<tr><th>Ambiente</th><th>Tier</th><th>Cobertura</th><th>Como</th></tr>
+<tr><td>Chrome (última), Windows/macOS</td><td>1</td><td>Regressão completa</td><td>Automatizado, a cada build</td></tr>
+<tr><td>Safari (última), macOS</td><td>1</td><td>Regressão completa</td><td>Automatizado (WebKit) + verificações manuais pontuais</td></tr>
+<tr><td>Firefox (última)</td><td>1</td><td>Regressão completa</td><td>Automatizado, a cada build</td></tr>
+<tr><td>Edge (última)</td><td>2</td><td>Smoke + checkout</td><td>Automatizado toda noite</td></tr>
+<tr><td>Safari no iPhone (iOS atual e anterior)</td><td>1</td><td>Fluxos críticos, toque</td><td>Dispositivos reais / nuvem</td></tr>
+<tr><td>Chrome em Android intermediário</td><td>1</td><td>Fluxos críticos, desempenho</td><td>Dispositivo real / nuvem</td></tr>
+<tr><td>Versões antigas de navegador</td><td>3</td><td>Abre, sem bloqueio</td><td>Smoke manual antes do release</td></tr>
+</table>
+
+<h2>Motores de renderização</h2>
+<p>Três motores principais renderizam a web. O <strong>Blink</strong> move o Chrome, o Edge e outros navegadores baseados em Chromium. O <strong>WebKit</strong> move o Safari; no iOS, os navegadores historicamente precisaram usar WebKit, então o Chrome no iPhone se comporta como o Safari (as regras podem variar em algumas regiões, confira a política atual). O <strong>Gecko</strong> move o Firefox. Testar um navegador por motor pega a maioria das diferenças de motor; recursos específicos de cada fabricante ainda exigem o navegador real.</p>
+
+<h2>O que costuma quebrar</h2>
+<ul>
+<li><strong>Recursos novos de CSS e JS:</strong> uma propriedade ou API ainda não suportada num motor mais antigo ou diferente. Consulte as tabelas de suporte do MDN e do caniuse.com.</li>
+<li><strong>Controles de formulário:</strong> campos nativos de data, hora e arquivo têm aparência e comportamento diferentes por navegador e SO.</li>
+<li><strong>Unidades de viewport:</strong> no celular, <code>100vh</code> pode incluir a área atrás da barra de endereço dinâmica; existem unidades mais novas, como <code>dvh</code> e <code>svh</code>, para isso.</li>
+<li><strong>Fontes:</strong> fallbacks ausentes, renderização e métricas diferentes, saltos de layout quando as web fonts carregam.</li>
+<li><strong>Particularidades de Safari e iOS:</strong> regras mais rígidas de autoplay de mídia, comportamento diferente de alguns recursos de entrada e rolagem, zoom da página ao focar campos com texto pequeno.</li>
+<li><strong>Armazenamento, cookies e permissões:</strong> as restrições a cookies de terceiros e rastreamento variam por navegador.</li>
+<li><strong>Diferenças de codificação, idioma e fuso horário</strong> (veja <a href="localization.html">localização</a>).</li>
+</ul>
+
+<h2>Testes de design responsivo</h2>
+<ul>
+<li><strong>Breakpoints:</strong> teste logo abaixo, exatamente em e logo acima de cada breakpoint do CSS, não só em "celular, tablet, desktop".</li>
+<li><strong>Orientação:</strong> retrato e paisagem, e a rotação com um formulário preenchido pela metade.</li>
+<li><strong>Zoom e tamanho do texto:</strong> zoom de 200% e fontes maiores do sistema; nada deve ser cortado nem se sobrepor (também é ponto de <a href="accessibility.html">acessibilidade</a>).</li>
+<li><strong>Toque vs hover:</strong> menus e dicas que só aparecem com hover falham em telas de toque; os alvos precisam ser fáceis de tocar. O CSS detecta isso com <code>@media (hover: hover)</code>.</li>
+<li><strong>Áreas seguras:</strong> notch e cantos arredondados; cabeçalhos fixos e teclado na tela cobrindo campos.</li>
+<li><strong>Rede e energia:</strong> conexão lenta, offline, economia de bateria (veja <a href="mobile.html">testes mobile</a>).</li>
+</ul>
+
+<h2>Compatibilidade retroativa e futura</h2>
+<p>Compatibilidade não é só visual. Pergunte também:</p>
+<ul>
+<li><strong>Versionamento de API:</strong> um app antigo continua funcionando com o novo backend? Campos são adicionados sem remover ou renomear os existentes? Veja <a href="contract-testing.html">testes de contrato</a> e <a href="api-testing.html">testes de API</a>.</li>
+<li><strong>Migrações de banco:</strong> o novo esquema lê os dados antigos e dá para voltar atrás? Teste a migração em uma cópia de dados realistas (<a href="sql.html">SQL</a>).</li>
+<li><strong>Caminhos de atualização:</strong> instale a versão N-2 ou N-1, crie dados, atualize e verifique que nada se perdeu; teste também o downgrade, quando houver suporte.</li>
+<li><strong>Compatibilidade futura:</strong> um cliente antigo que recebe dados de um mais novo deve ignorar campos desconhecidos sem quebrar.</li>
+<li><strong>Arquivos e formatos:</strong> importação/exportação de versões anteriores de arquivo (veja <a href="data-formats.html">formatos de dados</a>).</li>
+</ul>
+
+<h2>Hardware, SO, impressão e e-mail</h2>
+<p>Apps desktop e mobile dependem de versões de SO, densidade de tela, RAM, GPU e sensores. Aplicações web podem imprimir ou exportar PDF: verifique quebras de página, folhas de estilo de impressão e fontes. Se você envia e-mail em HTML, lembre que os clientes de e-mail renderizam com suporte a CSS limitado e inconsistente (por exemplo, o Outlook clássico para Windows usa um motor baseado no Word), então teste em clientes reais ou num serviço de pré-visualização e prefira layouts simples baseados em tabelas.</p>
+
+<h2>Ferramentas</h2>
+<table>
+<tr><th>Ferramenta</th><th>Uso</th></tr>
+<tr><td>Modo dispositivo do DevTools</td><td>Emulação rápida de viewport, toque e rede. É emulação, não um dispositivo real (veja <a href="devtools.html">DevTools</a>).</td></tr>
+<tr><td>Projects do Playwright</td><td>Roda os mesmos testes em Chromium, Firefox e WebKit, mais dispositivos emulados, a partir de uma configuração.</td></tr>
+<tr><td>BrowserStack, LambdaTest</td><td>Grades em nuvem com navegadores e dispositivos reais, para execução manual e automatizada.</td></tr>
+<tr><td>Dispositivos reais</td><td>Melhor fidelidade para toque, desempenho e sensores; mantenha um conjunto pequeno dos mais importantes.</td></tr>
+</table>
+<pre><code>// playwright.config.ts (trecho)
+import { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox',  use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit',   use: { ...devices['Desktop Safari'] } },
+    { name: 'mobile-safari', use: { ...devices['iPhone 13'] } },
+  ],
+});</code></pre>
+<p>Observação: o WebKit do Playwright não é igual ao Safari de um Mac ou iPhone reais; ele pega muitos problemas de motor, mas não substitui uma verificação final no ambiente real.</p>
+
+<h2>Teste de regressão visual</h2>
+<p>Testes funcionais podem passar enquanto a página parece quebrada. A regressão visual tira uma captura de tela, compara com uma <strong>baseline</strong> aprovada e sinaliza as diferenças. Existem dois estilos de comparação: <strong>pixel a pixel</strong> (rígido, ruidoso) e <strong>perceptual / assistido por IA</strong> (ignora diferenças que uma pessoa não notaria, reduzindo alarmes falsos).</p>
+<ul>
+<li><strong>Playwright:</strong> <code>expect(page).toHaveScreenshot()</code> embutido, com limites de tolerância; atualize as baselines com <code>--update-snapshots</code>.</li>
+<li><strong>Percy</strong> e <strong>Applitools</strong>: serviços hospedados com painéis de revisão; <strong>Chromatic</strong>: teste visual para componentes do Storybook; <strong>BackstopJS</strong>: código aberto, guiado por configuração.</li>
+</ul>
+<pre><code>await expect(page).toHaveScreenshot('home.png', {
+  maxDiffPixelRatio: 0.01,
+  mask: [page.locator('.ad-banner'), page.locator('time')],
+  animations: 'disabled',
+});</code></pre>
+<h3>Lidando com instabilidade</h3>
+<ul>
+<li>Mascare ou simule conteúdo dinâmico: datas, anúncios, avatares aleatórios, carrosséis.</li>
+<li>Desative animações e espere fontes e imagens carregarem.</li>
+<li>Gere as baselines no mesmo ambiente que roda a comparação (um contêiner é o ideal), porque o anti-aliasing e a renderização de fontes diferem entre SO e versões de navegador.</li>
+<li>Revise as diferenças em equipe: toda mudança aceita atualiza a baseline de propósito.</li>
+<li>Capture componentes e regiões estáveis, não páginas inteiras cheias de partes em movimento.</li>
+</ul>
+
+<h2>Checklist</h2>
+<ul>
+<li>Existe uma política de suporte escrita e uma matriz com tiers?</li>
+<li>Os fluxos críticos rodam em um navegador por motor no CI?</li>
+<li>Telas pequenas, paisagem, zoom de 200% e toque foram verificados?</li>
+<li>A versão anterior do app/API/banco é testada contra a nova?</li>
+<li>Impressão, PDF e e-mails foram verificados onde relevante?</li>
+<li>As baselines visuais são criadas em ambiente controlado, com regiões dinâmicas mascaradas?</li>
+</ul>
+
+<h2>Pontos-chave</h2>
+<ul>
+<li>Escolha a matriz a partir de analytics e de uma política de suporte; use tiers para gastar esforço onde está o risco.</li>
+<li>Pense em motores de renderização: Blink, WebKit, Gecko.</li>
+<li>Teste responsivo cobre breakpoints, orientação, zoom e toque, não só três tamanhos.</li>
+<li>Compatibilidade também é sobre dados antigos, clientes antigos e caminhos de atualização.</li>
+<li>A regressão visual pega o que os testes funcionais perdem, mas precisa de baselines controladas para evitar ruído.</li>
+</ul>
+<p>Próximo: <a href="heuristics-oracles.html">heurísticas e oráculos de teste</a>.</p>
+</div>
+
+</article></main><footer id="site-footer" class="site-footer"></footer></body></html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Unit testing and TDD for QAs</title>  <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
+  <meta name="description" content="Unit tests are written by developers, so why should a QA care? Because they are the cheapest, fastest safety net in the test pyramid (see test levels and…">
+  <meta name="theme-color" content="#5b3d99">
+  <link rel="canonical" href="https://iandrarc.github.io/QA/unit-testing.html">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Unit testing and TDD for QAs">
+  <meta property="og:description" content="Unit tests are written by developers, so why should a QA care? Because they are the cheapest, fastest safety net in the test pyramid (see test levels and…">
+  <meta property="og:url" content="https://iandrarc.github.io/QA/unit-testing.html">
+  <meta property="og:image" content="https://iandrarc.github.io/QA/social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css"><script src="site.js" defer></script></head><body data-page="unit-testing"><header id="site-header"></header><main id="main"><article class="conteudo">
+
+<div class="en">
+<h1>Unit Testing &amp; TDD for QAs</h1>
+<p>Unit tests are written by developers, so why should a QA care? Because they are the cheapest, fastest safety net in the test pyramid (see <a href="levels.html">test levels</a> and <a href="automation-strategy.html">automation strategy</a>). A QA who can read them, review them and spot what they miss finds bugs before they ever reach a test environment, and helps the team avoid duplicating the same checks at slower levels.</p>
+
+<h2>What a unit test is</h2>
+<p>A unit test runs a small piece of code (a function, a method, a class) in isolation, with no real network, database, file system or clock, and checks the result automatically. It runs in milliseconds and gives a precise failure: you know which function broke.</p>
+
+<h3>FIRST principles</h3>
+<ul>
+<li><strong>Fast:</strong> thousands per minute.</li>
+<li><strong>Isolated (independent):</strong> no test depends on another or on execution order.</li>
+<li><strong>Repeatable:</strong> same result on every machine and run (no randomness, real dates, network).</li>
+<li><strong>Self-validating:</strong> pass or fail without a human reading output.</li>
+<li><strong>Timely:</strong> written together with (or before) the code.</li>
+</ul>
+
+<h3>Arrange - Act - Assert</h3>
+<p>Structure each test in three blocks: <strong>Arrange</strong> the data and objects, <strong>Act</strong> by calling the code once, <strong>Assert</strong> the outcome. One reason to fail per test, and a name that reads like a requirement, e.g. <code>rejects_percent_above_100</code>.</p>
+
+<h2>Test doubles</h2>
+<table>
+<tr><th>Double</th><th>What it does</th><th>Example</th></tr>
+<tr><td>Dummy</td><td>Fills a parameter, never used</td><td>An empty logger object</td></tr>
+<tr><td>Stub</td><td>Returns canned answers</td><td>Exchange-rate service always returns 5.00</td></tr>
+<tr><td>Mock</td><td>Stub that also verifies how it was called</td><td>Assert that <code>sendEmail</code> was called once with the right address</td></tr>
+<tr><td>Spy</td><td>Wraps the real thing and records calls</td><td>Count how many times the cache was read</td></tr>
+<tr><td>Fake</td><td>Simplified working implementation</td><td>In-memory repository instead of a real database</td></tr>
+</table>
+<p>Use doubles for slow, non-deterministic or external things (HTTP, database, time, randomness). Do not double the code under test or simple value objects.</p>
+
+<h2>Worked example: same function, two languages</h2>
+<p>Rule: apply a percentage discount to a price; price must be zero or more, percent between 0 and 100; result rounded to cents.</p>
+<pre><code>// discount.js
+export function applyDiscount(price, percent) {
+  if (typeof price !== "number" || Number.isNaN(price) || price &lt; 0) {
+    throw new RangeError("invalid price");
+  }
+  if (typeof percent !== "number" || percent &lt; 0 || percent &gt; 100) {
+    throw new RangeError("invalid percent");
+  }
+  return Math.round(price * (100 - percent)) / 100;
+}
+
+// discount.test.js  (Vitest or Jest)
+import { describe, test, expect } from "vitest"; // with Jest these are globals
+import { applyDiscount } from "./discount.js";
+
+describe("applyDiscount", () =&gt; {
+  test.each([
+    [100, 0, 100],      // no discount
+    [100, 10, 90],      // typical
+    [59.9, 10, 53.91],  // rounding to cents
+    [100, 100, 0],      // upper boundary
+    [0, 50, 0],         // zero price
+  ])("price %f with %f%% gives %f", (price, percent, expected) =&gt; {
+    expect(applyDiscount(price, percent)).toBeCloseTo(expected, 2);
+  });
+
+  test.each([[-1, 10], [100, -1], [100, 101], [NaN, 10]])(
+    "rejects price %f and percent %f", (price, percent) =&gt; {
+      expect(() =&gt; applyDiscount(price, percent)).toThrow(RangeError);
+    });
+});</code></pre>
+<pre><code># discount.py
+def apply_discount(price, percent):
+    if price &lt; 0:
+        raise ValueError("invalid price")
+    if percent &lt; 0 or percent &gt; 100:
+        raise ValueError("invalid percent")
+    return round(price * (100 - percent) / 100, 2)
+
+# test_discount.py  (pytest)
+import pytest
+from discount import apply_discount
+
+@pytest.mark.parametrize("price, percent, expected", [
+    (100, 0, 100),       # no discount
+    (100, 10, 90),       # typical
+    (59.9, 10, 53.91),   # rounding to cents
+    (100, 100, 0),       # upper boundary
+    (0, 50, 0),          # zero price
+])
+def test_applies_discount(price, percent, expected):
+    assert apply_discount(price, percent) == pytest.approx(expected, abs=0.005)
+
+@pytest.mark.parametrize("price, percent", [(-1, 10), (100, -1), (100, 101)])
+def test_rejects_invalid_input(price, percent):
+    with pytest.raises(ValueError):
+        apply_discount(price, percent)</code></pre>
+<p>Notice how the cases come straight from <a href="techniques.html">test design techniques</a>: boundaries (0, 100, -1, 101), equivalence classes, and a rounding case. Money and floating point are a classic source of bugs, so ask whether the code uses decimals or integer cents.</p>
+
+<h2>TDD: red, green, refactor</h2>
+<ol>
+<li><strong>Red:</strong> write a failing test for the next small behaviour.</li>
+<li><strong>Green:</strong> write the simplest code that makes it pass.</li>
+<li><strong>Refactor:</strong> clean the code and the tests while everything stays green.</li>
+</ol>
+<p>Short cycle: new requirement "percent above 100 must be rejected". Red: add the test <code>rejects_percent_above_100</code>; it fails because the function returns a negative price. Green: add the line <code>if percent &gt; 100: raise ValueError</code>. Refactor: merge both percent checks into one range check. Run the tests again; still green. Then the next behaviour. TDD is a design practice first and a testing practice second; it tends to give small, testable units. BDD (see <a href="bdd.html">BDD</a>) applies a similar idea at the behaviour level.</p>
+
+<h2>Code coverage and its limits</h2>
+<ul>
+<li><strong>Line (statement) coverage:</strong> which lines ran during tests.</li>
+<li><strong>Branch coverage:</strong> were both outcomes of each <code>if</code> executed? Stronger than line coverage.</li>
+<li>Typical tools: Istanbul/c8 (JavaScript), coverage.py (Python), JaCoCo (Java).</li>
+</ul>
+<p>Coverage tells you what was <em>never</em> executed. It does not tell you the tests <em>check</em> anything: a test with no assertions gives 100% coverage and zero protection. Chasing a number (Goodhart's law) produces bad tests. Use it to find untested risky areas, not as a goal.</p>
+<h3>Mutation testing</h3>
+<p>A mutation tool makes small changes to the code (turns <code>&gt;</code> into <code>&gt;=</code>, removes a line) and runs the tests. If the tests still pass, the "mutant" survived and your tests are weak there. Tools: Stryker (JavaScript/TypeScript, also C#), PIT (Java), mutmut (Python). It is slow, so run it on critical modules or in nightly builds.</p>
+
+<h2>What a QA should review in unit tests</h2>
+<ul>
+<li>Do the test names describe behaviour? Would a failure message tell what broke?</li>
+<li>Boundaries, invalid input, null/empty, error paths, not only the happy path.</li>
+<li>Meaningful assertions (not just "no exception").</li>
+<li>No dependency on order, real time, network or shared state.</li>
+<li>Is the bug fix accompanied by a test that fails without the fix?</li>
+<li>What is <em>not</em> covered that the risk analysis says matters (see <a href="risk-based.html">risk-based testing</a>)?</li>
+</ul>
+
+<h2>Legacy code basics</h2>
+<p>Code without tests is hard to change safely. Start with <strong>characterization tests</strong>: call the code, record what it does today, and lock that in as a baseline before refactoring. Add tests around the area you are about to change, create "seams" (inject dependencies, wrap the clock) to isolate it, and grow coverage gradually where bugs and changes cluster.</p>
+
+<h2>Property-based testing (awareness)</h2>
+<p>Instead of fixed examples, you state a property that must always hold ("a discounted price is never greater than the original and never negative") and the tool generates hundreds of random inputs, then shrinks a failing case to a minimal one. Tools: Hypothesis (Python), fast-check (JavaScript), jqwik (Java). Great for parsers, calculations and serializers.</p>
+
+<h2>Common smells</h2>
+<ul>
+<li><strong>Testing implementation details:</strong> asserting private calls or internal order breaks on every refactor even if behaviour is unchanged. Test observable behaviour.</li>
+<li><strong>Over-mocking:</strong> if everything is mocked the test only verifies the mocks; prefer fakes or real collaborators when cheap.</li>
+<li>Giant tests with many asserts and unclear failures.</li>
+<li>Logic inside tests (loops, conditionals) that needs tests itself.</li>
+<li>Flaky tests from time, randomness or shared state: fix at once (see <a href="regressao.html">regression</a>).</li>
+<li>Copy-pasted tests instead of parametrised ones.</li>
+</ul>
+
+<div class="callout"><p><strong>Key takeaways:</strong> unit tests are fast, isolated and precise. Structure them as Arrange-Act-Assert and apply the same test design techniques you use elsewhere. TDD is red, green, refactor. Coverage shows what is untested, mutation testing shows whether tests really check. Review dev tests for boundaries, error paths and meaningful assertions, and avoid testing internals or over-mocking.</p></div>
+<p>Next: <a href="backend-testing.html">backend testing beyond simple REST</a>.</p>
+</div>
+
+<div class="pt">
+<h1>Testes Unitários e TDD para QAs</h1>
+<p>Testes unitários são escritos por desenvolvedores, então por que um QA deve se importar? Porque são a rede de proteção mais barata e rápida da pirâmide de testes (veja <a href="levels.html">níveis de teste</a> e <a href="automation-strategy.html">estratégia de automação</a>). Um QA que sabe ler e revisar esses testes, e perceber o que eles não cobrem, encontra bugs antes de chegarem a um ambiente de teste e ajuda o time a não duplicar as mesmas verificações em níveis mais lentos.</p>
+
+<h2>O que é um teste unitário</h2>
+<p>Um teste unitário executa um pedaço pequeno de código (função, método, classe) de forma isolada, sem rede, banco de dados, sistema de arquivos ou relógio reais, e confere o resultado automaticamente. Roda em milissegundos e dá uma falha precisa: você sabe qual função quebrou.</p>
+
+<h3>Princípios FIRST</h3>
+<ul>
+<li><strong>Fast (rápido):</strong> milhares por minuto.</li>
+<li><strong>Isolated (isolado/independente):</strong> nenhum teste depende de outro nem da ordem de execução.</li>
+<li><strong>Repeatable (repetível):</strong> mesmo resultado em qualquer máquina e execução (sem aleatoriedade, datas reais, rede).</li>
+<li><strong>Self-validating (autovalidável):</strong> passa ou falha sem alguém ler a saída.</li>
+<li><strong>Timely (oportuno):</strong> escrito junto com o código (ou antes).</li>
+</ul>
+
+<h3>Arrange - Act - Assert</h3>
+<p>Estruture cada teste em três blocos: <strong>Arrange</strong> (preparar dados e objetos), <strong>Act</strong> (chamar o código uma vez), <strong>Assert</strong> (verificar o resultado). Um motivo de falha por teste e um nome que leia como um requisito, por exemplo <code>rejects_percent_above_100</code>.</p>
+
+<h2>Test doubles (dublês de teste)</h2>
+<table>
+<tr><th>Dublê</th><th>O que faz</th><th>Exemplo</th></tr>
+<tr><td>Dummy</td><td>Preenche um parâmetro, nunca é usado</td><td>Um objeto de log vazio</td></tr>
+<tr><td>Stub</td><td>Devolve respostas prontas</td><td>Serviço de câmbio sempre retorna 5,00</td></tr>
+<tr><td>Mock</td><td>Stub que também verifica como foi chamado</td><td>Verificar que <code>sendEmail</code> foi chamado uma vez com o endereço certo</td></tr>
+<tr><td>Spy</td><td>Envolve o objeto real e registra as chamadas</td><td>Contar quantas vezes o cache foi lido</td></tr>
+<tr><td>Fake</td><td>Implementação simplificada que funciona</td><td>Repositório em memória no lugar de um banco real</td></tr>
+</table>
+<p>Use dublês para o que é lento, não determinístico ou externo (HTTP, banco, tempo, aleatoriedade). Não use dublê para o código sob teste nem para objetos de valor simples.</p>
+
+<h2>Exemplo prático: a mesma função em duas linguagens</h2>
+<p>Regra: aplicar um desconto percentual a um preço; o preço deve ser zero ou mais, o percentual entre 0 e 100; resultado arredondado para centavos.</p>
+<pre><code>// discount.js
+export function applyDiscount(price, percent) {
+  if (typeof price !== "number" || Number.isNaN(price) || price &lt; 0) {
+    throw new RangeError("invalid price");
+  }
+  if (typeof percent !== "number" || percent &lt; 0 || percent &gt; 100) {
+    throw new RangeError("invalid percent");
+  }
+  return Math.round(price * (100 - percent)) / 100;
+}
+
+// discount.test.js  (Vitest ou Jest)
+import { describe, test, expect } from "vitest"; // no Jest estes são globais
+import { applyDiscount } from "./discount.js";
+
+describe("applyDiscount", () =&gt; {
+  test.each([
+    [100, 0, 100],      // sem desconto
+    [100, 10, 90],      // típico
+    [59.9, 10, 53.91],  // arredondamento para centavos
+    [100, 100, 0],      // limite superior
+    [0, 50, 0],         // preço zero
+  ])("price %f with %f%% gives %f", (price, percent, expected) =&gt; {
+    expect(applyDiscount(price, percent)).toBeCloseTo(expected, 2);
+  });
+
+  test.each([[-1, 10], [100, -1], [100, 101], [NaN, 10]])(
+    "rejects price %f and percent %f", (price, percent) =&gt; {
+      expect(() =&gt; applyDiscount(price, percent)).toThrow(RangeError);
+    });
+});</code></pre>
+<pre><code># discount.py
+def apply_discount(price, percent):
+    if price &lt; 0:
+        raise ValueError("invalid price")
+    if percent &lt; 0 or percent &gt; 100:
+        raise ValueError("invalid percent")
+    return round(price * (100 - percent) / 100, 2)
+
+# test_discount.py  (pytest)
+import pytest
+from discount import apply_discount
+
+@pytest.mark.parametrize("price, percent, expected", [
+    (100, 0, 100),       # sem desconto
+    (100, 10, 90),       # típico
+    (59.9, 10, 53.91),   # arredondamento para centavos
+    (100, 100, 0),       # limite superior
+    (0, 50, 0),          # preço zero
+])
+def test_applies_discount(price, percent, expected):
+    assert apply_discount(price, percent) == pytest.approx(expected, abs=0.005)
+
+@pytest.mark.parametrize("price, percent", [(-1, 10), (100, -1), (100, 101)])
+def test_rejects_invalid_input(price, percent):
+    with pytest.raises(ValueError):
+        apply_discount(price, percent)</code></pre>
+<p>Repare como os casos saem direto das <a href="techniques.html">técnicas de projeto de testes</a>: limites (0, 100, -1, 101), classes de equivalência e um caso de arredondamento. Dinheiro e ponto flutuante são fonte clássica de bugs; pergunte se o código usa decimais ou centavos inteiros.</p>
+
+<h2>TDD: red, green, refactor</h2>
+<ol>
+<li><strong>Red (vermelho):</strong> escreva um teste que falha para o próximo comportamento pequeno.</li>
+<li><strong>Green (verde):</strong> escreva o código mais simples que o faz passar.</li>
+<li><strong>Refactor (refatorar):</strong> limpe o código e os testes mantendo tudo verde.</li>
+</ol>
+<p>Ciclo curto: novo requisito "percentual acima de 100 deve ser rejeitado". Red: adicione o teste <code>rejects_percent_above_100</code>; ele falha porque a função devolve um preço negativo. Green: adicione a linha <code>if percent &gt; 100: raise ValueError</code>. Refactor: junte as duas verificações de percentual numa só checagem de intervalo. Rode os testes de novo; continuam verdes. Depois, o próximo comportamento. O TDD é primeiro uma prática de design e só depois de teste; tende a gerar unidades pequenas e testáveis. O BDD (veja <a href="bdd.html">BDD</a>) aplica ideia parecida no nível do comportamento.</p>
+
+<h2>Cobertura de código e seus limites</h2>
+<ul>
+<li><strong>Cobertura de linhas (statements):</strong> quais linhas rodaram durante os testes.</li>
+<li><strong>Cobertura de ramos (branches):</strong> os dois resultados de cada <code>if</code> foram executados? Mais forte que a de linhas.</li>
+<li>Ferramentas típicas: Istanbul/c8 (JavaScript), coverage.py (Python), JaCoCo (Java).</li>
+</ul>
+<p>A cobertura mostra o que <em>nunca</em> foi executado. Não mostra que os testes <em>verificam</em> alguma coisa: um teste sem asserções dá 100% de cobertura e zero proteção. Perseguir o número (lei de Goodhart) gera testes ruins. Use para achar áreas arriscadas sem teste, não como meta.</p>
+<h3>Teste de mutação</h3>
+<p>Uma ferramenta de mutação faz pequenas alterações no código (troca <code>&gt;</code> por <code>&gt;=</code>, remove uma linha) e roda os testes. Se os testes continuam passando, o "mutante" sobreviveu e seus testes são fracos ali. Ferramentas: Stryker (JavaScript/TypeScript, também C#), PIT (Java), mutmut (Python). É lento, então rode em módulos críticos ou em builds noturnos.</p>
+
+<h2>O que o QA deve revisar nos testes unitários</h2>
+<ul>
+<li>Os nomes descrevem comportamento? A mensagem de falha diria o que quebrou?</li>
+<li>Limites, entradas inválidas, nulo/vazio, caminhos de erro, não só o caminho feliz.</li>
+<li>Asserções significativas (não apenas "sem exceção").</li>
+<li>Sem dependência de ordem, tempo real, rede ou estado compartilhado.</li>
+<li>A correção de bug veio com um teste que falha sem a correção?</li>
+<li>O que <em>não</em> está coberto e que a análise de risco diz que importa (veja <a href="risk-based.html">teste baseado em risco</a>)?</li>
+</ul>
+
+<h2>Noções de código legado</h2>
+<p>Código sem testes é difícil de mudar com segurança. Comece com <strong>testes de caracterização</strong>: chame o código, registre o que ele faz hoje e fixe isso como base antes de refatorar. Adicione testes ao redor da área que vai mudar, crie "costuras" (injetar dependências, encapsular o relógio) para isolá-la e aumente a cobertura aos poucos onde bugs e mudanças se concentram.</p>
+
+<h2>Teste baseado em propriedades (noção)</h2>
+<p>Em vez de exemplos fixos, você declara uma propriedade que deve valer sempre ("o preço com desconto nunca é maior que o original nem negativo") e a ferramenta gera centenas de entradas aleatórias e depois reduz um caso que falhou ao mínimo. Ferramentas: Hypothesis (Python), fast-check (JavaScript), jqwik (Java). Ótimo para parsers, cálculos e serializadores.</p>
+
+<h2>Cheiros (smells) comuns</h2>
+<ul>
+<li><strong>Testar detalhes de implementação:</strong> verificar chamadas privadas ou ordem interna quebra a cada refatoração mesmo sem mudança de comportamento. Teste o comportamento observável.</li>
+<li><strong>Excesso de mocks:</strong> se tudo é mockado, o teste só verifica os mocks; prefira fakes ou colaboradores reais quando for barato.</li>
+<li>Testes gigantes com muitas asserções e falhas pouco claras.</li>
+<li>Lógica dentro dos testes (laços, condicionais) que precisaria de testes próprios.</li>
+<li>Testes instáveis por tempo, aleatoriedade ou estado compartilhado: corrija logo (veja <a href="regressao.html">regressão</a>).</li>
+<li>Testes copiados e colados em vez de parametrizados.</li>
+</ul>
+
+<div class="callout"><p><strong>Pontos-chave:</strong> testes unitários são rápidos, isolados e precisos. Estruture como Arrange-Act-Assert e aplique as mesmas técnicas de projeto de testes. TDD é red, green, refactor. A cobertura mostra o que não foi testado; o teste de mutação mostra se os testes realmente verificam. Revise os testes dos devs quanto a limites, caminhos de erro e asserções significativas, e evite testar internos ou abusar de mocks.</p></div>
+<p>Próximo: <a href="backend-testing.html">testes de backend além do REST simples</a>.</p>
+</div>
+
+</article></main><footer id="site-footer" class="site-footer"></footer></body></html>

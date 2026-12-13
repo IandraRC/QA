@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio, CV &amp; LinkedIn for QAs</title>
+    <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
+  <meta name="description" content="Hiring managers cannot see how you think while you test. Your CV, LinkedIn profile and a few public projects are the only evidence they get. This page…">
+  <meta name="theme-color" content="#5b3d99">
+  <link rel="canonical" href="https://iandrarc.github.io/QA/portfolio-cv.html">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Portfolio, CV &amp; LinkedIn for QAs">
+  <meta property="og:description" content="Hiring managers cannot see how you think while you test. Your CV, LinkedIn profile and a few public projects are the only evidence they get. This page…">
+  <meta property="og:url" content="https://iandrarc.github.io/QA/portfolio-cv.html">
+  <meta property="og:image" content="https://iandrarc.github.io/QA/social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="portfolio-cv">
+  <header id="site-header"></header>
+  <main id="main">
+    <article class="conteudo">
+
+      <div class="en">
+        <h1>Portfolio, CV &amp; LinkedIn for QAs</h1>
+        <p>Hiring managers cannot see how you think while you test. Your CV, LinkedIn profile and a few public projects are the only evidence they get. This page shows how to build that evidence, especially if you are a junior or changing careers.</p>
+
+        <h2>What recruiters actually look for</h2>
+        <ul>
+          <li><strong>Proof, not adjectives.</strong> "Detail-oriented" means nothing; a bug report you wrote, a test suite you built or a test plan you published means a lot.</li>
+          <li><strong>Clear thinking.</strong> Can you explain what you tested, why, and what you found?</li>
+          <li><strong>Basic tooling.</strong> Jira-like tracking, API testing, SQL, Git, one automation tool (see <a href="roles.html">roles</a>).</li>
+          <li><strong>Communication.</strong> A tidy CV and a readable README are already a communication test.</li>
+        </ul>
+
+        <h2>CV structure</h2>
+        <table>
+          <tr><th>Section</th><th>What goes in it</th></tr>
+          <tr><td><strong>Header</strong></td><td>Name, city/country, email, LinkedIn URL, GitHub URL. No photo or ID numbers needed in most markets.</td></tr>
+          <tr><td><strong>Summary (2-3 lines)</strong></td><td>Who you are, your strongest tools and the kind of role you want.</td></tr>
+          <tr><td><strong>Skills</strong></td><td>Grouped: Testing (exploratory, API, regression), Tools (Postman, Playwright, Jira, SQL, Git), Languages, English level.</td></tr>
+          <tr><td><strong>Projects</strong></td><td>For juniors, put this <em>above</em> experience: 2-4 projects with link and one-line result.</td></tr>
+          <tr><td><strong>Experience</strong></td><td>Reverse chronological. 3-5 bullets per job, using the formula below.</td></tr>
+          <tr><td><strong>Education &amp; certifications</strong></td><td>Short. Relevant courses and certifications (see <a href="certifications.html">certifications</a>).</td></tr>
+        </table>
+        <p>One page is enough until you have roughly ten years of experience. Save as PDF with a plain file name such as <code>Firstname-Lastname-QA.pdf</code>.</p>
+
+        <h2>The bullet formula: action + what + result</h2>
+        <p>Start with a strong verb, say what you did, and finish with the outcome. If you do not have exact numbers, do not invent them: describe the result honestly, or use your real number. The <code>[X]</code> below marks where <em>your own</em> verified figure goes.</p>
+        <table>
+          <tr><th>Weak (before)</th><th>Stronger (after)</th></tr>
+          <tr><td>Responsible for testing the app.</td><td>Designed and executed [X] test cases for the checkout flow, finding [X] defects before release.</td></tr>
+          <tr><td>Did automation.</td><td>Automated the login and search regression checks with Playwright, cutting a manual check from [X] minutes to a run in CI.</td></tr>
+          <tr><td>Worked with the team on bugs.</td><td>Wrote reproducible bug reports with logs and screenshots, which helped developers fix issues faster.</td></tr>
+          <tr><td>Knowledge of API testing.</td><td>Built a Postman collection of [X] requests with assertions, run automatically in a pipeline.</td></tr>
+        </table>
+        <div class="callout"><p><strong>Rule:</strong> every number on your CV must survive an interview question like "how did you measure that?". If you cannot answer, remove it.</p></div>
+
+        <h2>ATS-friendly formatting</h2>
+        <p>Many companies filter CVs with an Applicant Tracking System (ATS) before a human reads them. To be safe:</p>
+        <ul>
+          <li>Single column, standard fonts, standard headings ("Experience", "Education", "Skills").</li>
+          <li>No text inside images, tables for layout, skill-level bars or icons.</li>
+          <li>Use the words from the job ad when they are true for you: "regression testing", "API testing", "test automation", "Agile".</li>
+          <li>Write tool names in full once: "Continuous Integration (CI)".</li>
+        </ul>
+
+        <h2>LinkedIn</h2>
+        <h3>Headline</h3>
+        <p>The default is your job title; use the space better with role, specialties and tools, and keep it short.</p>
+<pre><code>QA Engineer | Manual &amp; API testing | Playwright | Postman | SQL | Open to work
+Junior QA | Exploratory testing, bug reports, test automation (learning in public)</code></pre>
+        <h3>About</h3>
+        <p>Three short paragraphs: who you are and what you test; what you are proud of (a project, with link); what you are looking for. Example:</p>
+<pre><code>I test software to find the problems users would find first.
+I write clear bug reports, design test cases from risk, and automate
+regression checks with Playwright and Postman. My public portfolio
+(GitHub link) has a test plan, an API collection and an E2E suite.
+Looking for a junior/mid QA role in a product team. Open to talk!</code></pre>
+        <h3>Skills, featured and activity</h3>
+        <ul>
+          <li><strong>Skills:</strong> add the real ones (Software Testing, API Testing, Test Automation, SQL, Jira, Git) and ask colleagues for endorsements.</li>
+          <li><strong>Featured:</strong> pin your best repository, a write-up and your CV.</li>
+          <li><strong>Activity:</strong> one short post per week about something you learned or tested keeps you visible.</li>
+          <li>Match your CV and LinkedIn; keep a Portuguese and an English version if you apply in both markets.</li>
+        </ul>
+
+        <h2>GitHub portfolio: project ideas</h2>
+        <table>
+          <tr><th>Project</th><th>Concrete spec</th></tr>
+          <tr><td><strong>E2E suite</strong></td><td>Playwright (TypeScript) against a public practice site such as Sauce Demo: login, add to cart, checkout, 10-15 tests, Page Objects, HTML report, GitHub Actions workflow.</td></tr>
+          <tr><td><strong>API tests</strong></td><td>A Postman collection against a public practice API (for example JSONPlaceholder or the Swagger Petstore) with assertions, environments, run with Newman in CI. See <a href="api-testing.html">API testing</a>.</td></tr>
+          <tr><td><strong>Load test</strong></td><td>A k6 script with stages and thresholds (for example p95 below a value you justify) against a practice API you are allowed to test, plus a short result analysis. Check the site's terms first.</td></tr>
+          <tr><td><strong>Test plan &amp; cases</strong></td><td>For a real open-source app: scope, risks, test design, 30+ test cases in a table. See <a href="test-plan.html">test plan</a> and <a href="test-cases.html">test cases</a>.</td></tr>
+          <tr><td><strong>Bug-hunting write-ups</strong></td><td>Exploratory sessions on a public product or open-source app: charter, notes, findings. Report real bugs through the project's official channel, politely and with evidence.</td></tr>
+          <tr><td><strong>This site</strong></td><td>Show you studied: link to your notes and the exercises you solved (see <a href="exercises.html">exercises</a> and <a href="examples.html">examples</a>).</td></tr>
+        </table>
+
+        <h3>README template</h3>
+<pre><code># Project name
+One sentence: what is tested and why.
+
+## What is covered
+- Flows / endpoints / risks
+
+## How to run
+npm install
+npx playwright install
+npx playwright test
+
+## Structure
+tests/   pages/   data/   .github/workflows/
+
+## Results
+Link to the CI run or the report. Known issues.
+
+## Decisions
+Why this tool, why these tests, what is NOT covered.</code></pre>
+        <p>The "Decisions" section is the most valuable: it shows judgment.</p>
+
+        <h2>Documenting your work without leaking employer data</h2>
+        <ul>
+          <li>Never publish source code, screenshots, bug reports, URLs, customer data or internal names from an employer.</li>
+          <li>Rebuild the <em>skill</em> on a public target: same technique, different application.</li>
+          <li>You can describe the type of work in general terms ("payments domain, API and regression testing") unless your contract forbids it. When in doubt, ask.</li>
+          <li>Never test or attack a site without permission. Practice sites and your own apps are fine.</li>
+        </ul>
+
+        <h2>Certifications placement</h2>
+        <p>Put them in a short section after experience and projects, with issuer and year. For juniors with little experience, a certification can go next to the summary. It supports the portfolio but never replaces it. See <a href="certifications.html">certifications</a>.</p>
+
+        <h2>Career changers: transferable skills</h2>
+        <table>
+          <tr><th>Previous background</th><th>Transferable to QA</th></tr>
+          <tr><td>Customer support</td><td>Reproducing problems, user empathy, writing clear tickets, knowing common failures.</td></tr>
+          <tr><td>Teaching</td><td>Explaining clearly, structuring information, patience with repetition.</td></tr>
+          <tr><td>Finance / accounting</td><td>Rules, calculations, reconciliation, attention to numbers and audit trails.</td></tr>
+          <tr><td>Healthcare / laboratory</td><td>Protocols, checklists, documented procedures, compliance mindset.</td></tr>
+          <tr><td>Operations / logistics</td><td>Process thinking, finding bottlenecks, dealing with exceptions.</td></tr>
+          <tr><td>Development / IT support</td><td>Technical depth, scripting, debugging, environments.</td></tr>
+        </table>
+        <p>Write them as results in the new vocabulary: "Reproduced and documented [X] recurring customer issues, which fed the product backlog".</p>
+
+        <h2>Applying strategy</h2>
+        <ul>
+          <li><strong>Choose target roles:</strong> QA Analyst, QA Engineer, Test Automation Engineer, SDET (see <a href="roles.html">roles</a>). Do not apply to everything.</li>
+          <li><strong>Tailor:</strong> adjust the summary and the top three skills to each ad; 10 minutes is enough.</li>
+          <li><strong>Referrals:</strong> a message to someone in the company asking a specific question works better than "any openings?".</li>
+          <li><strong>Communities:</strong> testing meetups, Discord/Slack groups, open-source projects and local QA events; help others and be visible.</li>
+          <li><strong>Prepare for interviews:</strong> see <a href="interview.html">interview</a>.</li>
+        </ul>
+
+        <h2>Portfolio in 30 days</h2>
+        <table>
+          <tr><th>Week</th><th>Goal</th></tr>
+          <tr><td>1</td><td>Fix CV and LinkedIn (formula, ATS). Create the GitHub profile and a README template. Choose the target apps.</td></tr>
+          <tr><td>2</td><td>Test plan and 30 test cases for one open-source or practice app, published in a repo.</td></tr>
+          <tr><td>3</td><td>Postman collection with assertions and Newman in CI, plus a short bug-hunting write-up.</td></tr>
+          <tr><td>4</td><td>Playwright E2E suite with CI and report; pin everything on LinkedIn; apply to the first five roles.</td></tr>
+        </table>
+
+        <h2>Project checklist</h2>
+        <ul>
+          <li>README explains what, why, how to run and what is not covered.</li>
+          <li>It runs from a clean clone with the commands you wrote.</li>
+          <li>No secrets, tokens or passwords committed.</li>
+          <li>Tests are readable, independent and named by behavior.</li>
+          <li>CI badge or a link to a recent run.</li>
+        </ul>
+
+        <h2>Mistakes to avoid</h2>
+        <ul>
+          <li>Listing every tool you ever heard of; list only what you can discuss.</li>
+          <li>Empty repositories, tutorial copies without your own decisions, or broken READMEs.</li>
+          <li>Invented or unverifiable numbers.</li>
+          <li>Skills bars ("Selenium 80%") and a generic CV sent to every company.</li>
+          <li>Posting employer material, or testing sites without permission.</li>
+          <li>Typos: a QA with typos in the CV sends the wrong signal.</li>
+        </ul>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>Evidence beats adjectives: show projects, not claims.</li>
+          <li>Use action + what + result; never invent metrics.</li>
+          <li>Keep the CV one page, single column, ATS-friendly.</li>
+          <li>Three solid repositories with good READMEs are enough to start.</li>
+          <li>Protect your employer's data; practice on public targets.</li>
+        </ul>
+        <p>Next: <a href="interview.html">interview preparation</a>, <a href="exercises.html">exercises</a> and <a href="examples.html">examples</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Portfólio, currículo e LinkedIn para QAs</h1>
+        <p>Quem contrata não vê como você pensa enquanto testa. Seu currículo, seu perfil no LinkedIn e alguns projetos públicos são a única evidência que essa pessoa tem. Esta página mostra como construir essa evidência, principalmente se você é júnior ou está mudando de carreira.</p>
+
+        <h2>O que recrutadores procuram de verdade</h2>
+        <ul>
+          <li><strong>Prova, não adjetivos.</strong> "Detalhista" não diz nada; um bug report seu, uma suíte de testes ou um plano de testes publicado dizem muito.</li>
+          <li><strong>Raciocínio claro.</strong> Você consegue explicar o que testou, por quê e o que encontrou?</li>
+          <li><strong>Ferramentas básicas.</strong> Controle de tarefas tipo Jira, teste de API, SQL, Git e uma ferramenta de automação (veja <a href="roles.html">funções</a>).</li>
+          <li><strong>Comunicação.</strong> Um currículo organizado e um README legível já são um teste de comunicação.</li>
+        </ul>
+
+        <h2>Estrutura do currículo</h2>
+        <table>
+          <tr><th>Seção</th><th>O que entra</th></tr>
+          <tr><td><strong>Cabeçalho</strong></td><td>Nome, cidade/país, e-mail, URL do LinkedIn e do GitHub. Foto e números de documentos geralmente não são necessários.</td></tr>
+          <tr><td><strong>Resumo (2-3 linhas)</strong></td><td>Quem você é, suas ferramentas mais fortes e o tipo de vaga que busca.</td></tr>
+          <tr><td><strong>Habilidades</strong></td><td>Agrupadas: Testes (exploratório, API, regressão), Ferramentas (Postman, Playwright, Jira, SQL, Git), Linguagens, nível de inglês.</td></tr>
+          <tr><td><strong>Projetos</strong></td><td>Para júniores, coloque <em>antes</em> da experiência: 2 a 4 projetos com link e um resultado em uma linha.</td></tr>
+          <tr><td><strong>Experiência</strong></td><td>Ordem cronológica inversa. 3 a 5 bullets por emprego, com a fórmula abaixo.</td></tr>
+          <tr><td><strong>Formação e certificações</strong></td><td>Curto. Cursos e certificações relevantes (veja <a href="certifications.html">certificações</a>).</td></tr>
+        </table>
+        <p>Uma página basta até cerca de dez anos de experiência. Salve em PDF com um nome simples, como <code>Nome-Sobrenome-QA.pdf</code>.</p>
+
+        <h2>A fórmula do bullet: ação + o quê + resultado</h2>
+        <p>Comece com um verbo forte, diga o que fez e termine com o resultado. Se você não tem números exatos, não invente: descreva o resultado com honestidade ou use o seu número real. O <code>[X]</code> abaixo marca onde entra a <em>sua</em> cifra verificada.</p>
+        <table>
+          <tr><th>Fraco (antes)</th><th>Mais forte (depois)</th></tr>
+          <tr><td>Responsável por testar o aplicativo.</td><td>Projetei e executei [X] casos de teste do fluxo de checkout, encontrando [X] defeitos antes do lançamento.</td></tr>
+          <tr><td>Fiz automação.</td><td>Automatizei as verificações de regressão de login e busca com Playwright, trocando uma checagem manual de [X] minutos por uma execução no CI.</td></tr>
+          <tr><td>Trabalhei com o time em bugs.</td><td>Escrevi bug reports reproduzíveis com logs e capturas de tela, ajudando os desenvolvedores a corrigir mais rápido.</td></tr>
+          <tr><td>Conhecimento em teste de API.</td><td>Montei uma coleção Postman com [X] requisições e asserções, executada automaticamente em pipeline.</td></tr>
+        </table>
+        <div class="callout"><p><strong>Regra:</strong> todo número do seu currículo precisa sobreviver à pergunta "como você mediu isso?". Se não souber responder, tire.</p></div>
+
+        <h2>Formatação amigável a ATS</h2>
+        <p>Muitas empresas filtram currículos com um sistema de rastreamento de candidatos (ATS) antes de uma pessoa ler. Para se dar bem:</p>
+        <ul>
+          <li>Uma coluna, fontes padrão, títulos padrão ("Experiência", "Formação", "Habilidades").</li>
+          <li>Sem texto dentro de imagens, tabelas para diagramação, barras de nível ou ícones.</li>
+          <li>Use as palavras da vaga quando forem verdade para você: "teste de regressão", "teste de API", "automação de testes", "Agile".</li>
+          <li>Escreva siglas por extenso uma vez: "Integração Contínua (CI)".</li>
+        </ul>
+
+        <h2>LinkedIn</h2>
+        <h3>Título (headline)</h3>
+        <p>O padrão é seu cargo; aproveite melhor o espaço, mantendo o texto curto.</p>
+<pre><code>Analista de QA | Testes manuais e de API | Playwright | Postman | SQL | Aberta a oportunidades
+QA júnior | Testes exploratórios, bug reports, automação (aprendendo em público)</code></pre>
+        <h3>Sobre</h3>
+        <p>Três parágrafos curtos: quem você é e o que testa; do que se orgulha (um projeto, com link); o que procura. Exemplo:</p>
+<pre><code>Eu testo software para encontrar os problemas antes dos usuários.
+Escrevo bug reports claros, desenho casos de teste a partir do risco
+e automatizo verificações de regressão com Playwright e Postman.
+Meu portfólio público (link do GitHub) tem um plano de testes,
+uma coleção de API e uma suíte E2E.
+Busco uma vaga de QA júnior/pleno em um time de produto. Vamos conversar!</code></pre>
+        <h3>Competências, destaques e atividade</h3>
+        <ul>
+          <li><strong>Competências:</strong> adicione as reais (Teste de software, Teste de API, Automação de testes, SQL, Jira, Git) e peça validações a colegas.</li>
+          <li><strong>Destaques:</strong> fixe seu melhor repositório, um artigo e seu currículo.</li>
+          <li><strong>Atividade:</strong> um post curto por semana sobre algo que aprendeu ou testou mantém você visível.</li>
+          <li>Mantenha currículo e LinkedIn coerentes; tenha uma versão em português e outra em inglês se candidatar nos dois mercados.</li>
+        </ul>
+
+        <h2>Portfólio no GitHub: ideias de projeto</h2>
+        <table>
+          <tr><th>Projeto</th><th>Especificação concreta</th></tr>
+          <tr><td><strong>Suíte E2E</strong></td><td>Playwright (TypeScript) contra um site público de prática, como o Sauce Demo: login, adicionar ao carrinho, checkout, 10 a 15 testes, Page Objects, relatório HTML, workflow no GitHub Actions.</td></tr>
+          <tr><td><strong>Testes de API</strong></td><td>Coleção Postman contra uma API pública de prática (por exemplo JSONPlaceholder ou o Swagger Petstore), com asserções, ambientes e execução com Newman no CI. Veja <a href="api-testing.html">teste de API</a>.</td></tr>
+          <tr><td><strong>Teste de carga</strong></td><td>Script k6 com estágios e thresholds (por exemplo p95 abaixo de um valor que você justifique) contra uma API de prática que você pode testar, com uma análise curta do resultado. Leia os termos do site antes.</td></tr>
+          <tr><td><strong>Plano e casos de teste</strong></td><td>Para um app open source real: escopo, riscos, desenho de testes, mais de 30 casos em tabela. Veja <a href="test-plan.html">plano de testes</a> e <a href="test-cases.html">casos de teste</a>.</td></tr>
+          <tr><td><strong>Relatos de caça a bugs</strong></td><td>Sessões exploratórias em um produto público ou app open source: missão, anotações, achados. Reporte bugs reais pelo canal oficial do projeto, com educação e evidências.</td></tr>
+          <tr><td><strong>Este site</strong></td><td>Mostre que estudou: link para suas anotações e os exercícios resolvidos (veja <a href="exercises.html">exercícios</a> e <a href="examples.html">exemplos</a>).</td></tr>
+        </table>
+
+        <h3>Modelo de README</h3>
+<pre><code># Nome do projeto
+Uma frase: o que é testado e por quê.
+
+## O que está coberto
+- Fluxos / endpoints / riscos
+
+## Como executar
+npm install
+npx playwright install
+npx playwright test
+
+## Estrutura
+tests/   pages/   data/   .github/workflows/
+
+## Resultados
+Link da execução no CI ou do relatório. Problemas conhecidos.
+
+## Decisões
+Por que esta ferramenta, por que estes testes, o que NÃO está coberto.</code></pre>
+        <p>A seção "Decisões" é a mais valiosa: mostra julgamento.</p>
+
+        <h2>Documentar seu trabalho sem vazar dados do empregador</h2>
+        <ul>
+          <li>Nunca publique código-fonte, capturas de tela, bug reports, URLs, dados de clientes ou nomes internos de um empregador.</li>
+          <li>Reconstrua a <em>habilidade</em> em um alvo público: mesma técnica, outra aplicação.</li>
+          <li>Você pode descrever o tipo de trabalho em termos gerais ("domínio de pagamentos, testes de API e regressão"), a menos que o contrato proíba. Na dúvida, pergunte.</li>
+          <li>Nunca teste ou ataque um site sem permissão. Sites de prática e seus próprios apps são seguros.</li>
+        </ul>
+
+        <h2>Onde colocar certificações</h2>
+        <p>Em uma seção curta depois de experiência e projetos, com emissor e ano. Para júniores com pouca experiência, uma certificação pode ficar perto do resumo. Ela apoia o portfólio, mas não o substitui. Veja <a href="certifications.html">certificações</a>.</p>
+
+        <h2>Mudança de carreira: habilidades transferíveis</h2>
+        <table>
+          <tr><th>Origem</th><th>O que se transfere para QA</th></tr>
+          <tr><td>Atendimento ao cliente</td><td>Reproduzir problemas, empatia com o usuário, escrever tickets claros, conhecer falhas comuns.</td></tr>
+          <tr><td>Ensino</td><td>Explicar com clareza, estruturar informação, paciência com repetição.</td></tr>
+          <tr><td>Finanças / contabilidade</td><td>Regras, cálculos, conciliação, atenção a números e trilhas de auditoria.</td></tr>
+          <tr><td>Saúde / laboratório</td><td>Protocolos, checklists, procedimentos documentados, mentalidade de conformidade.</td></tr>
+          <tr><td>Operações / logística</td><td>Pensamento de processo, achar gargalos, lidar com exceções.</td></tr>
+          <tr><td>Desenvolvimento / suporte de TI</td><td>Profundidade técnica, scripts, depuração, ambientes.</td></tr>
+        </table>
+        <p>Escreva como resultado, com o vocabulário novo: "Reproduzi e documentei [X] problemas recorrentes de clientes, que alimentaram o backlog do produto".</p>
+
+        <h2>Estratégia de candidatura</h2>
+        <ul>
+          <li><strong>Escolha papéis-alvo:</strong> Analista de QA, QA Engineer, Engenheiro de Automação de Testes, SDET (veja <a href="roles.html">funções</a>). Não se candidate a tudo.</li>
+          <li><strong>Adapte:</strong> ajuste o resumo e as três principais habilidades a cada vaga; 10 minutos bastam.</li>
+          <li><strong>Indicações:</strong> uma mensagem a alguém da empresa com uma pergunta específica funciona melhor que "tem vaga?".</li>
+          <li><strong>Comunidades:</strong> meetups de teste, grupos de Discord/Slack, projetos open source e eventos locais de QA; ajude os outros e apareça.</li>
+          <li><strong>Prepare as entrevistas:</strong> veja <a href="interview.html">entrevista</a>.</li>
+        </ul>
+
+        <h2>Portfólio em 30 dias</h2>
+        <table>
+          <tr><th>Semana</th><th>Meta</th></tr>
+          <tr><td>1</td><td>Ajustar currículo e LinkedIn (fórmula, ATS). Criar o perfil no GitHub e um modelo de README. Escolher os apps-alvo.</td></tr>
+          <tr><td>2</td><td>Plano de testes e 30 casos de teste de um app open source ou de prática, publicados em um repositório.</td></tr>
+          <tr><td>3</td><td>Coleção Postman com asserções e Newman no CI, mais um relato curto de caça a bugs.</td></tr>
+          <tr><td>4</td><td>Suíte E2E com Playwright, CI e relatório; fixar tudo no LinkedIn; candidatar-se às cinco primeiras vagas.</td></tr>
+        </table>
+
+        <h2>Checklist de projeto</h2>
+        <ul>
+          <li>O README explica o quê, por quê, como executar e o que não está coberto.</li>
+          <li>Roda a partir de um clone limpo com os comandos escritos.</li>
+          <li>Nenhum segredo, token ou senha no repositório.</li>
+          <li>Testes legíveis, independentes e nomeados pelo comportamento.</li>
+          <li>Selo de CI ou link para uma execução recente.</li>
+        </ul>
+
+        <h2>Erros a evitar</h2>
+        <ul>
+          <li>Listar toda ferramenta que já ouviu falar; liste só o que consegue discutir.</li>
+          <li>Repositórios vazios, cópias de tutorial sem decisões suas ou READMEs quebrados.</li>
+          <li>Números inventados ou impossíveis de verificar.</li>
+          <li>Barras de nível ("Selenium 80%") e um currículo genérico enviado a todas as empresas.</li>
+          <li>Publicar material do empregador ou testar sites sem permissão.</li>
+          <li>Erros de digitação: um QA com erros no currículo passa o sinal errado.</li>
+        </ul>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>Evidência vence adjetivo: mostre projetos, não afirmações.</li>
+          <li>Use ação + o quê + resultado; nunca invente métricas.</li>
+          <li>Currículo de uma página, uma coluna, amigável a ATS.</li>
+          <li>Três repositórios sólidos com bons READMEs bastam para começar.</li>
+          <li>Proteja os dados do empregador; pratique em alvos públicos.</li>
+        </ul>
+        <p>Próximo: <a href="interview.html">preparação para entrevistas</a>, <a href="exercises.html">exercícios</a> e <a href="examples.html">exemplos</a>.</p>
+      </div>
+
+    </article>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

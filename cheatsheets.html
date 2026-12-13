@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QA cheat sheets</title>
+    <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
+  <meta name="description" content="Quick-reference tables and snippets in one page. Bookmark it and use Ctrl+F (Cmd+F on Mac) to find what you need. For explanations, follow the links to…">
+  <meta name="theme-color" content="#5b3d99">
+  <link rel="canonical" href="https://iandrarc.github.io/QA/cheatsheets.html">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="QA cheat sheets">
+  <meta property="og:description" content="Quick-reference tables and snippets in one page. Bookmark it and use Ctrl+F (Cmd+F on Mac) to find what you need. For explanations, follow the links to…">
+  <meta property="og:url" content="https://iandrarc.github.io/QA/cheatsheets.html">
+  <meta property="og:image" content="https://iandrarc.github.io/QA/social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body data-page="cheatsheets">
+  <header id="site-header"></header>
+  <main id="main">
+    <article class="conteudo">
+
+      <div class="en">
+        <h1>QA Cheat Sheets</h1>
+        <p>Quick-reference tables and snippets in one page. Bookmark it and use Ctrl+F (Cmd+F on Mac) to find what you need. For explanations, follow the links to the full pages.</p>
+
+        <h2>HTTP methods</h2>
+        <table>
+          <tr><th>Method</th><th>Use</th><th>Safe</th><th>Idempotent</th></tr>
+          <tr><td>GET</td><td>Read a resource</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>HEAD</td><td>Like GET, headers only</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>OPTIONS</td><td>Ask which methods are allowed (CORS preflight)</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>POST</td><td>Create / run an action</td><td>No</td><td>No</td></tr>
+          <tr><td>PUT</td><td>Replace a resource</td><td>No</td><td>Yes</td></tr>
+          <tr><td>PATCH</td><td>Partially update</td><td>No</td><td>Not guaranteed</td></tr>
+          <tr><td>DELETE</td><td>Remove a resource</td><td>No</td><td>Yes</td></tr>
+        </table>
+
+        <h2>HTTP status codes</h2>
+        <table>
+          <tr><th>Code</th><th>Name</th><th>Typical meaning</th></tr>
+          <tr><td>200</td><td>OK</td><td>Success with a body</td></tr>
+          <tr><td>201</td><td>Created</td><td>Resource created (often with a Location header)</td></tr>
+          <tr><td>202</td><td>Accepted</td><td>Accepted, processed later</td></tr>
+          <tr><td>204</td><td>No Content</td><td>Success, no body (common for DELETE)</td></tr>
+          <tr><td>301 / 302</td><td>Moved Permanently / Found</td><td>Redirect (permanent / temporary)</td></tr>
+          <tr><td>304</td><td>Not Modified</td><td>Cached copy is still valid</td></tr>
+          <tr><td>400</td><td>Bad Request</td><td>Malformed request</td></tr>
+          <tr><td>401</td><td>Unauthorized</td><td>Not authenticated (no or invalid credentials)</td></tr>
+          <tr><td>403</td><td>Forbidden</td><td>Authenticated but not allowed</td></tr>
+          <tr><td>404</td><td>Not Found</td><td>Resource does not exist</td></tr>
+          <tr><td>405</td><td>Method Not Allowed</td><td>Method not supported on this URL</td></tr>
+          <tr><td>409</td><td>Conflict</td><td>State conflict (duplicate, version)</td></tr>
+          <tr><td>415</td><td>Unsupported Media Type</td><td>Wrong Content-Type</td></tr>
+          <tr><td>422</td><td>Unprocessable Content</td><td>Valid syntax, invalid data (validation)</td></tr>
+          <tr><td>429</td><td>Too Many Requests</td><td>Rate limit hit</td></tr>
+          <tr><td>500</td><td>Internal Server Error</td><td>Unhandled server error</td></tr>
+          <tr><td>501</td><td>Not Implemented</td><td>Server does not support it</td></tr>
+          <tr><td>502 / 504</td><td>Bad Gateway / Gateway Timeout</td><td>Upstream failed / too slow</td></tr>
+          <tr><td>503</td><td>Service Unavailable</td><td>Overloaded or down (maybe Retry-After)</td></tr>
+        </table>
+        <p>More in <a href="api-testing.html">API testing</a> and <a href="web-fundamentals.html">web fundamentals</a>.</p>
+
+        <h2>Common HTTP headers</h2>
+        <table>
+          <tr><th>Header</th><th>Purpose</th></tr>
+          <tr><td>Content-Type / Accept</td><td>Format of the body sent / format wanted</td></tr>
+          <tr><td>Authorization</td><td>Credentials, for example <code>Bearer &lt;token&gt;</code></td></tr>
+          <tr><td>Cache-Control, ETag, If-None-Match</td><td>Caching and conditional requests</td></tr>
+          <tr><td>Cookie / Set-Cookie</td><td>Send / set cookies (check HttpOnly, Secure, SameSite)</td></tr>
+          <tr><td>Location</td><td>Redirect target or new resource URL</td></tr>
+          <tr><td>Retry-After</td><td>When to try again (429, 503)</td></tr>
+          <tr><td>Origin, Access-Control-Allow-Origin</td><td>CORS</td></tr>
+          <tr><td>Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options</td><td>Security headers</td></tr>
+        </table>
+
+        <h2>SQL</h2>
+<pre><code>SELECT c.name, COUNT(o.id) AS orders, SUM(o.total) AS revenue
+FROM customers c
+INNER JOIN orders o ON o.customer_id = c.id   -- LEFT JOIN keeps customers without orders
+WHERE o.status = 'PAID'                       -- filters rows BEFORE grouping
+GROUP BY c.name
+HAVING SUM(o.total) &gt; 1000                    -- filters groups AFTER grouping
+ORDER BY revenue DESC
+LIMIT 10;                                     -- SQL Server: SELECT TOP 10 ...
+
+-- subquery
+SELECT * FROM orders WHERE customer_id IN (SELECT id FROM customers WHERE country = 'BR');
+
+-- window function (keeps all rows)
+SELECT id, customer_id, total,
+       ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY total DESC) AS rn
+FROM orders;
+
+-- sets
+SELECT email FROM a UNION SELECT email FROM b;   -- UNION ALL keeps duplicates
+SELECT email FROM a EXCEPT SELECT email FROM b;  -- Oracle: MINUS
+
+-- finding bad data
+SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*) &gt; 1;
+SELECT o.id FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE c.id IS NULL;</code></pre>
+        <p>More in <a href="sql.html">SQL for QA</a>.</p>
+
+        <h2>Git</h2>
+<pre><code>git clone URL               git status              git log --oneline --graph
+git switch -c my-branch     git add -p              git commit -m "message"
+git pull --rebase           git push -u origin my-branch
+git diff / git diff --staged
+git stash / git stash pop   git restore FILE        git restore --staged FILE
+git revert COMMIT           (safe undo, creates a new commit)
+git reset --hard COMMIT     (destroys local changes: careful)
+git branch -d my-branch     git merge main          git cherry-pick COMMIT</code></pre>
+        <p>More in <a href="git-terminal.html">Git and terminal</a>.</p>
+
+        <h2>Terminal: Linux/macOS vs PowerShell</h2>
+        <table>
+          <tr><th>Task</th><th>Bash</th><th>PowerShell</th></tr>
+          <tr><td>List files</td><td><code>ls -la</code></td><td><code>Get-ChildItem</code> (<code>ls</code>)</td></tr>
+          <tr><td>Current folder</td><td><code>pwd</code></td><td><code>Get-Location</code> (<code>pwd</code>)</td></tr>
+          <tr><td>Change folder</td><td><code>cd dir</code></td><td><code>Set-Location dir</code> (<code>cd</code>)</td></tr>
+          <tr><td>Show file</td><td><code>cat f.txt</code></td><td><code>Get-Content f.txt</code></td></tr>
+          <tr><td>Search text</td><td><code>grep -i error f.log</code></td><td><code>Select-String -Pattern error f.log</code></td></tr>
+          <tr><td>First / last lines</td><td><code>head -n 5</code> / <code>tail -n 5</code></td><td><code>Get-Content f -TotalCount 5</code> / <code>-Tail 5</code></td></tr>
+          <tr><td>Follow a log</td><td><code>tail -f f.log</code></td><td><code>Get-Content f.log -Wait</code></td></tr>
+          <tr><td>Count lines</td><td><code>wc -l f.txt</code></td><td><code>(Get-Content f.txt).Count</code></td></tr>
+          <tr><td>Copy / move / delete</td><td><code>cp</code> / <code>mv</code> / <code>rm</code></td><td><code>Copy-Item</code> / <code>Move-Item</code> / <code>Remove-Item</code></td></tr>
+          <tr><td>New folder</td><td><code>mkdir -p a/b</code></td><td><code>New-Item -ItemType Directory a\b</code></td></tr>
+          <tr><td>Environment variable</td><td><code>export NAME=x</code></td><td><code>$env:NAME = 'x'</code></td></tr>
+          <tr><td>Processes</td><td><code>ps aux</code> / <code>kill PID</code></td><td><code>Get-Process</code> / <code>Stop-Process -Id PID</code></td></tr>
+          <tr><td>HTTP request</td><td><code>curl -i URL</code></td><td><code>Invoke-RestMethod URL</code></td></tr>
+        </table>
+
+        <h2>Gherkin keywords</h2>
+<pre><code>@smoke @login
+Feature: Login
+  Background:
+    Given the user is on the login page
+  Scenario: Valid credentials
+    When the user signs in with "ana" and "secret"
+    Then the dashboard is shown
+    But no error message is displayed
+  Scenario Outline: Invalid logins
+    When the user signs in with "&lt;user&gt;" and "&lt;pass&gt;"
+    Then the error "&lt;message&gt;" is shown
+    Examples:
+      | user | pass | message          |
+      | ana  | x    | Invalid password |
+      |      | x    | User required    |</code></pre>
+        <p>Also: <code>And</code>, <code>Rule</code>, doc strings (<code>"""</code>), data tables, tags (<code>@</code>), comments (<code>#</code>). Portuguese keywords (with <code># language: pt</code>): Funcionalidade, Contexto, Cenário, Esquema do Cenário, Exemplos, Dado, Quando, Então, E, Mas. More in <a href="bdd.html">BDD</a>.</p>
+
+        <h2>Test design formulas</h2>
+        <table>
+          <tr><th>Technique</th><th>Rule</th><th>Example</th></tr>
+          <tr><td>Boundary values, 2-value</td><td>For range [min, max]: min-1, min, max, max+1</td><td>Age 18-65: 17, 18, 65, 66</td></tr>
+          <tr><td>Boundary values, 3-value</td><td>Add the value just inside each limit: min+1, max-1</td><td>Age 18-65: 17, 18, 19, 64, 65, 66</td></tr>
+          <tr><td>Equivalence partitioning</td><td>One test per class; valid and invalid classes</td><td>Age: below 18, 18-65, above 65, non-numeric</td></tr>
+          <tr><td>Decision table</td><td>2<sup>n</sup> rules for n true/false conditions (before merging)</td><td>3 conditions: 8 rules</td></tr>
+          <tr><td>Pairwise</td><td>Covers every pair of values; at least (values of the largest) x (values of the second largest) tests</td><td>4 parameters x 3 values: 81 combinations, roughly 9 to 10 pairwise tests</td></tr>
+          <tr><td>State transition</td><td>Cover every state and every valid transition; add invalid ones</td><td>Order: new, paid, shipped, cancelled</td></tr>
+        </table>
+        <p>More in <a href="techniques.html">test design techniques</a>.</p>
+
+        <h2>Severity vs priority</h2>
+        <table>
+          <tr><th></th><th>High priority</th><th>Low priority</th></tr>
+          <tr><td><strong>High severity</strong></td><td>Payment fails for every user</td><td>Crash in a rarely used admin report</td></tr>
+          <tr><td><strong>Low severity</strong></td><td>Wrong company name on the home page</td><td>Small misalignment on an old page</td></tr>
+        </table>
+        <p>Severity is the technical or business impact; priority is how soon it should be fixed (decided with the product owner).</p>
+
+        <h2>Bug report checklist</h2>
+        <ul>
+          <li>Clear title: what fails and where.</li>
+          <li>Environment: app version/build, browser/OS or device, URL, account type.</li>
+          <li>Numbered steps to reproduce, and the data used.</li>
+          <li>Expected vs actual result; frequency.</li>
+          <li>Evidence: screenshot or video, logs, HAR, request/response.</li>
+          <li>Severity and priority suggestion; searched for duplicates.</li>
+        </ul>
+        <p>More in <a href="bug-report.html">bug report</a>.</p>
+
+        <h2>Locators and waits: Playwright, Cypress, Selenium</h2>
+<pre><code>// Playwright (TypeScript) - auto-waits before actions
+await page.getByRole('button', { name: 'Save' }).click();
+await page.getByLabel('Email').fill('ana@example.com');
+await page.getByTestId('total');          // data-testid
+await page.locator('css=.card &gt;&gt; text=Pro');
+await expect(page.getByText('Saved')).toBeVisible();   // retries until timeout
+await page.waitForResponse(r =&gt; r.url().includes('/api/orders'));
+
+// Cypress - commands retry automatically
+cy.get('[data-cy=save]').click();
+cy.contains('button', 'Save').click();
+cy.intercept('POST', '/api/orders').as('order');
+cy.wait('@order').its('response.statusCode').should('eq', 201);
+cy.get('.toast').should('be.visible');
+
+# Selenium (Python) - waits are explicit
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+driver.find_element(By.CSS_SELECTOR, "[data-test=save]").click()
+WebDriverWait(driver, 10).until(EC.visibility_of_element_located((By.ID, "toast")))</code></pre>
+        <p>Prefer role/label/test-id locators over long XPath or CSS chains, and never use fixed sleeps. More in <a href="web-automation.html">web automation</a>.</p>
+
+        <h2>Postman test snippets</h2>
+<pre><code>pm.test("Status is 200", () =&gt; pm.response.to.have.status(200));
+pm.test("Fast enough", () =&gt; pm.expect(pm.response.responseTime).to.be.below(800));
+pm.test("Has JSON content type", () =&gt;
+  pm.response.to.have.header("Content-Type", /json/));
+const body = pm.response.json();
+pm.test("Name is correct", () =&gt; pm.expect(body.name).to.eql("Ana"));
+pm.environment.set("userId", body.id);
+pm.collectionVariables.get("baseUrl");</code></pre>
+
+        <h2>Regex quick table</h2>
+        <table>
+          <tr><th>Token</th><th>Meaning</th><th>Token</th><th>Meaning</th></tr>
+          <tr><td><code>.</code></td><td>Any character</td><td><code>\d \w \s</code></td><td>Digit, word char, whitespace</td></tr>
+          <tr><td><code>^ $</code></td><td>Start / end of line</td><td><code>[abc] [^abc]</code></td><td>Any of / none of</td></tr>
+          <tr><td><code>* + ?</code></td><td>0+, 1+, 0 or 1</td><td><code>{2,4}</code></td><td>Between 2 and 4</td></tr>
+          <tr><td><code>( )</code></td><td>Group</td><td><code>a|b</code></td><td>a or b</td></tr>
+        </table>
+<pre><code>^\d{5}-\d{3}$                    Brazilian CEP: 01310-100
+^[^@\s]+@[^@\s]+\.[^@\s]+$       simple email shape check (not full validation)</code></pre>
+
+        <h2>ISO 25010 quality characteristics</h2>
+        <p>The 2011 model has eight: functional suitability, performance efficiency, compatibility, usability, reliability, security, maintainability, portability. A 2023 revision exists with some changes (for example, safety added and some names changed); check the current standard if you need exact wording. See <a href="quality-models.html">quality models</a>.</p>
+
+        <h2>WCAG: POUR</h2>
+        <ul>
+          <li><strong>Perceivable:</strong> text alternatives, captions, contrast, resizable text.</li>
+          <li><strong>Operable:</strong> everything works with a keyboard, enough time, no flashing, visible focus.</li>
+          <li><strong>Understandable:</strong> readable, predictable behavior, helpful error messages.</li>
+          <li><strong>Robust:</strong> valid markup and correct names/roles for assistive technology.</li>
+        </ul>
+        <p>More in <a href="accessibility.html">accessibility</a>.</p>
+
+        <h2>OWASP Top 10 (2021)</h2>
+        <table>
+          <tr><th>#</th><th>Name</th><th>One-liner</th></tr>
+          <tr><td>A01</td><td>Broken Access Control</td><td>Users act outside their permissions (try other users' IDs).</td></tr>
+          <tr><td>A02</td><td>Cryptographic Failures</td><td>Sensitive data not protected in transit or at rest.</td></tr>
+          <tr><td>A03</td><td>Injection</td><td>Untrusted input interpreted as code (SQL, XSS, commands).</td></tr>
+          <tr><td>A04</td><td>Insecure Design</td><td>Missing security thinking in the design itself.</td></tr>
+          <tr><td>A05</td><td>Security Misconfiguration</td><td>Defaults, open ports, verbose errors.</td></tr>
+          <tr><td>A06</td><td>Vulnerable and Outdated Components</td><td>Known-vulnerable libraries.</td></tr>
+          <tr><td>A07</td><td>Identification and Authentication Failures</td><td>Weak passwords, session issues, no lockout.</td></tr>
+          <tr><td>A08</td><td>Software and Data Integrity Failures</td><td>Unverified updates, pipelines, deserialization.</td></tr>
+          <tr><td>A09</td><td>Security Logging and Monitoring Failures</td><td>Attacks go unnoticed.</td></tr>
+          <tr><td>A10</td><td>Server-Side Request Forgery</td><td>Server fetches attacker-chosen URLs.</td></tr>
+        </table>
+        <p>More in <a href="security.html">security testing</a>.</p>
+
+        <h2>Chrome DevTools shortcuts</h2>
+        <table>
+          <tr><th>Action</th><th>Windows / Linux</th><th>Mac</th></tr>
+          <tr><td>Open DevTools</td><td>F12 or Ctrl+Shift+I</td><td>Cmd+Option+I</td></tr>
+          <tr><td>Inspect element mode</td><td>Ctrl+Shift+C</td><td>Cmd+Shift+C</td></tr>
+          <tr><td>Open Console</td><td>Ctrl+Shift+J</td><td>Cmd+Option+J</td></tr>
+          <tr><td>Command menu</td><td>Ctrl+Shift+P</td><td>Cmd+Shift+P</td></tr>
+          <tr><td>Open file</td><td>Ctrl+P</td><td>Cmd+P</td></tr>
+          <tr><td>Device toolbar (responsive)</td><td>Ctrl+Shift+M</td><td>Cmd+Shift+M</td></tr>
+          <tr><td>Hard reload</td><td>Ctrl+Shift+R</td><td>Cmd+Shift+R</td></tr>
+          <tr><td>Toggle drawer</td><td>Esc</td><td>Esc</td></tr>
+        </table>
+        <p>More in <a href="devtools.html">DevTools</a>.</p>
+
+        <h2>Agile ceremonies (Scrum timeboxes)</h2>
+        <table>
+          <tr><th>Event</th><th>Maximum time (for a one-month sprint)</th></tr>
+          <tr><td>Sprint</td><td>1 month or less</td></tr>
+          <tr><td>Sprint planning</td><td>8 hours (shorter for shorter sprints)</td></tr>
+          <tr><td>Daily scrum</td><td>15 minutes</td></tr>
+          <tr><td>Sprint review</td><td>4 hours (shorter for shorter sprints)</td></tr>
+          <tr><td>Sprint retrospective</td><td>3 hours (shorter for shorter sprints)</td></tr>
+        </table>
+        <p>Backlog refinement has no fixed timebox in Scrum. See <a href="agile-devops-testing.html">Agile and DevOps testing</a>.</p>
+
+        <h2>Test pyramid (rule of thumb)</h2>
+        <p>These are common rules of thumb, not laws: about 70% unit, 20% integration/API, 10% end-to-end. The point is the shape: many fast, cheap tests at the bottom, few slow, expensive ones at the top. See <a href="automation-strategy.html">automation strategy</a>.</p>
+
+        <h2>Key takeaways</h2>
+        <ul>
+          <li>Know safe vs idempotent methods and what 401 vs 403 means.</li>
+          <li>Boundary values and decision-table size are quick formulas.</li>
+          <li>Prefer stable locators and explicit or auto waits.</li>
+          <li>Treat numbers as rules of thumb and verify against official sources when exact.</li>
+        </ul>
+        <p>Next: <a href="glossary.html">glossary</a>.</p>
+      </div>
+
+      <div class="pt">
+        <h1>Cheat Sheets de QA</h1>
+        <p>Tabelas e trechos de consulta rápida em uma página. Salve nos favoritos e use Ctrl+F (Cmd+F no Mac) para achar o que precisa. Para as explicações, siga os links para as páginas completas.</p>
+
+        <h2>Métodos HTTP</h2>
+        <table>
+          <tr><th>Método</th><th>Uso</th><th>Seguro</th><th>Idempotente</th></tr>
+          <tr><td>GET</td><td>Ler um recurso</td><td>Sim</td><td>Sim</td></tr>
+          <tr><td>HEAD</td><td>Como GET, só cabeçalhos</td><td>Sim</td><td>Sim</td></tr>
+          <tr><td>OPTIONS</td><td>Perguntar quais métodos são permitidos (preflight de CORS)</td><td>Sim</td><td>Sim</td></tr>
+          <tr><td>POST</td><td>Criar / executar uma ação</td><td>Não</td><td>Não</td></tr>
+          <tr><td>PUT</td><td>Substituir um recurso</td><td>Não</td><td>Sim</td></tr>
+          <tr><td>PATCH</td><td>Atualizar parcialmente</td><td>Não</td><td>Não garantido</td></tr>
+          <tr><td>DELETE</td><td>Remover um recurso</td><td>Não</td><td>Sim</td></tr>
+        </table>
+
+        <h2>Códigos de status HTTP</h2>
+        <table>
+          <tr><th>Código</th><th>Nome</th><th>Significado típico</th></tr>
+          <tr><td>200</td><td>OK</td><td>Sucesso com corpo</td></tr>
+          <tr><td>201</td><td>Created</td><td>Recurso criado (geralmente com cabeçalho Location)</td></tr>
+          <tr><td>202</td><td>Accepted</td><td>Aceito, processado depois</td></tr>
+          <tr><td>204</td><td>No Content</td><td>Sucesso sem corpo (comum em DELETE)</td></tr>
+          <tr><td>301 / 302</td><td>Moved Permanently / Found</td><td>Redirecionamento (permanente / temporário)</td></tr>
+          <tr><td>304</td><td>Not Modified</td><td>A cópia em cache ainda é válida</td></tr>
+          <tr><td>400</td><td>Bad Request</td><td>Requisição malformada</td></tr>
+          <tr><td>401</td><td>Unauthorized</td><td>Não autenticado (sem credenciais ou inválidas)</td></tr>
+          <tr><td>403</td><td>Forbidden</td><td>Autenticado, mas sem permissão</td></tr>
+          <tr><td>404</td><td>Not Found</td><td>O recurso não existe</td></tr>
+          <tr><td>405</td><td>Method Not Allowed</td><td>Método não aceito nesta URL</td></tr>
+          <tr><td>409</td><td>Conflict</td><td>Conflito de estado (duplicado, versão)</td></tr>
+          <tr><td>415</td><td>Unsupported Media Type</td><td>Content-Type incorreto</td></tr>
+          <tr><td>422</td><td>Unprocessable Content</td><td>Sintaxe válida, dados inválidos (validação)</td></tr>
+          <tr><td>429</td><td>Too Many Requests</td><td>Limite de requisições atingido</td></tr>
+          <tr><td>500</td><td>Internal Server Error</td><td>Erro não tratado no servidor</td></tr>
+          <tr><td>501</td><td>Not Implemented</td><td>O servidor não suporta isso</td></tr>
+          <tr><td>502 / 504</td><td>Bad Gateway / Gateway Timeout</td><td>Servidor upstream falhou / demorou demais</td></tr>
+          <tr><td>503</td><td>Service Unavailable</td><td>Sobrecarregado ou fora do ar (talvez com Retry-After)</td></tr>
+        </table>
+        <p>Mais em <a href="api-testing.html">teste de API</a> e <a href="web-fundamentals.html">fundamentos da web</a>.</p>
+
+        <h2>Cabeçalhos HTTP comuns</h2>
+        <table>
+          <tr><th>Cabeçalho</th><th>Finalidade</th></tr>
+          <tr><td>Content-Type / Accept</td><td>Formato do corpo enviado / formato desejado</td></tr>
+          <tr><td>Authorization</td><td>Credenciais, por exemplo <code>Bearer &lt;token&gt;</code></td></tr>
+          <tr><td>Cache-Control, ETag, If-None-Match</td><td>Cache e requisições condicionais</td></tr>
+          <tr><td>Cookie / Set-Cookie</td><td>Enviar / definir cookies (confira HttpOnly, Secure, SameSite)</td></tr>
+          <tr><td>Location</td><td>Destino do redirecionamento ou URL do novo recurso</td></tr>
+          <tr><td>Retry-After</td><td>Quando tentar de novo (429, 503)</td></tr>
+          <tr><td>Origin, Access-Control-Allow-Origin</td><td>CORS</td></tr>
+          <tr><td>Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options</td><td>Cabeçalhos de segurança</td></tr>
+        </table>
+
+        <h2>SQL</h2>
+<pre><code>SELECT c.name, COUNT(o.id) AS orders, SUM(o.total) AS revenue
+FROM customers c
+INNER JOIN orders o ON o.customer_id = c.id   -- LEFT JOIN mantém clientes sem pedidos
+WHERE o.status = 'PAID'                       -- filtra linhas ANTES de agrupar
+GROUP BY c.name
+HAVING SUM(o.total) &gt; 1000                    -- filtra grupos DEPOIS de agrupar
+ORDER BY revenue DESC
+LIMIT 10;                                     -- SQL Server: SELECT TOP 10 ...
+
+-- subconsulta
+SELECT * FROM orders WHERE customer_id IN (SELECT id FROM customers WHERE country = 'BR');
+
+-- função de janela (mantém todas as linhas)
+SELECT id, customer_id, total,
+       ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY total DESC) AS rn
+FROM orders;
+
+-- conjuntos
+SELECT email FROM a UNION SELECT email FROM b;   -- UNION ALL mantém duplicados
+SELECT email FROM a EXCEPT SELECT email FROM b;  -- Oracle: MINUS
+
+-- encontrar dados ruins
+SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*) &gt; 1;
+SELECT o.id FROM orders o LEFT JOIN customers c ON c.id = o.customer_id WHERE c.id IS NULL;</code></pre>
+        <p>Mais em <a href="sql.html">SQL para QA</a>.</p>
+
+        <h2>Git</h2>
+<pre><code>git clone URL               git status              git log --oneline --graph
+git switch -c my-branch     git add -p              git commit -m "message"
+git pull --rebase           git push -u origin my-branch
+git diff / git diff --staged
+git stash / git stash pop   git restore FILE        git restore --staged FILE
+git revert COMMIT           (desfazer com segurança, cria um novo commit)
+git reset --hard COMMIT     (destrói alterações locais: cuidado)
+git branch -d my-branch     git merge main          git cherry-pick COMMIT</code></pre>
+        <p>Mais em <a href="git-terminal.html">Git e terminal</a>.</p>
+
+        <h2>Terminal: Linux/macOS vs PowerShell</h2>
+        <table>
+          <tr><th>Tarefa</th><th>Bash</th><th>PowerShell</th></tr>
+          <tr><td>Listar arquivos</td><td><code>ls -la</code></td><td><code>Get-ChildItem</code> (<code>ls</code>)</td></tr>
+          <tr><td>Pasta atual</td><td><code>pwd</code></td><td><code>Get-Location</code> (<code>pwd</code>)</td></tr>
+          <tr><td>Mudar de pasta</td><td><code>cd dir</code></td><td><code>Set-Location dir</code> (<code>cd</code>)</td></tr>
+          <tr><td>Mostrar arquivo</td><td><code>cat f.txt</code></td><td><code>Get-Content f.txt</code></td></tr>
+          <tr><td>Buscar texto</td><td><code>grep -i error f.log</code></td><td><code>Select-String -Pattern error f.log</code></td></tr>
+          <tr><td>Primeiras / últimas linhas</td><td><code>head -n 5</code> / <code>tail -n 5</code></td><td><code>Get-Content f -TotalCount 5</code> / <code>-Tail 5</code></td></tr>
+          <tr><td>Acompanhar um log</td><td><code>tail -f f.log</code></td><td><code>Get-Content f.log -Wait</code></td></tr>
+          <tr><td>Contar linhas</td><td><code>wc -l f.txt</code></td><td><code>(Get-Content f.txt).Count</code></td></tr>
+          <tr><td>Copiar / mover / apagar</td><td><code>cp</code> / <code>mv</code> / <code>rm</code></td><td><code>Copy-Item</code> / <code>Move-Item</code> / <code>Remove-Item</code></td></tr>
+          <tr><td>Nova pasta</td><td><code>mkdir -p a/b</code></td><td><code>New-Item -ItemType Directory a\b</code></td></tr>
+          <tr><td>Variável de ambiente</td><td><code>export NAME=x</code></td><td><code>$env:NAME = 'x'</code></td></tr>
+          <tr><td>Processos</td><td><code>ps aux</code> / <code>kill PID</code></td><td><code>Get-Process</code> / <code>Stop-Process -Id PID</code></td></tr>
+          <tr><td>Requisição HTTP</td><td><code>curl -i URL</code></td><td><code>Invoke-RestMethod URL</code></td></tr>
+        </table>
+
+        <h2>Palavras-chave do Gherkin</h2>
+<pre><code>@smoke @login
+Feature: Login
+  Background:
+    Given the user is on the login page
+  Scenario: Valid credentials
+    When the user signs in with "ana" and "secret"
+    Then the dashboard is shown
+    But no error message is displayed
+  Scenario Outline: Invalid logins
+    When the user signs in with "&lt;user&gt;" and "&lt;pass&gt;"
+    Then the error "&lt;message&gt;" is shown
+    Examples:
+      | user | pass | message          |
+      | ana  | x    | Invalid password |
+      |      | x    | User required    |</code></pre>
+        <p>Também: <code>And</code>, <code>Rule</code>, doc strings (<code>"""</code>), tabelas de dados, tags (<code>@</code>), comentários (<code>#</code>). Palavras-chave em português (com <code># language: pt</code>): Funcionalidade, Contexto, Cenário, Esquema do Cenário, Exemplos, Dado, Quando, Então, E, Mas. Mais em <a href="bdd.html">BDD</a>.</p>
+
+        <h2>Fórmulas de projeto de testes</h2>
+        <table>
+          <tr><th>Técnica</th><th>Regra</th><th>Exemplo</th></tr>
+          <tr><td>Valores-limite, 2 valores</td><td>Para a faixa [mín, máx]: mín-1, mín, máx, máx+1</td><td>Idade 18-65: 17, 18, 65, 66</td></tr>
+          <tr><td>Valores-limite, 3 valores</td><td>Some o valor logo dentro de cada limite: mín+1, máx-1</td><td>Idade 18-65: 17, 18, 19, 64, 65, 66</td></tr>
+          <tr><td>Partição de equivalência</td><td>Um teste por classe; classes válidas e inválidas</td><td>Idade: abaixo de 18, 18-65, acima de 65, não numérico</td></tr>
+          <tr><td>Tabela de decisão</td><td>2<sup>n</sup> regras para n condições verdadeiro/falso (antes de mesclar)</td><td>3 condições: 8 regras</td></tr>
+          <tr><td>Pairwise</td><td>Cobre todos os pares de valores; no mínimo (valores do maior) x (valores do segundo maior) testes</td><td>4 parâmetros x 3 valores: 81 combinações, cerca de 9 a 10 testes pairwise</td></tr>
+          <tr><td>Transição de estados</td><td>Cobrir cada estado e cada transição válida; some as inválidas</td><td>Pedido: novo, pago, enviado, cancelado</td></tr>
+        </table>
+        <p>Mais em <a href="techniques.html">técnicas de projeto de testes</a>.</p>
+
+        <h2>Severidade vs prioridade</h2>
+        <table>
+          <tr><th></th><th>Prioridade alta</th><th>Prioridade baixa</th></tr>
+          <tr><td><strong>Severidade alta</strong></td><td>Pagamento falha para todos os usuários</td><td>Travamento em um relatório de administração pouco usado</td></tr>
+          <tr><td><strong>Severidade baixa</strong></td><td>Nome da empresa errado na página inicial</td><td>Pequeno desalinhamento em uma página antiga</td></tr>
+        </table>
+        <p>Severidade é o impacto técnico ou de negócio; prioridade é a urgência da correção (decidida com o product owner).</p>
+
+        <h2>Checklist de bug report</h2>
+        <ul>
+          <li>Título claro: o que falha e onde.</li>
+          <li>Ambiente: versão/build, navegador/SO ou dispositivo, URL, tipo de conta.</li>
+          <li>Passos numerados para reproduzir e os dados usados.</li>
+          <li>Resultado esperado vs obtido; frequência.</li>
+          <li>Evidências: captura ou vídeo, logs, HAR, requisição/resposta.</li>
+          <li>Sugestão de severidade e prioridade; busca por duplicados feita.</li>
+        </ul>
+        <p>Mais em <a href="bug-report.html">bug report</a>.</p>
+
+        <h2>Localizadores e esperas: Playwright, Cypress, Selenium</h2>
+<pre><code>// Playwright (TypeScript) - espera automática antes das ações
+await page.getByRole('button', { name: 'Save' }).click();
+await page.getByLabel('Email').fill('ana@example.com');
+await page.getByTestId('total');          // data-testid
+await page.locator('css=.card &gt;&gt; text=Pro');
+await expect(page.getByText('Saved')).toBeVisible();   // tenta de novo até o timeout
+await page.waitForResponse(r =&gt; r.url().includes('/api/orders'));
+
+// Cypress - os comandos tentam de novo automaticamente
+cy.get('[data-cy=save]').click();
+cy.contains('button', 'Save').click();
+cy.intercept('POST', '/api/orders').as('order');
+cy.wait('@order').its('response.statusCode').should('eq', 201);
+cy.get('.toast').should('be.visible');
+
+# Selenium (Python) - as esperas são explícitas
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+driver.find_element(By.CSS_SELECTOR, "[data-test=save]").click()
+WebDriverWait(driver, 10).until(EC.visibility_of_element_located((By.ID, "toast")))</code></pre>
+        <p>Prefira localizadores por papel/rótulo/test-id a XPath ou CSS longos, e nunca use pausas fixas. Mais em <a href="web-automation.html">automação web</a>.</p>
+
+        <h2>Trechos de teste do Postman</h2>
+<pre><code>pm.test("Status is 200", () =&gt; pm.response.to.have.status(200));
+pm.test("Fast enough", () =&gt; pm.expect(pm.response.responseTime).to.be.below(800));
+pm.test("Has JSON content type", () =&gt;
+  pm.response.to.have.header("Content-Type", /json/));
+const body = pm.response.json();
+pm.test("Name is correct", () =&gt; pm.expect(body.name).to.eql("Ana"));
+pm.environment.set("userId", body.id);
+pm.collectionVariables.get("baseUrl");</code></pre>
+
+        <h2>Tabela rápida de regex</h2>
+        <table>
+          <tr><th>Símbolo</th><th>Significado</th><th>Símbolo</th><th>Significado</th></tr>
+          <tr><td><code>.</code></td><td>Qualquer caractere</td><td><code>\d \w \s</code></td><td>Dígito, caractere de palavra, espaço</td></tr>
+          <tr><td><code>^ $</code></td><td>Início / fim da linha</td><td><code>[abc] [^abc]</code></td><td>Qualquer um de / nenhum de</td></tr>
+          <tr><td><code>* + ?</code></td><td>0+, 1+, 0 ou 1</td><td><code>{2,4}</code></td><td>Entre 2 e 4</td></tr>
+          <tr><td><code>( )</code></td><td>Grupo</td><td><code>a|b</code></td><td>a ou b</td></tr>
+        </table>
+<pre><code>^\d{5}-\d{3}$                    CEP brasileiro: 01310-100
+^[^@\s]+@[^@\s]+\.[^@\s]+$       checagem simples do formato de e-mail (não é validação completa)</code></pre>
+
+        <h2>Características de qualidade da ISO 25010</h2>
+        <p>O modelo de 2011 tem oito: adequação funcional, eficiência de desempenho, compatibilidade, usabilidade, confiabilidade, segurança, manutenibilidade, portabilidade. Existe uma revisão de 2023 com algumas mudanças (por exemplo, a inclusão de segurança física/safety e alterações de nomes); consulte a norma vigente se precisar da redação exata. Veja <a href="quality-models.html">modelos de qualidade</a>.</p>
+
+        <h2>WCAG: POUR</h2>
+        <ul>
+          <li><strong>Perceptível:</strong> alternativas em texto, legendas, contraste, texto redimensionável.</li>
+          <li><strong>Operável:</strong> tudo funciona pelo teclado, tempo suficiente, sem flashes, foco visível.</li>
+          <li><strong>Compreensível:</strong> legível, comportamento previsível, mensagens de erro úteis.</li>
+          <li><strong>Robusto:</strong> marcação válida e nomes/papéis corretos para tecnologias assistivas.</li>
+        </ul>
+        <p>Mais em <a href="accessibility.html">acessibilidade</a>.</p>
+
+        <h2>OWASP Top 10 (2021)</h2>
+        <table>
+          <tr><th>#</th><th>Nome</th><th>Em uma frase</th></tr>
+          <tr><td>A01</td><td>Broken Access Control</td><td>Usuários agem fora de suas permissões (teste IDs de outros usuários).</td></tr>
+          <tr><td>A02</td><td>Cryptographic Failures</td><td>Dados sensíveis sem proteção em trânsito ou armazenados.</td></tr>
+          <tr><td>A03</td><td>Injection</td><td>Entrada não confiável interpretada como código (SQL, XSS, comandos).</td></tr>
+          <tr><td>A04</td><td>Insecure Design</td><td>Falta de raciocínio de segurança no próprio projeto.</td></tr>
+          <tr><td>A05</td><td>Security Misconfiguration</td><td>Configurações padrão, portas abertas, erros detalhados.</td></tr>
+          <tr><td>A06</td><td>Vulnerable and Outdated Components</td><td>Bibliotecas com vulnerabilidades conhecidas.</td></tr>
+          <tr><td>A07</td><td>Identification and Authentication Failures</td><td>Senhas fracas, problemas de sessão, sem bloqueio.</td></tr>
+          <tr><td>A08</td><td>Software and Data Integrity Failures</td><td>Atualizações, pipelines e desserialização sem verificação.</td></tr>
+          <tr><td>A09</td><td>Security Logging and Monitoring Failures</td><td>Ataques passam despercebidos.</td></tr>
+          <tr><td>A10</td><td>Server-Side Request Forgery</td><td>O servidor busca URLs escolhidas pelo atacante.</td></tr>
+        </table>
+        <p>Mais em <a href="security.html">teste de segurança</a>.</p>
+
+        <h2>Atalhos do Chrome DevTools</h2>
+        <table>
+          <tr><th>Ação</th><th>Windows / Linux</th><th>Mac</th></tr>
+          <tr><td>Abrir o DevTools</td><td>F12 ou Ctrl+Shift+I</td><td>Cmd+Option+I</td></tr>
+          <tr><td>Modo de inspecionar elemento</td><td>Ctrl+Shift+C</td><td>Cmd+Shift+C</td></tr>
+          <tr><td>Abrir o Console</td><td>Ctrl+Shift+J</td><td>Cmd+Option+J</td></tr>
+          <tr><td>Menu de comandos</td><td>Ctrl+Shift+P</td><td>Cmd+Shift+P</td></tr>
+          <tr><td>Abrir arquivo</td><td>Ctrl+P</td><td>Cmd+P</td></tr>
+          <tr><td>Barra de dispositivos (responsivo)</td><td>Ctrl+Shift+M</td><td>Cmd+Shift+M</td></tr>
+          <tr><td>Recarga forçada</td><td>Ctrl+Shift+R</td><td>Cmd+Shift+R</td></tr>
+          <tr><td>Mostrar/ocultar gaveta</td><td>Esc</td><td>Esc</td></tr>
+        </table>
+        <p>Mais em <a href="devtools.html">DevTools</a>.</p>
+
+        <h2>Cerimônias ágeis (timeboxes do Scrum)</h2>
+        <table>
+          <tr><th>Evento</th><th>Tempo máximo (para uma sprint de um mês)</th></tr>
+          <tr><td>Sprint</td><td>1 mês ou menos</td></tr>
+          <tr><td>Planejamento da sprint</td><td>8 horas (menos em sprints mais curtas)</td></tr>
+          <tr><td>Daily scrum</td><td>15 minutos</td></tr>
+          <tr><td>Revisão da sprint</td><td>4 horas (menos em sprints mais curtas)</td></tr>
+          <tr><td>Retrospectiva da sprint</td><td>3 horas (menos em sprints mais curtas)</td></tr>
+        </table>
+        <p>O refinamento do backlog não tem timebox fixo no Scrum. Veja <a href="agile-devops-testing.html">testes em Agile e DevOps</a>.</p>
+
+        <h2>Pirâmide de testes (regra prática)</h2>
+        <p>São regras práticas comuns, não leis: cerca de 70% unitários, 20% integração/API, 10% ponta a ponta. O que importa é o formato: muitos testes rápidos e baratos na base, poucos lentos e caros no topo. Veja <a href="automation-strategy.html">estratégia de automação</a>.</p>
+
+        <h2>Pontos-chave</h2>
+        <ul>
+          <li>Conheça métodos seguros vs idempotentes e a diferença entre 401 e 403.</li>
+          <li>Valores-limite e tamanho da tabela de decisão são fórmulas rápidas.</li>
+          <li>Prefira localizadores estáveis e esperas explícitas ou automáticas.</li>
+          <li>Trate números como regras práticas e confirme em fontes oficiais quando precisar do valor exato.</li>
+        </ul>
+        <p>Próximo: <a href="glossary.html">glossário</a>.</p>
+      </div>
+
+    </article>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+</body>
+</html>

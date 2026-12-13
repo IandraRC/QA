@@ -1,0 +1,289 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>UAT &amp; release testing</title>  <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
+  <meta name="description" content="Passing system testing does not mean the product is ready for real users. The last stretch before production has its own activities: user acceptance,…">
+  <meta name="theme-color" content="#5b3d99">
+  <link rel="canonical" href="https://iandrarc.github.io/QA/uat-release.html">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="UAT &amp; release testing">
+  <meta property="og:description" content="Passing system testing does not mean the product is ready for real users. The last stretch before production has its own activities: user acceptance,…">
+  <meta property="og:url" content="https://iandrarc.github.io/QA/uat-release.html">
+  <meta property="og:image" content="https://iandrarc.github.io/QA/social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css"><script src="site.js" defer></script></head><body data-page="uat-release"><header id="site-header"></header><main id="main"><article class="conteudo">
+
+<div class="en">
+<h1>UAT &amp; Release Testing</h1>
+<p>Passing system testing does not mean the product is ready for real users. The last stretch before production has its own activities: user acceptance, operational acceptance, the go/no-go decision, the deployment itself and the first hours afterwards. A QA is usually in the middle of all of them.</p>
+
+<h2>User acceptance testing (UAT)</h2>
+<p>UAT answers one question: <em>does the solution let the business do its work?</em> It is performed by (or with) the people who will use or pay for the system: business owners, product owners, key users, sometimes the client. QA does not "do" UAT for them; QA prepares it, supports it and records the results.</p>
+<table>
+<tr><th>Aspect</th><th>Typical practice</th></tr>
+<tr><td>Who</td><td>Business users and product owner; QA facilitates, devs fix</td></tr>
+<tr><td>When</td><td>After system/integration testing is stable, in a production-like environment</td></tr>
+<tr><td>Entry criteria</td><td>No open critical/high defects, test environment and data ready, users trained, scope frozen</td></tr>
+<tr><td>Exit criteria</td><td>Agreed scenarios executed, no open blocker, remaining defects accepted by the business, formal sign-off</td></tr>
+<tr><td>Output</td><td>Executed scenarios, defect list, sign-off record</td></tr>
+</table>
+<h3>Scripts vs scenarios</h3>
+<p><strong>Scripted</strong> UAT gives step-by-step instructions and expected results; it is repeatable and good for regulated contexts. <strong>Scenario-based</strong> UAT gives a business goal ("issue a corrected invoice for a cancelled order") and lets the user find the path; it exposes gaps in understanding that scripts hide. Many teams mix both.</p>
+<div class="callout"><p><strong>Remember:</strong> UAT is not a second round of system testing. Users should not hunt for technical bugs; they validate that the business process works. Do the technical testing before inviting them, or you waste their time and their trust.</p></div>
+
+<h2>Alpha, beta, pilot and dogfooding</h2>
+<div class="grid2">
+<div class="card"><h3>Alpha</h3><p>Internal testing by people inside the organisation (often staff outside the dev team), in a controlled setting.</p></div>
+<div class="card"><h3>Beta</h3><p>A limited release to real external users to gather feedback on real devices, networks and data. Can be closed (invited) or open.</p></div>
+<div class="card"><h3>Pilot</h3><p>The real product used by one customer, branch or region before wider rollout. Common in B2B and enterprise.</p></div>
+<div class="card"><h3>Dogfooding</h3><p>The company uses its own product daily. Cheap, fast feedback, but staff are not typical users.</p></div>
+</div>
+
+<h2>Operational acceptance testing (OAT)</h2>
+<p>A feature can be perfect and still fail in production because nobody can operate it. OAT checks the "run" side:</p>
+<ul>
+<li><strong>Backup and restore:</strong> a backup is only real if you have restored it. Test the restore and measure how long it takes.</li>
+<li><strong>Monitoring and alerts:</strong> do logs, metrics and alerts exist for the new feature? Does an alert actually fire when you break something on purpose?</li>
+<li><strong>Deployment:</strong> is it scripted and repeatable? Does a deploy to a clean environment work? Are migrations safe to run twice or on large data?</li>
+<li><strong>Rollback:</strong> has it been rehearsed, including database changes?</li>
+<li><strong>Configuration and secrets:</strong> correct per environment, nothing hardcoded.</li>
+<li><strong>Runbooks and support:</strong> does support know what changed and how to diagnose it?</li>
+</ul>
+
+<h2>Release readiness and the go/no-go meeting</h2>
+<p>The go/no-go is a short meeting where owners of each area present evidence and the release owner (usually the product or engineering manager) decides. QA provides <em>information</em>, not a veto by default: "here is the risk, here is the evidence". Prepare a criteria table beforehand.</p>
+<table>
+<tr><th>Criterion</th><th>Example threshold</th><th>Evidence</th><th>Status</th></tr>
+<tr><td>Planned scope tested</td><td>100% of high-risk items executed</td><td>Test management report</td><td>Green</td></tr>
+<tr><td>Open critical/high defects</td><td>0 critical, 0 high without approved workaround</td><td>Defect dashboard</td><td>Green</td></tr>
+<tr><td>Regression suite</td><td>Pass rate agreed by team, no failures in critical flows</td><td>CI run link</td><td>Green</td></tr>
+<tr><td>Performance / security</td><td>Agreed checks done, no blocking findings</td><td>Reports</td><td>Yellow</td></tr>
+<tr><td>UAT sign-off</td><td>Signed by business owner</td><td>Sign-off record</td><td>Green</td></tr>
+<tr><td>Rollback plan tested</td><td>Rehearsed in staging</td><td>Runbook, date</td><td>Green</td></tr>
+<tr><td>Monitoring and support ready</td><td>Dashboards and on-call defined</td><td>Links, names</td><td>Green</td></tr>
+<tr><td>Release notes and docs</td><td>Published or ready</td><td>Link</td><td>Green</td></tr>
+</table>
+<p>Thresholds are examples; each team and product defines its own. A "yellow" item needs a named owner and a decision, not silence.</p>
+
+<h2>Release types</h2>
+<ul>
+<li><strong>Major:</strong> large changes or breaking changes; full regression, longer UAT, communication to users.</li>
+<li><strong>Minor/patch:</strong> small features or fixes; risk-based regression, automation does most of the work.</li>
+<li><strong>Hotfix:</strong> urgent fix to a production problem. Smallest possible change, fast but not blind: confirm the fix, run smoke and the regression around the changed area, and have a rollback ready. Hotfixes written under pressure often introduce new defects.</li>
+</ul>
+
+<h2>Release notes</h2>
+<p>Good release notes are written for the reader (user, support, or internal teams), not for developers. Group by value, use plain language, mention known issues and required actions.</p>
+<pre><code>Version 2.4.0 - 12 March
+New
+- You can now export your invoices as PDF (Invoices &gt; Export).
+Improved
+- Search on the Orders page is about twice as fast on large accounts.
+Fixed
+- Corrected invoices no longer show the old total.
+Known issues
+- PDF export of invoices with more than 500 lines is slow; fix planned for 2.4.1.
+Action required
+- API clients: field "total" is now a string with two decimals.</code></pre>
+
+<h2>Deploy day: smoke, rollback and strategies</h2>
+<p>Right after each deploy run a short <strong>smoke test</strong> in production: the app opens, login works, the main flow completes, key integrations respond. Use test accounts and non-destructive actions. Automate it if you can, and make it part of the pipeline.</p>
+<h3>Rollback or roll-forward?</h3>
+<p><strong>Rollback</strong> returns to the previous version; fast, but dangerous if the database schema or data already changed. <strong>Roll-forward</strong> ships a fix on top; better when rollback is impossible, but needs a fast pipeline. Decide <em>before</em> the release which one applies and what the trigger is (for example "error rate above X for 10 minutes").</p>
+<h3>Deployment strategies from the QA point of view</h3>
+<table>
+<tr><th>Strategy</th><th>Idea</th><th>QA angle</th></tr>
+<tr><td>Blue-green</td><td>Two identical environments; switch traffic</td><td>Test the new one before the switch; rollback is switching back</td></tr>
+<tr><td>Canary</td><td>Small share of users gets the new version first</td><td>Compare error rates and key metrics between old and new</td></tr>
+<tr><td>Rolling</td><td>Servers updated gradually</td><td>Two versions run at once: test compatibility (API, database)</td></tr>
+<tr><td>Feature flags</td><td>Code ships turned off, enabled gradually</td><td>Test both flag states; flag combinations; an off-switch is a rollback</td></tr>
+</table>
+
+<h2>After release: the first 24 hours and hypercare</h2>
+<ul>
+<li>Watch dashboards: error rate, latency, key business metrics (orders, logins), support tickets. See <a href="observability.html">observability</a>.</li>
+<li>Agree who is on call and how to reach them; do not release on Friday evening without a reason.</li>
+<li><strong>Hypercare:</strong> a defined period (days or weeks) after a big release with extra support, quick triage and daily check-ins.</li>
+<li><strong>Defect leakage review:</strong> for each bug found in production, ask which test should have caught it, why it did not, and what changes (new regression test, new check in review, better data). Blameless, focused on the process.</li>
+</ul>
+
+<h2>A critical bug found right before release</h2>
+<p>This happens in every career. Use a framework rather than panic:</p>
+<ol>
+<li><strong>Confirm and describe:</strong> reproducible? Exact steps, environment, evidence.</li>
+<li><strong>Assess impact:</strong> how many users, which flow, data loss or security involved, is there a workaround?</li>
+<li><strong>List options:</strong> fix now and retest; ship with the feature flagged off; ship with a known issue and workaround; delay.</li>
+<li><strong>Weigh the cost of each option</strong> (including the cost of delay and of a rushed fix).</li>
+<li><strong>The decision belongs to the release owner,</strong> informed by QA. Record who decided and why.</li>
+<li>If shipping, define monitoring, communication and a date for the fix.</li>
+</ol>
+
+<h2>Go/no-go template</h2>
+<pre><code>Release: ____ Date: ____ Release owner: ____
+Scope summary: ____
+Test results: executed __ / planned __, failed __, blocked __
+Open defects: critical __ high __ medium __ (list IDs)
+Known risks and mitigations: ____
+UAT sign-off: yes/no (by whom)
+Rollback plan: tested yes/no, trigger: ____
+Monitoring and on-call: ____
+Decision: GO / NO-GO / GO WITH CONDITIONS
+Conditions: ____ Decided by: ____ Time: ____</code></pre>
+
+<h2>Common mistakes</h2>
+<ul>
+<li>UAT with users who have no time, no training or the wrong data.</li>
+<li>Treating sign-off as a signature on paper without real execution.</li>
+<li>No rehearsed rollback, or a rollback that ignores database changes.</li>
+<li>Skipping the post-deploy smoke test "because staging passed".</li>
+<li>QA blamed for every escaped bug instead of reviewing the process.</li>
+</ul>
+
+<h2>Key takeaways</h2>
+<ul>
+<li>UAT validates the business process; QA prepares and supports it.</li>
+<li>Operational acceptance checks that the product can be run, restored and monitored.</li>
+<li>A go/no-go should rest on evidence and a criteria table, not feelings.</li>
+<li>Decide the rollback or roll-forward plan before releasing.</li>
+<li>Release does not end the job: watch, learn from leaks, improve.</li>
+</ul>
+<p>Next: <a href="domains-compliance.html">domain knowledge and compliance</a>.</p>
+</div>
+
+<div class="pt">
+<h1>UAT e Testes de Release</h1>
+<p>Passar nos testes de sistema não significa que o produto está pronto para usuários reais. A reta final antes da produção tem atividades próprias: aceitação do usuário, aceitação operacional, a decisão de go/no-go, o deploy em si e as primeiras horas depois dele. O QA costuma estar no meio de tudo isso.</p>
+
+<h2>Teste de aceitação do usuário (UAT)</h2>
+<p>O UAT responde a uma pergunta: <em>a solução permite que o negócio faça o seu trabalho?</em> Ele é feito por (ou com) quem vai usar ou pagar pelo sistema: donos do negócio, product owner, usuários-chave e, às vezes, o cliente. O QA não "faz" o UAT por eles; prepara, apoia e registra os resultados.</p>
+<table>
+<tr><th>Aspecto</th><th>Prática comum</th></tr>
+<tr><td>Quem</td><td>Usuários de negócio e product owner; QA facilita, devs corrigem</td></tr>
+<tr><td>Quando</td><td>Depois que os testes de sistema/integração estão estáveis, em ambiente parecido com produção</td></tr>
+<tr><td>Critérios de entrada</td><td>Sem defeitos críticos/altos abertos, ambiente e dados prontos, usuários treinados, escopo congelado</td></tr>
+<tr><td>Critérios de saída</td><td>Cenários combinados executados, nenhum bloqueador aberto, defeitos restantes aceitos pelo negócio, aceite formal</td></tr>
+<tr><td>Saída</td><td>Cenários executados, lista de defeitos, registro do aceite</td></tr>
+</table>
+<h3>Roteiros vs cenários</h3>
+<p>O UAT <strong>roteirizado</strong> traz passos e resultados esperados; é repetível e bom em contextos regulados. O UAT <strong>por cenários</strong> traz um objetivo de negócio ("emitir uma nota corrigida de um pedido cancelado") e deixa o usuário achar o caminho; isso expõe lacunas de entendimento que roteiros escondem. Muitos times misturam os dois.</p>
+<div class="callout"><p><strong>Lembre:</strong> UAT não é uma segunda rodada de teste de sistema. O usuário não deve caçar bugs técnicos; ele valida que o processo de negócio funciona. Faça o teste técnico antes de convidá-lo, ou você gasta o tempo e a confiança dele.</p></div>
+
+<h2>Alfa, beta, piloto e dogfooding</h2>
+<div class="grid2">
+<div class="card"><h3>Alfa</h3><p>Teste interno por pessoas da organização (muitas vezes de fora do time de dev), em ambiente controlado.</p></div>
+<div class="card"><h3>Beta</h3><p>Lançamento limitado para usuários externos reais, para obter feedback em dispositivos, redes e dados reais. Pode ser fechado (por convite) ou aberto.</p></div>
+<div class="card"><h3>Piloto</h3><p>O produto real usado por um cliente, filial ou região antes do lançamento amplo. Comum em B2B e corporativo.</p></div>
+<div class="card"><h3>Dogfooding</h3><p>A empresa usa o próprio produto no dia a dia. Feedback barato e rápido, mas os funcionários não são usuários típicos.</p></div>
+</div>
+
+<h2>Aceitação operacional (OAT)</h2>
+<p>Uma funcionalidade pode estar perfeita e mesmo assim falhar em produção porque ninguém consegue operá-la. O OAT verifica o lado "run":</p>
+<ul>
+<li><strong>Backup e restore:</strong> um backup só é real se já foi restaurado. Teste o restore e meça o tempo.</li>
+<li><strong>Monitoramento e alertas:</strong> existem logs, métricas e alertas para a nova funcionalidade? O alerta dispara quando você quebra algo de propósito?</li>
+<li><strong>Deploy:</strong> é automatizado e repetível? Funciona em um ambiente limpo? As migrações são seguras se rodarem duas vezes ou com muitos dados?</li>
+<li><strong>Rollback:</strong> já foi ensaiado, inclusive as mudanças de banco?</li>
+<li><strong>Configuração e segredos:</strong> corretos por ambiente, nada fixo no código.</li>
+<li><strong>Runbooks e suporte:</strong> o suporte sabe o que mudou e como diagnosticar?</li>
+</ul>
+
+<h2>Prontidão para release e reunião de go/no-go</h2>
+<p>O go/no-go é uma reunião curta em que o responsável de cada área apresenta evidências e o dono da release (geralmente gerente de produto ou de engenharia) decide. O QA entrega <em>informação</em>, não um veto por padrão: "este é o risco, esta é a evidência". Prepare antes uma tabela de critérios.</p>
+<table>
+<tr><th>Critério</th><th>Limite de exemplo</th><th>Evidência</th><th>Status</th></tr>
+<tr><td>Escopo planejado testado</td><td>100% dos itens de alto risco executados</td><td>Relatório da ferramenta de testes</td><td>Verde</td></tr>
+<tr><td>Defeitos críticos/altos abertos</td><td>0 críticos, 0 altos sem contorno aprovado</td><td>Painel de defeitos</td><td>Verde</td></tr>
+<tr><td>Suíte de regressão</td><td>Taxa de sucesso combinada, sem falhas nos fluxos críticos</td><td>Link da execução no CI</td><td>Verde</td></tr>
+<tr><td>Performance / segurança</td><td>Verificações combinadas feitas, sem achados bloqueantes</td><td>Relatórios</td><td>Amarelo</td></tr>
+<tr><td>Aceite do UAT</td><td>Assinado pelo dono do negócio</td><td>Registro do aceite</td><td>Verde</td></tr>
+<tr><td>Plano de rollback testado</td><td>Ensaiado em staging</td><td>Runbook, data</td><td>Verde</td></tr>
+<tr><td>Monitoramento e suporte prontos</td><td>Dashboards e plantão definidos</td><td>Links, nomes</td><td>Verde</td></tr>
+<tr><td>Release notes e documentação</td><td>Publicadas ou prontas</td><td>Link</td><td>Verde</td></tr>
+</table>
+<p>Os limites são exemplos; cada time e produto define os seus. Um item "amarelo" precisa de um responsável com nome e de uma decisão, não de silêncio.</p>
+
+<h2>Tipos de release</h2>
+<ul>
+<li><strong>Major:</strong> mudanças grandes ou que quebram compatibilidade; regressão completa, UAT mais longo, comunicação aos usuários.</li>
+<li><strong>Minor/patch:</strong> pequenas funcionalidades ou correções; regressão baseada em risco, com a automação fazendo a maior parte.</li>
+<li><strong>Hotfix:</strong> correção urgente de um problema em produção. A menor mudança possível, rápida mas não às cegas: confirme a correção, rode smoke e a regressão em volta da área alterada e tenha um rollback pronto. Hotfixes feitos sob pressão costumam introduzir novos defeitos.</li>
+</ul>
+
+<h2>Release notes</h2>
+<p>Boas release notes são escritas para o leitor (usuário, suporte ou times internos), não para desenvolvedores. Agrupe por valor, use linguagem simples, cite problemas conhecidos e ações necessárias.</p>
+<pre><code>Versão 2.4.0 - 12 de março
+Novidades
+- Agora você pode exportar suas notas em PDF (Notas &gt; Exportar).
+Melhorias
+- A busca na página de Pedidos ficou cerca de duas vezes mais rápida em contas grandes.
+Correções
+- Notas corrigidas não mostram mais o total antigo.
+Problemas conhecidos
+- A exportação em PDF de notas com mais de 500 linhas é lenta; correção prevista para a 2.4.1.
+Ação necessária
+- Clientes da API: o campo "total" agora é uma string com duas casas decimais.</code></pre>
+
+<h2>Dia do deploy: smoke, rollback e estratégias</h2>
+<p>Logo após cada deploy, rode um <strong>smoke test</strong> curto em produção: o app abre, o login funciona, o fluxo principal conclui, as integrações-chave respondem. Use contas de teste e ações não destrutivas. Automatize se puder e coloque no pipeline.</p>
+<h3>Rollback ou roll-forward?</h3>
+<p>O <strong>rollback</strong> volta à versão anterior; é rápido, mas perigoso se o esquema ou os dados do banco já mudaram. O <strong>roll-forward</strong> publica uma correção por cima; é melhor quando o rollback é impossível, mas exige um pipeline rápido. Decida <em>antes</em> da release qual se aplica e qual o gatilho (por exemplo, "taxa de erro acima de X por 10 minutos").</p>
+<h3>Estratégias de deploy do ponto de vista do QA</h3>
+<table>
+<tr><th>Estratégia</th><th>Ideia</th><th>Ângulo do QA</th></tr>
+<tr><td>Blue-green</td><td>Dois ambientes idênticos; troca-se o tráfego</td><td>Teste o novo antes da troca; o rollback é trocar de volta</td></tr>
+<tr><td>Canary</td><td>Uma pequena parcela de usuários recebe a nova versão primeiro</td><td>Compare taxas de erro e métricas-chave entre antiga e nova</td></tr>
+<tr><td>Rolling</td><td>Servidores atualizados aos poucos</td><td>Duas versões rodam juntas: teste compatibilidade (API, banco)</td></tr>
+<tr><td>Feature flags</td><td>O código sobe desligado e é ativado gradualmente</td><td>Teste os dois estados da flag e combinações; desligar a flag é um rollback</td></tr>
+</table>
+
+<h2>Depois da release: as primeiras 24 horas e o hypercare</h2>
+<ul>
+<li>Acompanhe dashboards: taxa de erro, latência, métricas de negócio (pedidos, logins) e chamados de suporte. Veja <a href="observability.html">observabilidade</a>.</li>
+<li>Combine quem está de plantão e como acioná-lo; não faça release na sexta à noite sem um bom motivo.</li>
+<li><strong>Hypercare:</strong> período definido (dias ou semanas) após uma release grande, com suporte extra, triagem rápida e check-ins diários.</li>
+<li><strong>Revisão de vazamento de defeitos:</strong> para cada bug achado em produção, pergunte qual teste deveria tê-lo pego, por que não pegou e o que muda (novo teste de regressão, nova checagem no code review, dados melhores). Sem culpados, foco no processo.</li>
+</ul>
+
+<h2>Um bug crítico descoberto logo antes da release</h2>
+<p>Acontece em toda carreira. Use um roteiro em vez de entrar em pânico:</p>
+<ol>
+<li><strong>Confirme e descreva:</strong> é reproduzível? Passos exatos, ambiente, evidências.</li>
+<li><strong>Avalie o impacto:</strong> quantos usuários, qual fluxo, há perda de dados ou segurança envolvida, existe contorno?</li>
+<li><strong>Liste as opções:</strong> corrigir agora e retestar; publicar com a funcionalidade desligada por flag; publicar com problema conhecido e contorno; adiar.</li>
+<li><strong>Pese o custo de cada opção</strong> (incluindo o custo do atraso e de uma correção apressada).</li>
+<li><strong>A decisão é do dono da release,</strong> informada pelo QA. Registre quem decidiu e por quê.</li>
+<li>Se for publicar, defina monitoramento, comunicação e uma data para a correção.</li>
+</ol>
+
+<h2>Modelo de go/no-go</h2>
+<pre><code>Release: ____ Data: ____ Dono da release: ____
+Resumo do escopo: ____
+Resultados dos testes: executados __ / planejados __, falhas __, bloqueados __
+Defeitos abertos: críticos __ altos __ médios __ (IDs)
+Riscos conhecidos e mitigações: ____
+Aceite do UAT: sim/não (por quem)
+Plano de rollback: testado sim/não, gatilho: ____
+Monitoramento e plantão: ____
+Decisão: GO / NO-GO / GO COM CONDIÇÕES
+Condições: ____ Decidido por: ____ Hora: ____</code></pre>
+
+<h2>Erros comuns</h2>
+<ul>
+<li>UAT com usuários sem tempo, sem treinamento ou com dados errados.</li>
+<li>Tratar o aceite como assinatura em papel, sem execução real.</li>
+<li>Nenhum rollback ensaiado, ou um rollback que ignora mudanças de banco.</li>
+<li>Pular o smoke pós-deploy "porque o staging passou".</li>
+<li>Culpar o QA por cada bug que escapou em vez de revisar o processo.</li>
+</ul>
+
+<h2>Pontos-chave</h2>
+<ul>
+<li>O UAT valida o processo de negócio; o QA prepara e apoia.</li>
+<li>A aceitação operacional verifica se o produto pode ser operado, restaurado e monitorado.</li>
+<li>Um go/no-go deve se apoiar em evidências e numa tabela de critérios, não em sensações.</li>
+<li>Decida o plano de rollback ou roll-forward antes de publicar.</li>
+<li>A release não encerra o trabalho: observe, aprenda com os vazamentos, melhore.</li>
+</ul>
+<p>Próximo: <a href="domains-compliance.html">conhecimento de domínio e compliance</a>.</p>
+</div>
+
+</article></main><footer id="site-footer" class="site-footer"></footer></body></html>

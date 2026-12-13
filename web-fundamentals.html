@@ -1,0 +1,243 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>How the web works for a QA</title>  <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
+  <meta name="description" content="Most software you will test is reached through a browser or an app talking to a server. If you understand what happens between a click and a rendered…">
+  <meta name="theme-color" content="#5b3d99">
+  <link rel="canonical" href="https://iandrarc.github.io/QA/web-fundamentals.html">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="How the web works for a QA">
+  <meta property="og:description" content="Most software you will test is reached through a browser or an app talking to a server. If you understand what happens between a click and a rendered…">
+  <meta property="og:url" content="https://iandrarc.github.io/QA/web-fundamentals.html">
+  <meta property="og:image" content="https://iandrarc.github.io/QA/social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css"><script src="site.js" defer></script></head><body data-page="web-fundamentals"><header id="site-header"></header><main id="main"><article class="conteudo">
+
+<div class="en">
+<h1>How the Web Works (for a QA)</h1>
+<p>Most software you will test is reached through a browser or an app talking to a server. If you understand what happens between a click and a rendered page, you stop reporting "it doesn't work" and start reporting "the API returns 500 for this payload". That is the difference between a tester and a QA who speeds up the whole team.</p>
+
+<h2>Why it matters to a QA</h2>
+<ul>
+<li>You can tell <strong>which layer</strong> a bug lives in (UI, API, database, network, cache) and send it to the right person.</li>
+<li>You can reproduce bugs without the UI, using the browser's DevTools or an API client (see <a href="devtools.html">DevTools</a> and <a href="api-testing.html">API testing</a>).</li>
+<li>You can design better tests for sessions, caching, security and failure modes.</li>
+</ul>
+
+<h2>Client, server and the request lifecycle</h2>
+<p>The <strong>client</strong> (browser, mobile app) asks; the <strong>server</strong> answers. When you type <code>https://shop.example.com/products?page=2</code> and press Enter, roughly this happens:</p>
+<ol>
+<li><strong>DNS lookup:</strong> the name <code>shop.example.com</code> is translated into an IP address (results are cached by the browser, the OS and resolvers).</li>
+<li><strong>TCP connection</strong> to that IP, usually port 443 for HTTPS.</li>
+<li><strong>TLS handshake:</strong> the server proves its identity with a certificate and both sides agree on encryption keys. This is what the padlock means: the connection is encrypted and the certificate matches the domain. It does not mean the site is trustworthy.</li>
+<li><strong>HTTP request</strong> (method, path, headers, optional body) is sent.</li>
+<li><strong>The server</strong> may pass through a CDN, load balancer, web server, application code, cache and database, then returns an <strong>HTTP response</strong> (status code, headers, body).</li>
+<li><strong>The browser renders:</strong> it parses the HTML, requests CSS, JavaScript, images and fonts (each is another request), builds the page and runs the scripts. A single-page app then calls APIs to fetch data.</li>
+</ol>
+<pre><code>GET /products?page=2 HTTP/1.1
+Host: shop.example.com
+Accept: application/json
+Cookie: session=abc123
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: max-age=60
+
+{"page":2,"items":[...]}</code></pre>
+
+<h3>Anatomy of a URL</h3>
+<pre><code>https://user@shop.example.com:443/products/42?color=red&amp;size=M#reviews
+scheme   host                port path         query              fragment</code></pre>
+<p>The fragment (<code>#reviews</code>) is never sent to the server. Query values must be URL-encoded (see <a href="data-formats.html">data formats</a>).</p>
+
+<h3>HTTP essentials</h3>
+<table>
+<tr><th>Method</th><th>Typical use</th><th>Safe / idempotent</th></tr>
+<tr><td>GET</td><td>Read</td><td>Safe, idempotent</td></tr>
+<tr><td>POST</td><td>Create / run an action</td><td>Neither</td></tr>
+<tr><td>PUT</td><td>Replace a resource</td><td>Idempotent</td></tr>
+<tr><td>PATCH</td><td>Partial update</td><td>Not guaranteed</td></tr>
+<tr><td>DELETE</td><td>Remove</td><td>Idempotent</td></tr>
+</table>
+<p>Status classes: <code>2xx</code> success, <code>3xx</code> redirect, <code>4xx</code> client error (400 bad request, 401 not authenticated, 403 not allowed, 404 not found, 409 conflict, 429 too many requests), <code>5xx</code> server error (500, 502 bad gateway, 503 unavailable, 504 gateway timeout).</p>
+
+<h2>Cookies, localStorage and sessionStorage</h2>
+<table>
+<tr><th></th><th>Cookie</th><th>localStorage</th><th>sessionStorage</th></tr>
+<tr><td>Sent to server automatically</td><td>Yes, on every matching request</td><td>No</td><td>No</td></tr>
+<tr><td>Lifetime</td><td>Session or until expiry</td><td>Until cleared</td><td>Until the tab closes</td></tr>
+<tr><td>Readable by JavaScript</td><td>Unless <code>HttpOnly</code></td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Typical use</td><td>Session ID, preferences</td><td>UI state, cached data</td><td>Per-tab temporary state</td></tr>
+</table>
+<p>Important cookie flags: <code>HttpOnly</code> (hidden from scripts, reduces XSS impact), <code>Secure</code> (HTTPS only), <code>SameSite</code> (limits cross-site sending, helps against CSRF), <code>Expires/Max-Age</code>, <code>Domain/Path</code>. Never store secrets or tokens in localStorage without understanding the XSS risk.</p>
+
+<h2>Authentication, authorization and sessions</h2>
+<ul>
+<li><strong>Authentication (authn):</strong> who are you? <strong>Authorization (authz):</strong> what may you do? A 401 usually means "not authenticated", a 403 means "authenticated but not allowed".</li>
+<li><strong>Server-side session:</strong> after login the server stores the session and gives the browser a session ID in a cookie. Logout or expiry deletes it on the server.</li>
+<li><strong>JWT (JSON Web Token):</strong> a signed token with claims (user, roles, expiry) that the client sends, often in the <code>Authorization: Bearer ...</code> header. The server validates the signature and expiry without a lookup. Anyone can read the payload (it is encoded, not encrypted), so no secrets inside. Typically a short-lived access token is paired with a refresh token.</li>
+<li><strong>OAuth 2.0</strong> is about <em>delegated authorization</em> ("let this app read my calendar"). <strong>OpenID Connect (OIDC)</strong> adds identity on top ("log in with Google"). <strong>SSO</strong> lets one login serve several applications.</li>
+</ul>
+<p>QA ideas: expired token, token of another user, tampered token, role without permission accessing an admin URL directly, session still valid after logout, session after password change, multiple tabs and devices.</p>
+
+<h2>CORS in simple terms</h2>
+<p>Browsers block a page from <code>https://app.example.com</code> from reading responses from <code>https://api.example.com</code> unless the API explicitly allows that origin (an <em>origin</em> = scheme + host + port). The API allows it with headers such as <code>Access-Control-Allow-Origin</code>. For some requests (custom headers, JSON, PUT/DELETE) the browser first sends a <strong>preflight</strong> <code>OPTIONS</code> request. Key facts: CORS is enforced by the <em>browser</em>, so Postman or curl never show CORS errors; a "CORS error" in the console often hides a server problem (500, wrong URL) that returned no CORS headers.</p>
+
+<h2>Caching</h2>
+<ul>
+<li><strong>Browser cache:</strong> controlled by <code>Cache-Control</code> (<code>max-age</code>, <code>no-store</code>, <code>no-cache</code>, <code>public/private</code>).</li>
+<li><strong>Validation:</strong> <code>ETag</code> / <code>Last-Modified</code> let the browser ask "has it changed?" and get <code>304 Not Modified</code>.</li>
+<li><strong>CDN:</strong> servers close to users caching static files (and sometimes API responses).</li>
+<li><strong>Server caches</strong> (e.g. Redis) speed up repeated queries.</li>
+</ul>
+<p>Classic bug: "I deployed the fix but I still see the old behaviour" is usually a cache. Test with hard reload, DevTools "Disable cache", private window, and check <code>Age</code> / cache headers. Also test the opposite: sensitive pages must not be cached (<code>no-store</code>).</p>
+
+<h2>Typical architecture</h2>
+<p>Users reach a <strong>CDN</strong> and a <strong>load balancer</strong>, which spread traffic across several instances of the <strong>frontend</strong> (SPA rendered in the browser, or SSR rendered on the server) and the <strong>API</strong>. The API uses a <strong>database</strong>, a <strong>cache</strong>, and a <strong>queue</strong> for background work (emails, payments, reports) and may call third-party services.</p>
+<p><strong>Monolith:</strong> one deployable application; simple to run and test end to end, but changes ship together. <strong>Microservices:</strong> many small services with their own data; independent releases, but more network calls, more failure modes, and contract and integration testing become essential (see <a href="contract-testing.html">contract testing</a> and <a href="backend-testing.html">backend testing</a>).</p>
+
+<h2>Where is the bug? Symptoms to layers</h2>
+<table>
+<tr><th>Symptom</th><th>Likely layer</th><th>What to check</th></tr>
+<tr><td>Layout broken, button does nothing, JS error in console</td><td>Frontend</td><td>Console, Elements, browser/version, <a href="compatibility.html">compatibility</a></td></tr>
+<tr><td>Page loads but data missing or wrong</td><td>API or database</td><td>Network tab: request payload, status, response body; compare with the DB</td></tr>
+<tr><td>Status 400/422 on submit</td><td>Validation (client or API)</td><td>Request body, required fields, formats</td></tr>
+<tr><td>401 / 403 unexpectedly</td><td>Authn/authz</td><td>Token expiry, cookie sent?, user role, <code>SameSite</code></td></tr>
+<tr><td>500 error</td><td>Backend code or its dependencies</td><td>Server logs, correlation ID, see <a href="observability.html">observability</a></td></tr>
+<tr><td>502/503/504, intermittent failures</td><td>Infrastructure: load balancer, an instance down, timeout</td><td>Health checks, deploy status, dependency latency</td></tr>
+<tr><td>Old content after deploy</td><td>Cache or CDN</td><td>Cache headers, hard reload, invalidation</td></tr>
+<tr><td>Works in Postman, fails in browser</td><td>CORS, cookies, CSRF</td><td>Console message, preflight response, request headers</td></tr>
+<tr><td>Slow page</td><td>Large assets, slow query, N+1, third party</td><td>Network waterfall, timings, see <a href="performance.html">performance</a></td></tr>
+<tr><td>Only some users affected</td><td>Data, permissions, feature flag, region/CDN</td><td>Compare accounts, flags, locale, device</td></tr>
+</table>
+
+<h2>Worked example</h2>
+<p><em>Report: "Add to cart shows an error".</em> Open DevTools, Network tab, click the button. You see <code>POST /api/cart/items</code> returning <code>403</code> with <code>{"error":"csrf token missing"}</code>. Now the bug report says: frontend does not send the CSRF header after the session was renewed in another tab; reproduction steps, request/response copied, expected 201. The developer starts in the right place.</p>
+
+<h2>Common mistakes</h2>
+<ul>
+<li>Testing only through the UI and never looking at requests.</li>
+<li>Forgetting caches when verifying a fix; or testing with a stale logged-in session.</li>
+<li>Treating the padlock as proof of security.</li>
+<li>Confusing 401 and 403, or accepting a 200 response containing an error message.</li>
+<li>Pasting real tokens or cookies in bug reports (redact them).</li>
+</ul>
+
+<div class="callout"><p><strong>Key takeaways:</strong> know the path DNS, TLS, request, server layers, response, render. Use DevTools to see requests. Separate authentication from authorization. CORS lives in the browser. Suspect cache when a fix "does not work". Map each symptom to a layer before reporting.</p></div>
+<p>Next: <a href="data-formats.html">data formats and text tools</a>.</p>
+</div>
+
+<div class="pt">
+<h1>Como a Web Funciona (para QA)</h1>
+<p>A maioria dos sistemas que você vai testar é acessada por um navegador ou por um app que conversa com um servidor. Se você entende o que acontece entre o clique e a página renderizada, deixa de reportar "não funciona" e passa a reportar "a API retorna 500 para este payload". Essa é a diferença entre quem apenas testa e o QA que acelera o time todo.</p>
+
+<h2>Por que importa para o QA</h2>
+<ul>
+<li>Você descobre em <strong>qual camada</strong> o bug mora (interface, API, banco, rede, cache) e envia para a pessoa certa.</li>
+<li>Você reproduz bugs sem a interface, usando o DevTools do navegador ou um cliente de API (veja <a href="devtools.html">DevTools</a> e <a href="api-testing.html">testes de API</a>).</li>
+<li>Você cria testes melhores para sessões, cache, segurança e modos de falha.</li>
+</ul>
+
+<h2>Cliente, servidor e o ciclo da requisição</h2>
+<p>O <strong>cliente</strong> (navegador, app mobile) pede; o <strong>servidor</strong> responde. Ao digitar <code>https://shop.example.com/products?page=2</code> e apertar Enter, acontece, em linhas gerais:</p>
+<ol>
+<li><strong>Consulta DNS:</strong> o nome <code>shop.example.com</code> é traduzido para um endereço IP (o resultado fica em cache no navegador, no sistema e nos resolvedores).</li>
+<li><strong>Conexão TCP</strong> com esse IP, normalmente na porta 443 para HTTPS.</li>
+<li><strong>Handshake TLS:</strong> o servidor prova sua identidade com um certificado e os dois lados combinam as chaves de criptografia. É isso que o cadeado indica: conexão criptografada e certificado compatível com o domínio. Não significa que o site é confiável.</li>
+<li>A <strong>requisição HTTP</strong> (método, caminho, cabeçalhos, corpo opcional) é enviada.</li>
+<li><strong>O servidor</strong> pode passar por CDN, balanceador de carga, servidor web, código da aplicação, cache e banco de dados, e devolve uma <strong>resposta HTTP</strong> (código de status, cabeçalhos, corpo).</li>
+<li><strong>O navegador renderiza:</strong> interpreta o HTML, pede CSS, JavaScript, imagens e fontes (cada um é outra requisição), monta a página e executa os scripts. Uma single-page app então chama APIs para buscar dados.</li>
+</ol>
+<pre><code>GET /products?page=2 HTTP/1.1
+Host: shop.example.com
+Accept: application/json
+Cookie: session=abc123
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: max-age=60
+
+{"page":2,"items":[...]}</code></pre>
+
+<h3>Anatomia de uma URL</h3>
+<pre><code>https://user@shop.example.com:443/products/42?color=red&amp;size=M#reviews
+scheme   host                port path         query              fragment</code></pre>
+<p>O fragmento (<code>#reviews</code>) nunca é enviado ao servidor. Valores na query precisam ser codificados (URL-encoded; veja <a href="data-formats.html">formatos de dados</a>).</p>
+
+<h3>Essencial de HTTP</h3>
+<table>
+<tr><th>Método</th><th>Uso típico</th><th>Seguro / idempotente</th></tr>
+<tr><td>GET</td><td>Ler</td><td>Seguro, idempotente</td></tr>
+<tr><td>POST</td><td>Criar / executar uma ação</td><td>Nenhum dos dois</td></tr>
+<tr><td>PUT</td><td>Substituir um recurso</td><td>Idempotente</td></tr>
+<tr><td>PATCH</td><td>Atualização parcial</td><td>Não garantido</td></tr>
+<tr><td>DELETE</td><td>Remover</td><td>Idempotente</td></tr>
+</table>
+<p>Classes de status: <code>2xx</code> sucesso, <code>3xx</code> redirecionamento, <code>4xx</code> erro do cliente (400 requisição inválida, 401 não autenticado, 403 sem permissão, 404 não encontrado, 409 conflito, 429 requisições demais), <code>5xx</code> erro do servidor (500, 502 bad gateway, 503 indisponível, 504 gateway timeout).</p>
+
+<h2>Cookies, localStorage e sessionStorage</h2>
+<table>
+<tr><th></th><th>Cookie</th><th>localStorage</th><th>sessionStorage</th></tr>
+<tr><td>Enviado ao servidor automaticamente</td><td>Sim, em toda requisição correspondente</td><td>Não</td><td>Não</td></tr>
+<tr><td>Duração</td><td>Sessão ou até expirar</td><td>Até ser apagado</td><td>Até fechar a aba</td></tr>
+<tr><td>Legível por JavaScript</td><td>Exceto com <code>HttpOnly</code></td><td>Sim</td><td>Sim</td></tr>
+<tr><td>Uso típico</td><td>ID de sessão, preferências</td><td>Estado da interface, dados em cache</td><td>Estado temporário por aba</td></tr>
+</table>
+<p>Flags importantes de cookie: <code>HttpOnly</code> (invisível para scripts, reduz o impacto de XSS), <code>Secure</code> (só HTTPS), <code>SameSite</code> (limita o envio entre sites, ajuda contra CSRF), <code>Expires/Max-Age</code>, <code>Domain/Path</code>. Não guarde segredos nem tokens no localStorage sem entender o risco de XSS.</p>
+
+<h2>Autenticação, autorização e sessões</h2>
+<ul>
+<li><strong>Autenticação (authn):</strong> quem é você? <strong>Autorização (authz):</strong> o que você pode fazer? Um 401 normalmente significa "não autenticado"; um 403, "autenticado, mas sem permissão".</li>
+<li><strong>Sessão no servidor:</strong> após o login o servidor guarda a sessão e entrega ao navegador um ID de sessão num cookie. Logout ou expiração apaga a sessão no servidor.</li>
+<li><strong>JWT (JSON Web Token):</strong> token assinado com claims (usuário, perfis, expiração) que o cliente envia, geralmente no cabeçalho <code>Authorization: Bearer ...</code>. O servidor valida assinatura e expiração sem consulta. Qualquer um lê o conteúdo (é codificado, não criptografado), então nada de segredos dentro. Costuma-se usar um access token de vida curta junto com um refresh token.</li>
+<li><strong>OAuth 2.0</strong> trata de <em>autorização delegada</em> ("permitir que este app leia minha agenda"). <strong>OpenID Connect (OIDC)</strong> acrescenta identidade ("entrar com Google"). <strong>SSO</strong> permite que um único login sirva a várias aplicações.</li>
+</ul>
+<p>Ideias de teste: token expirado, token de outro usuário, token adulterado, perfil sem permissão acessando direto uma URL de admin, sessão ainda válida após logout, sessão após troca de senha, várias abas e dispositivos.</p>
+
+<h2>CORS em palavras simples</h2>
+<p>Navegadores impedem que uma página de <code>https://app.example.com</code> leia respostas de <code>https://api.example.com</code>, a menos que a API permita essa origem explicitamente (<em>origem</em> = esquema + host + porta). A API permite com cabeçalhos como <code>Access-Control-Allow-Origin</code>. Em alguns casos (cabeçalhos customizados, JSON, PUT/DELETE) o navegador antes envia uma requisição <strong>preflight</strong> <code>OPTIONS</code>. Fatos-chave: o CORS é aplicado pelo <em>navegador</em>, então Postman ou curl nunca mostram erro de CORS; um "erro de CORS" no console muitas vezes esconde um problema do servidor (500, URL errada) que não devolveu os cabeçalhos CORS.</p>
+
+<h2>Cache</h2>
+<ul>
+<li><strong>Cache do navegador:</strong> controlado por <code>Cache-Control</code> (<code>max-age</code>, <code>no-store</code>, <code>no-cache</code>, <code>public/private</code>).</li>
+<li><strong>Validação:</strong> <code>ETag</code> / <code>Last-Modified</code> permitem ao navegador perguntar "mudou?" e receber <code>304 Not Modified</code>.</li>
+<li><strong>CDN:</strong> servidores próximos dos usuários que guardam arquivos estáticos (e às vezes respostas de API).</li>
+<li><strong>Caches no servidor</strong> (ex.: Redis) aceleram consultas repetidas.</li>
+</ul>
+<p>Bug clássico: "publiquei a correção mas ainda vejo o comportamento antigo" geralmente é cache. Teste com recarga forçada, "Disable cache" no DevTools, janela anônima e confira os cabeçalhos de cache e <code>Age</code>. Teste também o inverso: páginas sensíveis não podem ficar em cache (<code>no-store</code>).</p>
+
+<h2>Arquitetura típica</h2>
+<p>Os usuários chegam a uma <strong>CDN</strong> e a um <strong>balanceador de carga</strong>, que distribui o tráfego entre várias instâncias do <strong>frontend</strong> (SPA renderizada no navegador, ou SSR renderizada no servidor) e da <strong>API</strong>. A API usa um <strong>banco de dados</strong>, um <strong>cache</strong> e uma <strong>fila</strong> para trabalho em segundo plano (e-mails, pagamentos, relatórios), e pode chamar serviços de terceiros.</p>
+<p><strong>Monolito:</strong> uma aplicação implantável; simples de rodar e testar ponta a ponta, mas as mudanças saem juntas. <strong>Microsserviços:</strong> muitos serviços pequenos com dados próprios; releases independentes, mas mais chamadas de rede, mais modos de falha, e testes de contrato e integração se tornam essenciais (veja <a href="contract-testing.html">testes de contrato</a> e <a href="backend-testing.html">testes de backend</a>).</p>
+
+<h2>Onde está o bug? Sintomas e camadas</h2>
+<table>
+<tr><th>Sintoma</th><th>Camada provável</th><th>O que verificar</th></tr>
+<tr><td>Layout quebrado, botão não faz nada, erro de JS no console</td><td>Frontend</td><td>Console, Elements, navegador/versão, <a href="compatibility.html">compatibilidade</a></td></tr>
+<tr><td>Página carrega mas dados faltam ou estão errados</td><td>API ou banco de dados</td><td>Aba Network: payload, status e corpo da resposta; compare com o banco</td></tr>
+<tr><td>Status 400/422 ao enviar</td><td>Validação (cliente ou API)</td><td>Corpo da requisição, campos obrigatórios, formatos</td></tr>
+<tr><td>401 / 403 inesperado</td><td>Authn/authz</td><td>Expiração do token, cookie enviado?, perfil do usuário, <code>SameSite</code></td></tr>
+<tr><td>Erro 500</td><td>Código do backend ou suas dependências</td><td>Logs do servidor, correlation ID, veja <a href="observability.html">observabilidade</a></td></tr>
+<tr><td>502/503/504, falhas intermitentes</td><td>Infraestrutura: balanceador, instância fora do ar, timeout</td><td>Health checks, status do deploy, latência das dependências</td></tr>
+<tr><td>Conteúdo antigo após deploy</td><td>Cache ou CDN</td><td>Cabeçalhos de cache, recarga forçada, invalidação</td></tr>
+<tr><td>Funciona no Postman, falha no navegador</td><td>CORS, cookies, CSRF</td><td>Mensagem do console, resposta do preflight, cabeçalhos da requisição</td></tr>
+<tr><td>Página lenta</td><td>Arquivos grandes, consulta lenta, N+1, terceiros</td><td>Waterfall da aba Network, tempos, veja <a href="performance.html">performance</a></td></tr>
+<tr><td>Só alguns usuários afetados</td><td>Dados, permissões, feature flag, região/CDN</td><td>Compare contas, flags, idioma, dispositivo</td></tr>
+</table>
+
+<h2>Exemplo prático</h2>
+<p><em>Relato: "Adicionar ao carrinho dá erro".</em> Abra o DevTools, aba Network, clique no botão. Você vê <code>POST /api/cart/items</code> retornando <code>403</code> com <code>{"error":"csrf token missing"}</code>. Agora o bug report diz: o frontend não envia o cabeçalho CSRF depois que a sessão foi renovada em outra aba; passos de reprodução, requisição/resposta copiadas, esperado 201. O desenvolvedor já começa no lugar certo.</p>
+
+<h2>Erros comuns</h2>
+<ul>
+<li>Testar só pela interface e nunca olhar as requisições.</li>
+<li>Esquecer o cache ao verificar uma correção; ou testar com uma sessão antiga.</li>
+<li>Tratar o cadeado como prova de segurança.</li>
+<li>Confundir 401 com 403, ou aceitar uma resposta 200 com mensagem de erro dentro.</li>
+<li>Colar tokens ou cookies reais em bug reports (oculte-os).</li>
+</ul>
+
+<div class="callout"><p><strong>Pontos-chave:</strong> conheça o caminho DNS, TLS, requisição, camadas do servidor, resposta, renderização. Use o DevTools para ver as requisições. Separe autenticação de autorização. O CORS vive no navegador. Suspeite de cache quando uma correção "não funciona". Associe cada sintoma a uma camada antes de reportar.</p></div>
+<p>Próximo: <a href="data-formats.html">formatos de dados e ferramentas de texto</a>.</p>
+</div>
+
+</article></main><footer id="site-footer" class="site-footer"></footer></body></html>

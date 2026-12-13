@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Domain knowledge &amp; compliance for QA</title>  <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
+  <meta name="description" content="Knowing how to test is half the job; knowing what matters in this business is the other half. A tester who understands the domain finds the bugs that…">
+  <meta name="theme-color" content="#5b3d99">
+  <link rel="canonical" href="https://iandrarc.github.io/QA/domains-compliance.html">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Domain knowledge &amp; compliance for QA">
+  <meta property="og:description" content="Knowing how to test is half the job; knowing what matters in this business is the other half. A tester who understands the domain finds the bugs that…">
+  <meta property="og:url" content="https://iandrarc.github.io/QA/domains-compliance.html">
+  <meta property="og:image" content="https://iandrarc.github.io/QA/social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css"><script src="site.js" defer></script></head><body data-page="domains-compliance"><header id="site-header"></header><main id="main"><article class="conteudo">
+
+<div class="en">
+<h1>Domain Knowledge &amp; Compliance for QA</h1>
+<p>Knowing how to test is half the job; knowing <em>what matters in this business</em> is the other half. A tester who understands the domain finds the bugs that actually hurt, asks better questions in refinement and spots rules nobody wrote down. This page gives a testing focus for common domains and an awareness-level view of privacy and compliance.</p>
+<div class="callout"><p><strong>Disclaimer:</strong> this is an educational overview, not legal advice. Laws and standards change and depend on your country, sector and company. Always confirm the exact requirements with your legal, privacy and compliance teams.</p></div>
+
+<h2>Why domain knowledge matters</h2>
+<ul>
+<li>It reveals the real risks: a rounding error is trivial in a game and serious in a ledger.</li>
+<li>It gives you oracles: you know what "correct" looks like without a spec for every case.</li>
+<li>It earns trust from product owners and users, and makes your bug reports more persuasive.</li>
+<li>It helps you design realistic test data and scenarios. See <a href="test-data.html">test data</a> and <a href="risk-based.html">risk-based testing</a>.</li>
+</ul>
+
+<h2>Testing focus by domain</h2>
+<h3>E-commerce</h3>
+<table>
+<tr><th>Area</th><th>What to test</th></tr>
+<tr><td>Catalogue and search</td><td>Filters, sorting, out-of-stock items, variants, relevance, special characters</td></tr>
+<tr><td>Cart and pricing</td><td>Discounts, coupons stacking, taxes, shipping, currency rounding, price changes while in cart</td></tr>
+<tr><td>Checkout and payment</td><td>Payment failures, double clicks, abandoned carts, address validation, guest vs account</td></tr>
+<tr><td>Stock and orders</td><td>Concurrent purchases of the last item, cancellations, partial refunds, order status flow</td></tr>
+<tr><td>Peaks</td><td>Sales events, performance under load (see <a href="performance.html">performance</a>)</td></tr>
+</table>
+
+<h3>Fintech, banking and payments</h3>
+<table>
+<tr><th>Concern</th><th>What to test</th></tr>
+<tr><td>Idempotency</td><td>The same payment request sent twice (timeout, retry, double click) must not charge twice</td></tr>
+<tr><td>Rounding and precision</td><td>Money is never a binary float; check rounding rules, installments, interest, currency conversion</td></tr>
+<tr><td>Reconciliation</td><td>Your records match the bank/provider's; test missing, duplicated and late settlement files</td></tr>
+<tr><td>States and concurrency</td><td>Pending, authorised, captured, reversed, refunded; two operations on one balance at once</td></tr>
+<tr><td>Security and privacy</td><td>Card data handling (PCI DSS awareness), masking, access control, audit trail</td></tr>
+<tr><td>Limits and fraud rules</td><td>Daily limits, blocked accounts, suspicious patterns</td></tr>
+</table>
+<p>Use the <strong>test cards and sandbox environments your payment provider publishes</strong>; never real card numbers. PCI DSS is the industry standard for protecting card data; as a tester, the practical rule is: do not store, log or paste real card data in tickets, screenshots or test data. In Brazil, <strong>Pix</strong>, the instant payment system created by the Central Bank, adds scenarios such as payments at any hour, QR codes that expire, refunds and confirmation callbacks that arrive late or twice.</p>
+
+<h3>Healthcare</h3>
+<ul>
+<li><strong>Patient safety:</strong> wrong patient, wrong dose, wrong unit or a missed alert can harm; test identification, calculations and alerting with extra rigour.</li>
+<li><strong>Privacy:</strong> health data is sensitive personal data; test access control, audit logs and masking.</li>
+<li><strong>Interoperability:</strong> HL7 and FHIR are standards for exchanging health data; test mapping, missing fields, codes and versions at awareness level.</li>
+<li><strong>Regulated software:</strong> software that is a medical device is subject to regulation and quality standards (for example IEC 62304 for its lifecycle) and demands documented, traceable testing. Check which rules apply in your market.</li>
+</ul>
+
+<h3>Other domains at a glance</h3>
+<table>
+<tr><th>Domain</th><th>Testing focus</th></tr>
+<tr><td>Telecom</td><td>Billing and rating accuracy, plan changes mid-cycle, provisioning flows, high volume, network edge cases, roaming</td></tr>
+<tr><td>Logistics</td><td>Tracking states and events out of order, route and address data, time zones, integrations with carriers, offline mobile use</td></tr>
+<tr><td>Education / EdTech</td><td>Roles (student, teacher, guardian), grading rules, deadlines and time zones, minors' data, accessibility, peak load at exam time</td></tr>
+<tr><td>SaaS B2B</td><td>Multi-tenancy isolation (tenant A never sees tenant B), roles and permissions, billing and plan limits, trials and expiry, SSO, audit logs, data import/export</td></tr>
+<tr><td>Embedded / IoT / automotive</td><td>Hardware-in-the-loop and simulation, firmware updates and rollback, power loss, connectivity loss, timing, safety standards (ISO 26262 in automotive, awareness)</td></tr>
+<tr><td>Public sector</td><td>Legal rules encoded as business rules, accessibility, accessibility for low-end devices and connections, audit, long-lived records, procurement-driven requirements</td></tr>
+</table>
+
+<h2>Privacy: LGPD and GDPR in testing</h2>
+<p>LGPD (Brazil's general data protection law) and GDPR (the European Union's regulation) share many principles. The practical consequences for QA:</p>
+<ul>
+<li><strong>Consent and purpose:</strong> the system should collect and use data only for stated purposes, with valid consent where required; test consent screens, withdrawal and what happens afterwards.</li>
+<li><strong>Data minimisation:</strong> do forms and APIs ask for or return more personal data than needed?</li>
+<li><strong>Right to access and portability:</strong> can a user obtain their data in a usable format? Test the export for completeness.</li>
+<li><strong>Right to erasure/deletion:</strong> after a deletion request, is the data really removed or anonymised in the database, backups policy, search indexes, caches, logs and third-party tools? Some data may legally need to be kept; ask compliance.</li>
+<li><strong>Logs and tests without personal data:</strong> do not log passwords, tokens or full personal data. Do not copy production data into test environments; use synthetic or properly anonymised data.</li>
+<li><strong>Breach readiness:</strong> access control and encryption tests contribute to prevention. See <a href="security.html">security testing</a>.</li>
+</ul>
+
+<h2>Accessibility law, audit trails and frameworks</h2>
+<ul>
+<li><strong>Accessibility:</strong> several jurisdictions have laws or regulations that require accessible digital products, in some cases or sectors. Examples include Brazil's Lei Brasileira de Inclusão, the ADA in the US and the European Accessibility Act. Scope and deadlines vary; confirm with legal. WCAG is the common technical reference. See <a href="accessibility.html">accessibility</a>.</li>
+<li><strong>Audit trails:</strong> who did what and when, for sensitive actions (login, permission change, payment, data export). Test that events are recorded, complete, tamper-resistant and free of secrets.</li>
+<li><strong>SOX, ISO 27001, SOC 2 (awareness):</strong> SOX concerns financial reporting controls in listed companies; ISO 27001 is an information-security management standard; SOC 2 is an audit report on a service provider's controls. They matter to QA through change management, access control, segregation of duties and evidence.</li>
+</ul>
+
+<h2>How QA supports audits</h2>
+<table>
+<tr><th>Auditors ask</th><th>QA provides</th></tr>
+<tr><td>Was this requirement tested?</td><td>Traceability from requirement to test cases to results</td></tr>
+<tr><td>Who approved this change?</td><td>Linked ticket, review, test evidence, sign-off</td></tr>
+<tr><td>Can you prove it passed?</td><td>Dated execution records, screenshots or logs, build/version</td></tr>
+<tr><td>Are you following your own process?</td><td>Test plan, defect records, exit criteria met</td></tr>
+</table>
+<p>Keep evidence clean: record version, environment, tester and date, and never include real personal data in it. See <a href="test-management.html">test management</a>.</p>
+
+<h2>Learning a new domain quickly</h2>
+<ol>
+<li>Build a <strong>glossary</strong> of the business terms; ask what each word means in this company. See <a href="glossary.html">glossary</a>.</li>
+<li><strong>Shadow users:</strong> watch support, operations or sales use the product for an hour.</li>
+<li><strong>Read support tickets and complaints:</strong> they show what really breaks.</li>
+<li>Draw the main <strong>flows and states</strong> on paper and have an expert correct them.</li>
+<li>Read regulations at summary level and ask compliance which rules affect your area.</li>
+<li>Find a mentor in the business and ask "what keeps you up at night?"</li>
+</ol>
+
+<h2>Common mistakes</h2>
+<ul>
+<li>Testing only the happy path without learning the business rules.</li>
+<li>Using real customer data in test environments or screenshots.</li>
+<li>Assuming compliance is only a legal matter, when many requirements are testable behaviours.</li>
+<li>Giving legal interpretations instead of asking the experts.</li>
+</ul>
+
+<h2>Key takeaways</h2>
+<ul>
+<li>Domain knowledge multiplies the value of your testing skills.</li>
+<li>Each domain has typical high-risk areas; learn them first.</li>
+<li>LGPD/GDPR principles translate into test cases: consent, minimisation, export, erasure, clean logs.</li>
+<li>Traceability and evidence are how QA supports audits.</li>
+<li>Confirm legal details with legal and compliance teams.</li>
+</ul>
+<p>Next: <a href="famous-failures.html">famous software failures</a>.</p>
+</div>
+
+<div class="pt">
+<h1>Conhecimento de Domínio e Compliance para QA</h1>
+<p>Saber testar é metade do trabalho; saber <em>o que importa neste negócio</em> é a outra metade. Um testador que entende o domínio acha os bugs que realmente doem, faz perguntas melhores no refinamento e percebe regras que ninguém escreveu. Esta página traz o foco de teste dos domínios mais comuns e uma visão, em nível de consciência, de privacidade e compliance.</p>
+<div class="callout"><p><strong>Aviso:</strong> esta é uma visão educacional, não aconselhamento jurídico. Leis e normas mudam e dependem do país, do setor e da empresa. Sempre confirme os requisitos exatos com os times jurídico, de privacidade e de compliance.</p></div>
+
+<h2>Por que o conhecimento de domínio importa</h2>
+<ul>
+<li>Revela os riscos reais: um erro de arredondamento é trivial em um jogo e grave em um livro-razão.</li>
+<li>Dá oráculos: você sabe como é o "correto" sem uma especificação para cada caso.</li>
+<li>Conquista a confiança de product owners e usuários e deixa seus relatos de bug mais convincentes.</li>
+<li>Ajuda a criar dados e cenários de teste realistas. Veja <a href="test-data.html">dados de teste</a> e <a href="risk-based.html">testes baseados em risco</a>.</li>
+</ul>
+
+<h2>Foco de teste por domínio</h2>
+<h3>E-commerce</h3>
+<table>
+<tr><th>Área</th><th>O que testar</th></tr>
+<tr><td>Catálogo e busca</td><td>Filtros, ordenação, itens sem estoque, variações, relevância, caracteres especiais</td></tr>
+<tr><td>Carrinho e preços</td><td>Descontos, acúmulo de cupons, impostos, frete, arredondamento de moeda, mudança de preço com o item no carrinho</td></tr>
+<tr><td>Checkout e pagamento</td><td>Falhas de pagamento, cliques duplos, carrinhos abandonados, validação de endereço, convidado vs conta</td></tr>
+<tr><td>Estoque e pedidos</td><td>Compras simultâneas do último item, cancelamentos, estornos parciais, fluxo de status do pedido</td></tr>
+<tr><td>Picos</td><td>Eventos de promoção, desempenho sob carga (veja <a href="performance.html">performance</a>)</td></tr>
+</table>
+
+<h3>Fintech, bancos e pagamentos</h3>
+<table>
+<tr><th>Preocupação</th><th>O que testar</th></tr>
+<tr><td>Idempotência</td><td>A mesma requisição de pagamento enviada duas vezes (timeout, retentativa, clique duplo) não pode cobrar duas vezes</td></tr>
+<tr><td>Arredondamento e precisão</td><td>Dinheiro nunca é float binário; verifique regras de arredondamento, parcelas, juros, conversão de moeda</td></tr>
+<tr><td>Conciliação</td><td>Seus registros batem com os do banco/provedor; teste arquivos de liquidação ausentes, duplicados e atrasados</td></tr>
+<tr><td>Estados e concorrência</td><td>Pendente, autorizado, capturado, estornado, reembolsado; duas operações no mesmo saldo ao mesmo tempo</td></tr>
+<tr><td>Segurança e privacidade</td><td>Tratamento de dados de cartão (noção de PCI DSS), mascaramento, controle de acesso, trilha de auditoria</td></tr>
+<tr><td>Limites e regras antifraude</td><td>Limites diários, contas bloqueadas, padrões suspeitos</td></tr>
+</table>
+<p>Use os <strong>cartões de teste e os ambientes sandbox que o seu provedor de pagamentos publica</strong>; nunca números de cartão reais. O PCI DSS é o padrão do setor para proteger dados de cartão; na prática, para o testador a regra é: não armazene, não registre em log e não cole dados reais de cartão em tickets, capturas de tela ou dados de teste. No Brasil, o <strong>Pix</strong>, sistema de pagamentos instantâneos criado pelo Banco Central, traz cenários como pagamentos a qualquer hora, QR codes que expiram, devoluções e callbacks de confirmação que chegam atrasados ou duplicados.</p>
+
+<h3>Saúde</h3>
+<ul>
+<li><strong>Segurança do paciente:</strong> paciente errado, dose errada, unidade errada ou alerta perdido podem causar dano; teste identificação, cálculos e alertas com rigor extra.</li>
+<li><strong>Privacidade:</strong> dados de saúde são dados pessoais sensíveis; teste controle de acesso, logs de auditoria e mascaramento.</li>
+<li><strong>Interoperabilidade:</strong> HL7 e FHIR são padrões para troca de dados de saúde; teste mapeamentos, campos ausentes, códigos e versões, em nível de consciência.</li>
+<li><strong>Software regulado:</strong> software que é um dispositivo médico está sujeito a regulação e normas de qualidade (por exemplo, a IEC 62304 para o ciclo de vida) e exige testes documentados e rastreáveis. Verifique quais regras valem no seu mercado.</li>
+</ul>
+
+<h3>Outros domínios em resumo</h3>
+<table>
+<tr><th>Domínio</th><th>Foco de teste</th></tr>
+<tr><td>Telecom</td><td>Precisão de tarifação e cobrança, troca de plano no meio do ciclo, fluxos de provisionamento, alto volume, casos de borda de rede, roaming</td></tr>
+<tr><td>Logística</td><td>Estados e eventos de rastreio fora de ordem, dados de rota e endereço, fusos horários, integrações com transportadoras, uso mobile offline</td></tr>
+<tr><td>Educação / EdTech</td><td>Perfis (aluno, professor, responsável), regras de notas, prazos e fusos, dados de menores, acessibilidade, pico de carga em época de prova</td></tr>
+<tr><td>SaaS B2B</td><td>Isolamento multi-tenant (o tenant A nunca vê o B), perfis e permissões, cobrança e limites de plano, trials e expiração, SSO, logs de auditoria, importação/exportação de dados</td></tr>
+<tr><td>Embarcados / IoT / automotivo</td><td>Hardware-in-the-loop e simulação, atualizações de firmware e rollback, queda de energia, perda de conectividade, temporização, normas de segurança (ISO 26262 no automotivo, em nível de consciência)</td></tr>
+<tr><td>Setor público</td><td>Regras legais codificadas como regras de negócio, acessibilidade, acesso por dispositivos e conexões modestos, auditoria, registros de longa duração, requisitos vindos de licitações</td></tr>
+</table>
+
+<h2>Privacidade: LGPD e GDPR nos testes</h2>
+<p>A LGPD (lei geral de proteção de dados do Brasil) e o GDPR (regulamento da União Europeia) compartilham muitos princípios. As consequências práticas para o QA:</p>
+<ul>
+<li><strong>Consentimento e finalidade:</strong> o sistema deve coletar e usar dados só para finalidades declaradas, com consentimento válido quando exigido; teste telas de consentimento, a revogação e o que acontece depois.</li>
+<li><strong>Minimização de dados:</strong> formulários e APIs pedem ou devolvem mais dados pessoais do que o necessário?</li>
+<li><strong>Direito de acesso e portabilidade:</strong> o usuário consegue obter seus dados em formato utilizável? Teste se a exportação está completa.</li>
+<li><strong>Direito à eliminação:</strong> após um pedido de exclusão, o dado é de fato removido ou anonimizado no banco, na política de backups, em índices de busca, caches, logs e ferramentas de terceiros? Alguns dados podem precisar ser mantidos por lei; pergunte ao compliance.</li>
+<li><strong>Logs e testes sem dados pessoais:</strong> não registre senhas, tokens nem dados pessoais completos. Não copie dados de produção para ambientes de teste; use dados sintéticos ou bem anonimizados.</li>
+<li><strong>Preparo para incidentes:</strong> testes de controle de acesso e criptografia ajudam na prevenção. Veja <a href="security.html">testes de segurança</a>.</li>
+</ul>
+
+<h2>Leis de acessibilidade, trilhas de auditoria e frameworks</h2>
+<ul>
+<li><strong>Acessibilidade:</strong> várias jurisdições têm leis ou regulamentos que exigem produtos digitais acessíveis, em certos casos ou setores. Exemplos: a Lei Brasileira de Inclusão, a ADA nos EUA e o European Accessibility Act. Alcance e prazos variam; confirme com o jurídico. A WCAG é a referência técnica comum. Veja <a href="accessibility.html">acessibilidade</a>.</li>
+<li><strong>Trilhas de auditoria:</strong> quem fez o quê e quando, em ações sensíveis (login, mudança de permissão, pagamento, exportação de dados). Teste se os eventos são registrados, completos, resistentes a adulteração e sem segredos.</li>
+<li><strong>SOX, ISO 27001, SOC 2 (noção):</strong> a SOX trata de controles de relatórios financeiros em empresas listadas; a ISO 27001 é uma norma de gestão de segurança da informação; o SOC 2 é um relatório de auditoria sobre os controles de um prestador de serviços. Chegam ao QA via gestão de mudanças, controle de acesso, segregação de funções e evidências.</li>
+</ul>
+
+<h2>Como o QA apoia auditorias</h2>
+<table>
+<tr><th>O auditor pergunta</th><th>O QA fornece</th></tr>
+<tr><td>Este requisito foi testado?</td><td>Rastreabilidade do requisito aos casos de teste e resultados</td></tr>
+<tr><td>Quem aprovou esta mudança?</td><td>Ticket vinculado, revisão, evidência de teste, aceite</td></tr>
+<tr><td>Dá para provar que passou?</td><td>Registros de execução datados, capturas de tela ou logs, build/versão</td></tr>
+<tr><td>Vocês seguem o próprio processo?</td><td>Plano de testes, registros de defeitos, critérios de saída cumpridos</td></tr>
+</table>
+<p>Mantenha as evidências limpas: registre versão, ambiente, testador e data, e nunca inclua dados pessoais reais. Veja <a href="test-management.html">gestão de testes</a>.</p>
+
+<h2>Como aprender um domínio novo rapidamente</h2>
+<ol>
+<li>Monte um <strong>glossário</strong> dos termos de negócio; pergunte o que cada palavra significa nesta empresa. Veja o <a href="glossary.html">glossário</a>.</li>
+<li><strong>Acompanhe usuários:</strong> observe suporte, operação ou vendas usando o produto por uma hora.</li>
+<li><strong>Leia tickets de suporte e reclamações:</strong> mostram o que realmente quebra.</li>
+<li>Desenhe os principais <strong>fluxos e estados</strong> no papel e peça a um especialista para corrigir.</li>
+<li>Leia as regulações em nível de resumo e pergunte ao compliance quais regras afetam a sua área.</li>
+<li>Ache um mentor no negócio e pergunte "o que tira seu sono?".</li>
+</ol>
+
+<h2>Erros comuns</h2>
+<ul>
+<li>Testar só o caminho feliz sem aprender as regras de negócio.</li>
+<li>Usar dados reais de clientes em ambientes de teste ou capturas de tela.</li>
+<li>Achar que compliance é só assunto jurídico, quando muitos requisitos são comportamentos testáveis.</li>
+<li>Dar interpretações jurídicas em vez de perguntar aos especialistas.</li>
+</ul>
+
+<h2>Pontos-chave</h2>
+<ul>
+<li>Conhecimento de domínio multiplica o valor das suas habilidades de teste.</li>
+<li>Cada domínio tem áreas típicas de alto risco; aprenda-as primeiro.</li>
+<li>Princípios da LGPD/GDPR viram casos de teste: consentimento, minimização, exportação, eliminação, logs limpos.</li>
+<li>Rastreabilidade e evidências são como o QA apoia auditorias.</li>
+<li>Confirme detalhes legais com os times jurídico e de compliance.</li>
+</ul>
+<p>Próximo: <a href="famous-failures.html">falhas famosas de software</a>.</p>
+</div>
+
+</article></main><footer id="site-footer" class="site-footer"></footer></body></html>
