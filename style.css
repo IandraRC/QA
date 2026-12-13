@@ -1,12 +1,12 @@
 /* ===== Tokens ===== */
 :root {
-  --purple: #5b3d99;
-  --wine: #752838;
-  --magenta: #8e1b5e;
-  --bg: #f7f4fb;
-  --bar: #e8e0f3;
+  --purple: #2b0826;
+  --wine: #a0183c;
+  --magenta: #7d1a5e;
+  --bg: #f8f3f7;
+  --bar: #eadde7;
   --ink: #333;
-  --line: #d9d0e8;
+  --line: #e2d2dc;
   --sans: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
 }
 
@@ -31,7 +31,7 @@ html[data-lang="en"] .pt, html[data-lang="pt"] .en { display: none !important; }
 .skip:focus { top: 8px; }
 
 /* ===== Header and menu ===== */
-header { background: var(--bar); border-bottom: 3px solid var(--purple); box-shadow: 0 2px 6px rgba(60, 30, 100, .15); position: sticky; top: 0; z-index: 1000; min-height: 66px; }
+header { background: var(--bar); border-bottom: 3px solid var(--purple); box-shadow: 0 2px 6px rgba(43, 8, 38, .18); position: sticky; top: 0; z-index: 1000; min-height: 66px; }
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 40px; }
 .logo { display: block; line-height: 0; }
 .logo img { width: 56px; height: 56px; border-radius: 12px; }
@@ -66,7 +66,9 @@ header { background: var(--bar); border-bottom: 3px solid var(--purple); box-sha
 /* ===== Home ===== */
 .intro { text-align: center; padding: 60px 20px; }
 .intro h1 { font-size: 2.2rem; color: var(--purple); margin-bottom: 25px; line-height: 1.2; }
-.intro .descricao { max-width: 750px; margin: 0 auto 40px; font-size: 1.1rem; text-align: justify; text-justify: inter-word; hyphens: auto; }
+.intro .descricao { max-width: 750px; margin: 0 auto 28px; font-size: 1.15rem; }
+.start-label { font-weight: 600; color: var(--wine); margin-bottom: 10px; text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; }
+.start { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 40px; }
 .imagem-intro img { max-width: 500px; width: 100%; border-radius: 20px; }
 
 /* ===== Content pages ===== */
@@ -82,7 +84,7 @@ header { background: var(--bar); border-bottom: 3px solid var(--purple); box-sha
 .conteudo table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1rem 0 1.4rem; font-size: .95rem; background: #fff; }
 .conteudo th, .conteudo td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
 .conteudo th { background: var(--purple); color: #fff; }
-.conteudo pre { background: #2a2140; color: #f1f1f6; padding: 14px 16px; border-radius: 10px; overflow-x: auto; margin: 1rem 0; font-size: .88rem; line-height: 1.5; }
+.conteudo pre { background: #1d0619; color: #f1f1f6; padding: 14px 16px; border-radius: 10px; overflow-x: auto; margin: 1rem 0; font-size: .88rem; line-height: 1.5; }
 .conteudo code { background: #ececf3; padding: 1px 5px; border-radius: 4px; font-size: .92em; overflow-wrap: anywhere; }
 .conteudo pre code { background: none; padding: 0; overflow-wrap: normal; }
 .conteudo details { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: .6rem 0; }

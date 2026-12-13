@@ -6,7 +6,7 @@
   <title>Logs, monitoring &amp; testing in production</title>
     <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
   <meta name="description" content="Testing does not stop at release. Observability is the ability to understand what a system is doing from the data it emits. For a QA it means faster bug…">
-  <meta name="theme-color" content="#5b3d99">
+  <meta name="theme-color" content="#2b0826">
   <link rel="canonical" href="https://iandrarc.github.io/QA/observability.html">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -43,9 +43,9 @@
 <pre><code>2025-03-14T10:21:07.112Z INFO  [order-api]   req=a1b2c3 user=4821 POST /orders received
 2025-03-14T10:21:07.140Z INFO  [order-api]   req=a1b2c3 stock check ok sku=SKU-77 qty=2
 2025-03-14T10:21:07.655Z WARN  [payment-svc] req=a1b2c3 gateway slow: 480ms (limit 500ms)
-2025-03-14T10:21:08.171Z ERROR [payment-svc] req=a1b2c3 gateway timeout after 1000ms, retry 1/3
-2025-03-14T10:21:09.690Z ERROR [payment-svc] req=a1b2c3 payment failed: GatewayTimeout
-2025-03-14T10:21:09.702Z ERROR [order-api]   req=a1b2c3 order not created, returning 502
+2025-03-14T10:21:08.171Z ERROR [payment-svc] req=a1b2c3 gateway timeout after 1000ms, retry 1/1
+2025-03-14T10:21:09.201Z ERROR [payment-svc] req=a1b2c3 payment failed: GatewayTimeout
+2025-03-14T10:21:09.213Z ERROR [order-api]   req=a1b2c3 order not created, returning 502
 2025-03-14T10:21:10.011Z INFO  [order-api]   req=d4e5f6 user=977 POST /orders received</code></pre>
         <ol>
           <li>The <strong>correlation ID</strong> (<code>req=a1b2c3</code>) ties together every line of one request across services. Filter by it.</li>
@@ -129,9 +129,9 @@
 <pre><code>2025-03-14T10:21:07.112Z INFO  [order-api]   req=a1b2c3 user=4821 POST /orders received
 2025-03-14T10:21:07.140Z INFO  [order-api]   req=a1b2c3 stock check ok sku=SKU-77 qty=2
 2025-03-14T10:21:07.655Z WARN  [payment-svc] req=a1b2c3 gateway slow: 480ms (limit 500ms)
-2025-03-14T10:21:08.171Z ERROR [payment-svc] req=a1b2c3 gateway timeout after 1000ms, retry 1/3
-2025-03-14T10:21:09.690Z ERROR [payment-svc] req=a1b2c3 payment failed: GatewayTimeout
-2025-03-14T10:21:09.702Z ERROR [order-api]   req=a1b2c3 order not created, returning 502
+2025-03-14T10:21:08.171Z ERROR [payment-svc] req=a1b2c3 gateway timeout after 1000ms, retry 1/1
+2025-03-14T10:21:09.201Z ERROR [payment-svc] req=a1b2c3 payment failed: GatewayTimeout
+2025-03-14T10:21:09.213Z ERROR [order-api]   req=a1b2c3 order not created, returning 502
 2025-03-14T10:21:10.011Z INFO  [order-api]   req=d4e5f6 user=977 POST /orders received</code></pre>
         <ol>
           <li>O <strong>correlation ID</strong> (<code>req=a1b2c3</code>) liga todas as linhas de uma mesma requisição entre serviços. Filtre por ele.</li>

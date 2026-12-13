@@ -6,7 +6,7 @@
   <title>Test data &amp; test environments</title>
     <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
   <meta name="description" content="A great test case is useless without the right data and a place to run it. Many &quot;bugs&quot; are really bad data or a broken environment, and many real bugs…">
-  <meta name="theme-color" content="#5b3d99">
+  <meta name="theme-color" content="#2b0826">
   <link rel="canonical" href="https://iandrarc.github.io/QA/test-data.html">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -40,7 +40,7 @@
         <h2>Privacy: LGPD and GDPR</h2>
         <p>Using real personal data in test environments is a legal and security risk. Brazil's LGPD (Lei Geral de Proteção de Dados) and the EU's GDPR regulate personal data processing, and test environments are usually less protected than production (wider access, weaker controls, data in logs and screenshots).</p>
         <ul>
-          <li>Prefer synthetic data. If you need production-like data, <strong>anonymise or mask</strong> it before it leaves production: names, e-mails, CPF, phones, addresses, free-text fields.</li>
+          <li>Prefer synthetic data. If you need production-like data, <strong>anonymise or mask</strong> it before it leaves production: names, e-mails, CPF, phones, addresses, free-text fields. Merely masked data can still count as personal data if people can be re-identified.</li>
           <li>Keep referential integrity when masking (the same customer must map to the same fake value everywhere).</li>
           <li>Remember copies: database dumps on laptops, bug-report screenshots, logs, analytics tools.</li>
           <li>Ask your security/legal team for the rules of your company. This page is not legal advice.</li>
@@ -48,7 +48,7 @@
 
         <h2>Generating data</h2>
         <ul>
-          <li><strong>Faker libraries:</strong> Faker (JavaScript: <code>@faker-js/faker</code>; Python: <code>Faker</code>) generate names, addresses, e-mails, dates. Supports locales such as <code>pt_BR</code>.</li>
+          <li><strong>Faker libraries:</strong> Faker (JavaScript: <code>@faker-js/faker</code>; Python: <code>Faker</code>) generate names, addresses, e-mails, dates. They support locales such as <code>pt_BR</code> (in JavaScript, import <code>fakerPT_BR</code>).</li>
           <li><strong>Factories/builders:</strong> code that creates valid objects with sensible defaults that tests can override (e.g. <code>buildUser({ role: 'admin' })</code>).</li>
           <li><strong>SQL seeds / migrations:</strong> scripts that load a baseline dataset.</li>
           <li><strong>API setup:</strong> create records through the application's own API in a <code>beforeEach</code>.</li>
@@ -156,7 +156,7 @@ const customers = Array.from({ length: 20 }, () =&gt; buildCustomer());</code></
         <h2>Privacidade: LGPD e GDPR</h2>
         <p>Usar dados pessoais reais em ambientes de teste é um risco legal e de segurança. A LGPD (Lei Geral de Proteção de Dados) no Brasil e o GDPR na União Europeia regulam o tratamento de dados pessoais, e ambientes de teste costumam ser menos protegidos que a produção (acesso mais amplo, controles mais fracos, dados em logs e prints).</p>
         <ul>
-          <li>Prefira dados sintéticos. Se precisar de dados parecidos com produção, <strong>anonimize ou mascare</strong> antes de saírem da produção: nomes, e-mails, CPF, telefones, endereços, campos de texto livre.</li>
+          <li>Prefira dados sintéticos. Se precisar de dados parecidos com produção, <strong>anonimize ou mascare</strong> antes de saírem da produção: nomes, e-mails, CPF, telefones, endereços, campos de texto livre. Dados apenas mascarados ainda podem ser considerados dados pessoais se for possível reidentificar as pessoas.</li>
           <li>Preserve a integridade referencial ao mascarar (o mesmo cliente deve virar o mesmo valor falso em todos os lugares).</li>
           <li>Lembre das cópias: dumps de banco em notebooks, prints em relatos de bug, logs, ferramentas de analytics.</li>
           <li>Pergunte ao time de segurança/jurídico as regras da sua empresa. Esta página não é aconselhamento jurídico.</li>
@@ -164,7 +164,7 @@ const customers = Array.from({ length: 20 }, () =&gt; buildCustomer());</code></
 
         <h2>Gerando dados</h2>
         <ul>
-          <li><strong>Bibliotecas Faker:</strong> Faker (JavaScript: <code>@faker-js/faker</code>; Python: <code>Faker</code>) geram nomes, endereços, e-mails, datas. Suportam locales como <code>pt_BR</code>.</li>
+          <li><strong>Bibliotecas Faker:</strong> Faker (JavaScript: <code>@faker-js/faker</code>; Python: <code>Faker</code>) geram nomes, endereços, e-mails, datas. Suportam locales como <code>pt_BR</code> (em JavaScript, importe <code>fakerPT_BR</code>).</li>
           <li><strong>Factories/builders:</strong> código que cria objetos válidos com padrões sensatos que os testes podem sobrescrever (ex.: <code>buildUser({ role: 'admin' })</code>).</li>
           <li><strong>Seeds SQL / migrations:</strong> scripts que carregam um conjunto-base de dados.</li>
           <li><strong>Preparação via API:</strong> criar registros pela API da própria aplicação em um <code>beforeEach</code>.</li>

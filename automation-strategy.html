@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Test automation strategy &amp; framework design</title>  <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
   <meta name="description" content="Writing a script that clicks through a page is easy. Building an automation suite that is still trusted, fast and cheap to maintain two years later is the…">
-  <meta name="theme-color" content="#5b3d99">
+  <meta name="theme-color" content="#2b0826">
   <link rel="canonical" href="https://iandrarc.github.io/QA/automation-strategy.html">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -187,7 +187,7 @@ ROI                     = (economia - custo total da automação) / custo total 
 <h2>Exemplo de estrutura de pastas</h2>
 <pre><code>project/
   tests/
-    smoke/            # tagged @smoke, minutos
+    smoke/            # etiquetadas @smoke, minutos
     regression/
     api/
   pages/              # page objects
@@ -214,7 +214,7 @@ ROI                     = (economia - custo total da automação) / custo total 
 <ul>
 <li><strong>Dados:</strong> crie por API ou factory a cada teste; evite um usuário "dourado" compartilhado que todos editam; mascare qualquer dado de produção.</li>
 <li><strong>Paralelização:</strong> só é possível se os testes forem independentes. Distribua em várias máquinas para manter a execução completa dentro da tolerância do time (muitos times buscam feedback em minutos, não em horas).</li>
-<li><strong>Versionamento:</strong> mantenha os testes no mesmo repositório da aplicação (ou ao menos alinhados por branch), para que uma mudança e seus testes sejam revisadas e integradas juntas. Execute-os no <a href="ci-cd.html">CI/CD</a>.</li>
+<li><strong>Versionamento:</strong> mantenha os testes no mesmo repositório da aplicação (ou ao menos alinhados por branch), para que uma mudança e seus testes sejam revisados e integrados juntos. Execute-os no <a href="ci-cd.html">CI/CD</a>.</li>
 <li><strong>Revisão:</strong> código de teste passa por code review como o de produção: legibilidade, sem seletores duplicados, sem sleeps, asserções com significado.</li>
 </ul>
 

@@ -6,7 +6,7 @@
   <title>Interview preparation</title>
     <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
   <meta name="description" content="QA interviews test three things: knowledge (do you know the concepts?), thinking (can you test something you have never seen?) and behavior (will you work…">
-  <meta name="theme-color" content="#5b3d99">
+  <meta name="theme-color" content="#2b0826">
   <link rel="canonical" href="https://iandrarc.github.io/QA/interview.html">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -26,7 +26,7 @@
 
       <div class="en">
         <h1>Interview Preparation</h1>
-        <p>QA interviews test three things: knowledge (do you know the concepts?), thinking (can you test something you have never seen?) and behavior (will you work well with the team?). This page gives you the stages, 35+ model answers and a checklist.</p>
+        <p>QA interviews test three things: knowledge (do you know the concepts?), thinking (can you test something you have never seen?) and behavior (will you work well with the team?). This page gives you the stages, 35 model answers and a checklist.</p>
 
         <h2>Typical interview stages</h2>
         <table>
@@ -84,7 +84,7 @@ WHERE salary &lt; (SELECT MAX(salary) FROM employees);</code></pre>
         </ol>
 
         <h2>Agile and process</h2>
-        <ol start="26">
+        <ol start="27">
           <li><strong>Agile ceremonies and the QA role?</strong> Planning (clarify acceptance criteria, estimate testing effort), daily (share blockers), review/demo (validate with stakeholders), retrospective (improve process). QA participates from refinement on, not only at the end.</li>
           <li><strong>What is a Definition of Done?</strong> A shared checklist that says when a story is complete, usually including tests written/passed, code reviewed and acceptance criteria met.</li>
           <li><strong>Shift-left?</strong> Moving testing and quality activities earlier: reviewing requirements, testing at unit/API level, involving QA in design.</li>
@@ -92,7 +92,7 @@ WHERE salary &lt; (SELECT MAX(salary) FROM employees);</code></pre>
         </ol>
 
         <h2>Automation design</h2>
-        <ol start="30">
+        <ol start="31">
           <li><strong>How would you design an automation framework?</strong> Choose a tool by need (Playwright, Cypress or Selenium for web). Layers: tests, page objects (or similar) for UI structure, helpers/data factories, config per environment, reporting, tags for smoke/regression, CI integration. Keep tests independent, readable and fast; use API calls for setup. See <a href="web-automation.html">web automation</a>.</li>
           <li><strong>Page Object Model?</strong> A pattern where each page or component is a class exposing actions, so selectors live in one place and tests read like user steps.</li>
           <li><strong>How do you choose locators?</strong> Prefer stable, user-facing ones: role, label, text, test ids. Avoid long XPath chains and positions.</li>
@@ -162,7 +162,7 @@ WHERE salary &lt; (SELECT MAX(salary) FROM employees);</code></pre>
 
       <div class="pt">
         <h1>Preparação para Entrevistas</h1>
-        <p>Entrevistas de QA avaliam três coisas: conhecimento (você sabe os conceitos?), raciocínio (consegue testar algo que nunca viu?) e comportamento (vai trabalhar bem com o time?). Esta página traz as etapas, mais de 35 respostas-modelo e um checklist.</p>
+        <p>Entrevistas de QA avaliam três coisas: conhecimento (você sabe os conceitos?), raciocínio (consegue testar algo que nunca viu?) e comportamento (vai trabalhar bem com o time?). Esta página traz as etapas, 35 respostas-modelo e um checklist.</p>
 
         <h2>Etapas típicas</h2>
         <table>
@@ -181,7 +181,7 @@ WHERE salary &lt; (SELECT MAX(salary) FROM employees);</code></pre>
           <li><strong>Severidade vs prioridade?</strong> Severidade é o impacto técnico do defeito; prioridade é a urgência de corrigir. Exemplos: app trava numa tela de configuração pouco usada = severidade alta, prioridade baixa. Logo da empresa com erro de digitação na home = severidade baixa, prioridade alta.</li>
           <li><strong>Smoke vs sanity?</strong> Smoke: verificação ampla e rasa para saber se a build está estável o bastante para testar. Sanity: verificação estreita de que uma correção ou mudança específica funciona. Veja <a href="regressao.html">regressão, smoke e sanity</a>.</li>
           <li><strong>Regressão vs reteste?</strong> Reteste (confirmação) executa de novo o teste que falhou para confirmar a correção. Regressão verifica se a mudança não quebrou outras funcionalidades que funcionavam.</li>
-          <li><strong>Verificação vs validação?</strong> Verificação: estamos construindo o produto certo conforme a especificação? Validação: estamos construindo o produto certo para a necessidade do usuário?</li>
+          <li><strong>Verificação vs validação?</strong> Verificação: estamos construindo o produto corretamente, conforme a especificação? Validação: estamos construindo o produto certo para a necessidade do usuário?</li>
           <li><strong>Caixa-preta, branca e cinza?</strong> Caixa-preta: testes baseados em requisitos/comportamento sem olhar o código. Caixa-branca: baseados na estrutura do código (cobertura de comandos/decisões). Caixa-cinza: conhecimento parcial, como o esquema do banco ou o contrato da API.</li>
           <li><strong>Caso de teste vs cenário de teste?</strong> Cenário é uma situação de alto nível ("usuário paga com cartão vencido"). Caso de teste é a versão detalhada: pré-condições, passos, dados e resultado esperado.</li>
           <li><strong>Ciclo de vida do defeito?</strong> Em geral: Novo, Atribuído/Aberto, Em andamento, Corrigido, Pronto para reteste, Verificado/Fechado. Caminhos laterais: Rejeitado (não é bug), Duplicado, Adiado, Reaberto. Os nomes variam por empresa. Veja <a href="bug-report.html">relato de bug</a>.</li>
@@ -220,7 +220,7 @@ WHERE salary &lt; (SELECT MAX(salary) FROM employees);</code></pre>
         </ol>
 
         <h2>Ágil e processo</h2>
-        <ol start="26">
+        <ol start="27">
           <li><strong>Cerimônias ágeis e o papel do QA?</strong> Planning (esclarecer critérios de aceite, estimar esforço de teste), daily (compartilhar impedimentos), review/demo (validar com stakeholders), retrospectiva (melhorar o processo). O QA participa desde o refinamento, não só no fim.</li>
           <li><strong>O que é Definition of Done?</strong> Checklist compartilhado que diz quando uma história está completa, geralmente incluindo testes escritos/aprovados, código revisado e critérios de aceite atendidos.</li>
           <li><strong>Shift-left?</strong> Antecipar testes e atividades de qualidade: revisar requisitos, testar em nível unitário/API, envolver QA no design.</li>
@@ -228,7 +228,7 @@ WHERE salary &lt; (SELECT MAX(salary) FROM employees);</code></pre>
         </ol>
 
         <h2>Design de automação</h2>
-        <ol start="30">
+        <ol start="31">
           <li><strong>Como desenhar um framework de automação?</strong> Escolha a ferramenta pela necessidade (Playwright, Cypress ou Selenium para web). Camadas: testes, page objects (ou similar) para a estrutura da UI, helpers/fábricas de dados, configuração por ambiente, relatórios, tags para smoke/regressão e integração com CI. Mantenha testes independentes, legíveis e rápidos; use chamadas de API para o setup. Veja <a href="web-automation.html">automação web</a>.</li>
           <li><strong>Page Object Model?</strong> Padrão em que cada página ou componente é uma classe que expõe ações, de modo que os seletores ficam em um só lugar e os testes leem como passos do usuário.</li>
           <li><strong>Como escolher locators?</strong> Prefira os estáveis e voltados ao usuário: role, label, texto, test ids. Evite XPath longo e posições.</li>
@@ -276,7 +276,7 @@ WHERE salary &lt; (SELECT MAX(salary) FROM employees);</code></pre>
           <li>QA é "a última etapa", sem participação nos requisitos.</li>
           <li>Pressão constante para aprovar releases com bugs críticos abertos.</li>
           <li>Ninguém sabe descrever o processo de teste ou o que é automatizado.</li>
-          <li>Lista de requisitos irreal para o nível oferecido, ou descrição de vaga vaga.</li>
+          <li>Lista de requisitos irreal para o nível oferecido, ou descrição de vaga genérica.</li>
           <li>Alta rotatividade que a empresa não sabe explicar.</li>
         </ul>
 

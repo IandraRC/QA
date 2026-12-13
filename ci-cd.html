@@ -6,7 +6,7 @@
   <title>CI/CD for testers</title>
     <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
   <meta name="description" content="CI/CD is the automated assembly line that takes code from a developer&#39;s machine to production. For a QA it is the place where your automated tests…">
-  <meta name="theme-color" content="#5b3d99">
+  <meta name="theme-color" content="#2b0826">
   <link rel="canonical" href="https://iandrarc.github.io/QA/ci-cd.html">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -75,7 +75,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - run: npm ci
@@ -174,7 +174,7 @@ jobs:
         <p>Siga a pirâmide de testes: muitos testes rápidos no início, poucos lentos no fim. Quanto mais cedo uma etapa falha, mais barato é o feedback. Verificações de performance, segurança e acessibilidade podem entrar como etapas extras ou jobs noturnos.</p>
 
         <h2>Quality gates</h2>
-        <p>Um <strong>quality gate</strong> é uma regra que bloqueia o pipeline quando não é cumprida, por exemplo: todos os testes unitários e de API passam, sem erros críticos de lint, cobertura do código novo acima de um limite combinado, nenhuma vulnerabilidade de severidade alta, suíte de smoke verde. O QA ajuda a decidir <em>quais</em> gates existem e mantém eles relevantes. Um gate que sempre é ignorado é pior do que nenhum.</p>
+        <p>Um <strong>quality gate</strong> é uma regra que bloqueia o pipeline quando não é cumprida, por exemplo: todos os testes unitários e de API passam, sem erros críticos de lint, cobertura do código novo acima de um limite combinado, nenhuma vulnerabilidade de severidade alta, suíte de smoke verde. O QA ajuda a decidir <em>quais</em> gates existem e os mantém relevantes. Um gate que sempre é ignorado é pior do que nenhum.</p>
 
         <h2>Exemplo: GitHub Actions rodando Playwright</h2>
         <p>Salve como <code>.github/workflows/e2e.yml</code>. Ele roda em todo pull request e push na <code>main</code>, instala o Node, instala os navegadores, executa os testes em 3 shards e sempre envia o relatório HTML.</p>
@@ -198,7 +198,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - run: npm ci
@@ -259,7 +259,7 @@ jobs:
 
         <h2>Erros comuns</h2>
         <ul>
-          <li>Rodar a suíte E2E inteira e lenta primeiro, e o feedback levar uma hora.</li>
+          <li>Rodar a suíte E2E inteira e lenta primeiro, fazendo o feedback levar uma hora.</li>
           <li>Ignorar build vermelho ou re-executar até ficar verde.</li>
           <li>Testes que dependem uns dos outros ou de dados deixados por execuções anteriores.</li>
           <li>URLs e senhas fixas no repositório.</li>

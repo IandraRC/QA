@@ -6,7 +6,7 @@
   <title>Security testing</title>
     <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
   <meta name="description" content="Security testing looks for ways the system can be abused: reading data you should not see, acting as another user, or breaking the service. A QA is not…">
-  <meta name="theme-color" content="#5b3d99">
+  <meta name="theme-color" content="#2b0826">
   <link rel="canonical" href="https://iandrarc.github.io/QA/security.html">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -52,7 +52,7 @@
           <li>A09 Security Logging and Monitoring Failures</li>
           <li>A10 Server-Side Request Forgery (SSRF)</li>
         </ol>
-        <p>A newer edition may have been published since; check owasp.org for the current list. OWASP also has the Web Security Testing Guide (WSTG) and the API Security Top 10, both useful for test ideas.</p>
+        <p>A newer edition, OWASP Top 10:2025, has since been published (it adds, for example, Software Supply Chain Failures and Mishandling of Exceptional Conditions); check <a href="https://top10.owasp.org">top10.owasp.org</a> for the current list. OWASP also has the Web Security Testing Guide (WSTG) and the API Security Top 10, both useful for test ideas.</p>
 
         <h2>Authentication, session and authorisation tests</h2>
         <ul>
@@ -123,7 +123,7 @@ Bug:      200 OK with user B's order and address</code></pre>
 
       <div class="pt">
         <h1>Testes de Segurança para QAs</h1>
-        <p>O teste de segurança procura formas de abusar do sistema: ler dados que não deveria ver, agir como outro usuário ou derrubar o serviço. Espera-se que o QA não seja um pentester, mas um QA que conhece o básico encontra cedo muitas falhas graves, quando são baratas de corrigir.</p>
+        <p>O teste de segurança procura formas de abusar do sistema: ler dados que não deveria ver, agir como outro usuário ou derrubar o serviço. Não se espera que o QA seja um pentester, mas um QA que conhece o básico encontra cedo muitas falhas graves, quando são baratas de corrigir.</p>
 
         <div class="callout"><p><strong>Aviso legal e ético:</strong> teste apenas sistemas que sejam seus ou para os quais você tenha <em>autorização por escrito</em>. Escanear ou atacar o site de outra pessoa, mesmo "só para ver", pode ser crime. Pratique em aplicações vulneráveis feitas para isso, como o <strong>OWASP Juice Shop</strong> ou o <strong>DVWA</strong> (Damn Vulnerable Web Application) rodando na sua própria máquina, e no ambiente de testes da sua empresa com permissão.</p></div>
 
@@ -149,7 +149,7 @@ Bug:      200 OK with user B's order and address</code></pre>
           <li>A09 Security Logging and Monitoring Failures (falhas de log e monitoramento)</li>
           <li>A10 Server-Side Request Forgery (SSRF)</li>
         </ol>
-        <p>Uma edição mais nova pode ter sido publicada depois; confira a lista atual em owasp.org. A OWASP também tem o Web Security Testing Guide (WSTG) e o API Security Top 10, ambos ótimos para ideias de teste.</p>
+        <p>Uma edição mais nova, o OWASP Top 10:2025, já foi publicada (ela inclui, por exemplo, Software Supply Chain Failures e Mishandling of Exceptional Conditions); confira a lista atual em <a href="https://top10.owasp.org">top10.owasp.org</a>. A OWASP também tem o Web Security Testing Guide (WSTG) e o API Security Top 10, ambos ótimos para ideias de teste.</p>
 
         <h2>Testes de autenticação, sessão e autorização</h2>
         <ul>

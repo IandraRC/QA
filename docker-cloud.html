@@ -6,7 +6,7 @@
   <title>Docker &amp; cloud basics</title>
     <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
   <meta name="description" content="Modern applications run in containers and in the cloud. A QA who can start an environment with one command, run tests in a clean container and understand…">
-  <meta name="theme-color" content="#5b3d99">
+  <meta name="theme-color" content="#2b0826">
   <link rel="canonical" href="https://iandrarc.github.io/QA/docker-cloud.html">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -121,12 +121,12 @@ volumes:
           <li><strong>Regions and availability zones:</strong> where the system runs geographically; affects latency, data-residency rules and failover tests.</li>
           <li><strong>Object storage</strong> (AWS S3, Azure Blob Storage, Google Cloud Storage): files, uploads, exports, backups.</li>
           <li><strong>Queues and messaging</strong> (AWS SQS, Azure Service Bus, Google Pub/Sub, Kafka, RabbitMQ): asynchronous processing; test delays, retries and duplicates.</li>
-          <li><strong>Serverless</strong> (AWS Lambda, Azure Functions, Google Cloud Functions): code that runs on demand; watch cold starts and timeouts.</li>
+          <li><strong>Serverless</strong> (AWS Lambda, Azure Functions, Google Cloud Run functions): code that runs on demand; watch cold starts and timeouts.</li>
           <li><strong>Managed databases</strong> and <strong>load balancers</strong>, <strong>autoscaling</strong>: behaviour changes under load.</li>
         </ul>
 
         <h2>Cloud device and browser farms</h2>
-        <p>Services such as <strong>BrowserStack</strong>, <strong>Sauce Labs</strong> and <strong>LambdaTest</strong> offer real browsers, operating systems and mobile devices on demand. Your Selenium/Playwright/Appium tests connect to their remote grid. They are useful for cross-browser and cross-device coverage without owning dozens of devices. Remember to check data policy, cost and how to reach staging environments that are behind a firewall (usually via a tunnel feature).</p>
+        <p>Services such as <strong>BrowserStack</strong>, <strong>Sauce Labs</strong> and <strong>LambdaTest</strong> (now TestMu AI) offer real browsers, operating systems and mobile devices on demand. Your Selenium/Playwright/Appium tests connect to their remote grid. They are useful for cross-browser and cross-device coverage without owning dozens of devices. Remember to check data policy, cost and how to reach staging environments that are behind a firewall (usually via a tunnel feature).</p>
 
         <h2>Kubernetes awareness</h2>
         <p>Kubernetes (K8s) is an orchestrator that runs many containers across a cluster: it schedules them, restarts failed ones, scales them and routes traffic. A QA rarely builds clusters but should know the words: <em>pod</em> (one or more containers), <em>deployment</em>, <em>service</em>, <em>namespace</em> (often one per environment) and basic commands like <code>kubectl get pods</code> and <code>kubectl logs &lt;pod&gt;</code> to check why a test environment is failing.</p>
@@ -248,12 +248,12 @@ volumes:
           <li><strong>Regiões e zonas de disponibilidade:</strong> onde o sistema roda geograficamente; afeta latência, regras de residência de dados e testes de failover.</li>
           <li><strong>Armazenamento de objetos</strong> (AWS S3, Azure Blob Storage, Google Cloud Storage): arquivos, uploads, exportações, backups.</li>
           <li><strong>Filas e mensageria</strong> (AWS SQS, Azure Service Bus, Google Pub/Sub, Kafka, RabbitMQ): processamento assíncrono; teste atrasos, retentativas e duplicidades.</li>
-          <li><strong>Serverless</strong> (AWS Lambda, Azure Functions, Google Cloud Functions): código executado sob demanda; atenção a cold starts e timeouts.</li>
+          <li><strong>Serverless</strong> (AWS Lambda, Azure Functions, Google Cloud Run functions): código executado sob demanda; atenção a cold starts e timeouts.</li>
           <li><strong>Bancos gerenciados</strong>, <strong>load balancers</strong> e <strong>autoscaling</strong>: o comportamento muda sob carga.</li>
         </ul>
 
         <h2>Fazendas de dispositivos e navegadores na nuvem</h2>
-        <p>Serviços como <strong>BrowserStack</strong>, <strong>Sauce Labs</strong> e <strong>LambdaTest</strong> oferecem navegadores, sistemas operacionais e dispositivos móveis reais sob demanda. Seus testes Selenium/Playwright/Appium se conectam ao grid remoto deles. São úteis para cobertura cross-browser e cross-device sem ter dezenas de aparelhos. Lembre de verificar a política de dados, o custo e como alcançar ambientes de staging atrás de firewall (normalmente por um recurso de túnel).</p>
+        <p>Serviços como <strong>BrowserStack</strong>, <strong>Sauce Labs</strong> e <strong>LambdaTest</strong> (agora TestMu AI) oferecem navegadores, sistemas operacionais e dispositivos móveis reais sob demanda. Seus testes Selenium/Playwright/Appium se conectam ao grid remoto deles. São úteis para cobertura cross-browser e cross-device sem ter dezenas de aparelhos. Lembre de verificar a política de dados, o custo e como alcançar ambientes de staging atrás de firewall (normalmente por um recurso de túnel).</p>
 
         <h2>Noções de Kubernetes</h2>
         <p>Kubernetes (K8s) é um orquestrador que roda muitos containers em um cluster: ele agenda, reinicia os que falham, escala e roteia o tráfego. O QA raramente monta clusters, mas deve conhecer os termos: <em>pod</em> (um ou mais containers), <em>deployment</em>, <em>service</em>, <em>namespace</em> (muitas vezes um por ambiente) e comandos básicos como <code>kubectl get pods</code> e <code>kubectl logs &lt;pod&gt;</code> para descobrir por que um ambiente de teste está falhando.</p>
@@ -262,14 +262,14 @@ volumes:
         <ul>
           <li>Configurações (URLs, flags) ficam em variáveis de ambiente ou arquivos <code>.env</code>; <strong>nunca faça commit de secrets reais</strong>. Coloque o <code>.env</code> no <code>.gitignore</code> e use o cofre de secrets do CI ou da nuvem.</li>
           <li>Credenciais e chaves de teste devem ser só para teste e revogáveis.</li>
-          <li><strong>Consciência de custo:</strong> a nuvem é cobrada por uso. Desligue ou destrua ambientes de teste que não precisa mais, apague imagens e volumes antigos, evite deixar sessões de device farm ou testes de carga rodando e pergunte antes de criar recursos caros.</li>
+          <li><strong>Consciência de custo:</strong> a nuvem é cobrada por uso. Desligue ou destrua ambientes de teste de que não precisa mais, apague imagens e volumes antigos, evite deixar sessões de device farm ou testes de carga rodando e pergunte antes de criar recursos caros.</li>
         </ul>
 
         <h2>Erros comuns</h2>
         <ul>
           <li>Usar a tag <code>latest</code>, e o ambiente mudar silenciosamente. Fixe as versões.</li>
           <li>Usar <code>localhost</code> dentro de um container para alcançar outro container.</li>
-          <li>Esquecer dos volumes e levar dados antigos para uma nova execução (ou apagar dados que você precisava).</li>
+          <li>Esquecer os volumes e levar dados antigos para uma nova execução (ou apagar dados que você precisava).</li>
           <li>Iniciar os testes antes de o banco estar pronto (use health checks).</li>
           <li>Deixar recursos de nuvem ligados.</li>
         </ul>

@@ -6,7 +6,7 @@
   <title>Web UI automation</title>
     <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
   <meta name="description" content="UI automation drives a real browser with code: it opens pages, clicks, types and checks what appears. It is the closest automated check to what a user…">
-  <meta name="theme-color" content="#5b3d99">
+  <meta name="theme-color" content="#2b0826">
   <link rel="canonical" href="https://iandrarc.github.io/QA/web-automation.html">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -35,7 +35,7 @@
           <tr><td><strong>Languages</strong></td><td>JavaScript/TypeScript, Python, Java, .NET</td><td>JavaScript/TypeScript only</td><td>Java, Python, C#, JavaScript, Ruby and others</td></tr>
           <tr><td><strong>Browsers</strong></td><td>Chromium, Firefox and WebKit (Safari engine), plus mobile emulation</td><td>Chromium family, Firefox, and WebKit (experimental)</td><td>Chrome, Firefox, Edge, Safari; real browsers and remote grids</td></tr>
           <tr><td><strong>Waiting</strong></td><td>Auto-wait on actions and web-first assertions that retry</td><td>Automatic retry of commands and assertions</td><td>Manual: you add explicit waits (<code>WebDriverWait</code>); built-in implicit wait is discouraged when mixed</td></tr>
-          <tr><td><strong>Speed / parallel</strong></td><td>Fast; parallel workers and isolated browser contexts built in</td><td>Fast feedback in dev; parallelism usually via CI splitting or the paid Cypress Cloud</td><td>Depends on setup; parallelism via test runner or Selenium Grid</td></tr>
+          <tr><td><strong>Speed / parallel</strong></td><td>Fast; parallel workers and isolated browser contexts built in</td><td>Fast feedback in dev; parallelism usually via CI splitting or Cypress Cloud</td><td>Depends on setup; parallelism via test runner or Selenium Grid</td></tr>
           <tr><td><strong>Ecosystem</strong></td><td>Test runner, trace viewer, codegen, API testing, reporters included</td><td>Interactive runner with time travel, good component testing</td><td>Largest, oldest ecosystem; many integrations and cloud device providers; you assemble runner, reports, etc.</td></tr>
         </table>
         <p>None is "the best". Playwright is a common default for new projects; Cypress is loved for developer experience in JS teams; Selenium remains very common in enterprises, supports the widest set of languages, and is a standard behind many cloud providers. Choose by team skills, browser needs and existing infrastructure. Check each project's docs for the current capabilities: <a href="https://playwright.dev">playwright.dev</a>.</p>
@@ -70,7 +70,7 @@ await page.waitForTimeout(5000);</code></pre>
         </ul>
 
         <h2>Reports, traces, screenshots, videos</h2>
-        <p>When a test fails in CI, you were not there. Configure evidence: screenshot on failure, video and <strong>trace</strong> on first retry. Playwright's trace viewer replays each step with the DOM, network and console; Cypress records screenshots and videos in headless runs; Selenium relies on your framework and plugins for reports.</p>
+        <p>When a test fails in CI, you were not there. Configure evidence: screenshot on failure, video and <strong>trace</strong> on first retry. Playwright's trace viewer replays each step with the DOM, network and console; Cypress takes screenshots on failure in headless runs and can record videos (off by default since v13); Selenium relies on your framework and plugins for reports.</p>
 
         <h2>Complete example: login with Playwright (TypeScript)</h2>
         <pre><code># setup and run
@@ -179,7 +179,7 @@ cy.url().should('include', '/dashboard');                  // retries automatica
           <tr><td><strong>Linguagens</strong></td><td>JavaScript/TypeScript, Python, Java, .NET</td><td>Somente JavaScript/TypeScript</td><td>Java, Python, C#, JavaScript, Ruby e outras</td></tr>
           <tr><td><strong>Navegadores</strong></td><td>Chromium, Firefox e WebKit (motor do Safari), mais emulação mobile</td><td>Família Chromium, Firefox e WebKit (experimental)</td><td>Chrome, Firefox, Edge, Safari; navegadores reais e grids remotos</td></tr>
           <tr><td><strong>Esperas</strong></td><td>Auto-wait nas ações e asserções web-first que tentam de novo</td><td>Repetição automática de comandos e asserções</td><td>Manual: você adiciona esperas explícitas (<code>WebDriverWait</code>); misturar com a espera implícita é desencorajado</td></tr>
-          <tr><td><strong>Velocidade / paralelismo</strong></td><td>Rápido; workers paralelos e contextos de navegador isolados embutidos</td><td>Feedback rápido no desenvolvimento; paralelismo normalmente por divisão no CI ou pelo Cypress Cloud (pago)</td><td>Depende da configuração; paralelismo pelo executor de testes ou Selenium Grid</td></tr>
+          <tr><td><strong>Velocidade / paralelismo</strong></td><td>Rápido; workers paralelos e contextos de navegador isolados embutidos</td><td>Feedback rápido no desenvolvimento; paralelismo normalmente por divisão no CI ou pelo Cypress Cloud</td><td>Depende da configuração; paralelismo pelo executor de testes ou Selenium Grid</td></tr>
           <tr><td><strong>Ecossistema</strong></td><td>Executor de testes, trace viewer, codegen, teste de API e relatórios incluídos</td><td>Runner interativo com "viagem no tempo", bom para testes de componentes</td><td>O maior e mais antigo; muitas integrações e provedores de dispositivos em nuvem; você monta executor, relatórios etc.</td></tr>
         </table>
         <p>Nenhuma é "a melhor". O Playwright é um padrão comum em projetos novos; o Cypress é querido pela experiência de desenvolvimento em times JS; o Selenium continua muito comum em empresas grandes, suporta o maior conjunto de linguagens e é padrão por trás de muitos provedores de nuvem. Escolha por habilidades do time, necessidade de navegadores e infraestrutura existente. Confira a documentação de cada projeto para as capacidades atuais: <a href="https://playwright.dev">playwright.dev</a>.</p>
@@ -214,7 +214,7 @@ await page.waitForTimeout(5000);</code></pre>
         </ul>
 
         <h2>Relatórios, traces, screenshots, vídeos</h2>
-        <p>Quando um teste falha no CI, você não estava lá. Configure evidências: screenshot na falha, vídeo e <strong>trace</strong> no primeiro retry. O trace viewer do Playwright reproduz cada passo com DOM, rede e console; o Cypress grava screenshots e vídeos em execuções headless; no Selenium os relatórios dependem do seu framework e de plugins.</p>
+        <p>Quando um teste falha no CI, você não estava lá. Configure evidências: screenshot na falha, vídeo e <strong>trace</strong> no primeiro retry. O trace viewer do Playwright reproduz cada passo com DOM, rede e console; o Cypress tira screenshots nas falhas em execuções headless e pode gravar vídeos (desligado por padrão desde a v13); no Selenium os relatórios dependem do seu framework e de plugins.</p>
 
         <h2>Exemplo completo: login com Playwright (TypeScript)</h2>
         <pre><code># instalar e rodar

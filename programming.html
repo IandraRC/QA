@@ -6,7 +6,7 @@
   <title>Programming for QA</title>
     <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
   <meta name="description" content="Not every QA role requires code, but most growing careers do. Programming lets you automate repetitive checks, read what developers wrote, generate test…">
-  <meta name="theme-color" content="#5b3d99">
+  <meta name="theme-color" content="#2b0826">
   <link rel="canonical" href="https://iandrarc.github.io/QA/programming.html">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -135,7 +135,7 @@ def test_discount_above_100():
 @pytest.mark.parametrize("prices, expected", [([], 0), ([10], 10)])
 def test_small_carts(prices, expected):
     assert cart_total(prices) == expected</code></pre>
-        <div class="callout"><p><strong>Tip:</strong> in JS the first example may fail on floating point (<code>101 * 0.9</code> is <code>90.9</code> only approximately). That is a real lesson: never compare money or decimals with exact equality without thinking about it. Use integers (cents) or a tolerance.</p></div>
+        <div class="callout"><p><strong>Tip:</strong> the JS example above happens to pass (<code>101 * 0.9</code> gives exactly <code>90.9</code>), but that is luck: <code>0.1 + 0.2</code> is <code>0.30000000000000004</code>. Floating point is a real trap: never compare money or decimals with exact equality without thinking about it. Use integers (cents) or a tolerance.</p></div>
 
         <h2>Assertions</h2>
         <p>An assertion states the expected result; the test fails when it is false. Good assertions are specific (check the value, not just "no error"), few per test, and produce a clear failure message. Test frameworks add richer ones (<code>expect(x).toBe(y)</code>, <code>assert x == y</code>).</p>
@@ -285,7 +285,7 @@ def test_discount_above_100():
 @pytest.mark.parametrize("prices, expected", [([], 0), ([10], 10)])
 def test_small_carts(prices, expected):
     assert cart_total(prices) == expected</code></pre>
-        <div class="callout"><p><strong>Dica:</strong> em JS o primeiro exemplo pode falhar por ponto flutuante (<code>101 * 0.9</code> só é <code>90.9</code> aproximadamente). Isso é uma lição real: nunca compare dinheiro ou decimais com igualdade exata sem pensar. Use inteiros (centavos) ou uma tolerância.</p></div>
+        <div class="callout"><p><strong>Dica:</strong> o exemplo em JS acima passa por sorte (<code>101 * 0.9</code> dá exatamente <code>90.9</code>), mas <code>0.1 + 0.2</code> é <code>0.30000000000000004</code>. Ponto flutuante é uma armadilha real: nunca compare dinheiro ou decimais com igualdade exata sem pensar. Use inteiros (centavos) ou uma tolerância.</p></div>
 
         <h2>Asserções</h2>
         <p>Uma asserção declara o resultado esperado; o teste falha quando ela é falsa. Boas asserções são específicas (verificam o valor, não só "sem erro"), poucas por teste e geram uma mensagem de falha clara. Os frameworks trazem versões mais ricas (<code>expect(x).toBe(y)</code>, <code>assert x == y</code>).</p>

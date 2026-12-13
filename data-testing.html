@@ -6,7 +6,7 @@
   <title>Data &amp; ETL testing</title>
     <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
   <meta name="description" content="Companies make decisions from reports and dashboards. If the data behind them is wrong (missing rows, duplicated customers, a currency conversion applied…">
-  <meta name="theme-color" content="#5b3d99">
+  <meta name="theme-color" content="#2b0826">
   <link rel="canonical" href="https://iandrarc.github.io/QA/data-testing.html">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -79,7 +79,7 @@ FROM dw.fact_orders f
 LEFT JOIN dw.dim_customer c ON c.customer_id = f.customer_id
 WHERE c.customer_id IS NULL;
 
--- 5. Reconciliation: sums must match
+-- 5. Reconciliation: sums must match (same currency, or apply the documented rate)
 SELECT (SELECT SUM(amount) FROM src.orders)      AS source_total,
        (SELECT SUM(amount_brl) FROM dw.fact_orders) AS target_total;
 
@@ -92,7 +92,7 @@ SELECT s.order_id
 FROM src.orders s
 JOIN dw.fact_orders f ON f.order_id = s.order_id
 WHERE s.status = 1 AND f.status_name &lt;&gt; 'Active';</code></pre>
-        <p>An empty result for queries 2, 3, 4, 6 and 7 means the check passes; for 1 and 5 compare the two numbers. Counts can differ legitimately (filters, rejected rows): always confirm the expected rule from the mapping document first.</p>
+        <p>An empty result for queries 2, 3, 4 and 7 (or a count of 0 for query 6) means the check passes; for 1 and 5 compare the two numbers. Counts can differ legitimately (filters, rejected rows): always confirm the expected rule from the mapping document first.</p>
 
         <h2>Tools</h2>
         <ul>
@@ -192,7 +192,7 @@ FROM dw.fact_orders f
 LEFT JOIN dw.dim_customer c ON c.customer_id = f.customer_id
 WHERE c.customer_id IS NULL;
 
--- 5. Reconciliação: as somas devem bater
+-- 5. Reconciliação: as somas devem bater (mesma moeda, ou aplique a cotação documentada)
 SELECT (SELECT SUM(amount) FROM src.orders)      AS source_total,
        (SELECT SUM(amount_brl) FROM dw.fact_orders) AS target_total;
 
@@ -205,7 +205,7 @@ SELECT s.order_id
 FROM src.orders s
 JOIN dw.fact_orders f ON f.order_id = s.order_id
 WHERE s.status = 1 AND f.status_name &lt;&gt; 'Active';</code></pre>
-        <p>Resultado vazio nas consultas 2, 3, 4, 6 e 7 significa que a verificação passou; nas 1 e 5, compare os dois números. As contagens podem diferir legitimamente (filtros, linhas rejeitadas): confirme sempre a regra esperada no documento de mapeamento antes.</p>
+        <p>Resultado vazio nas consultas 2, 3, 4 e 7 (ou contagem 0 na consulta 6) significa que a verificação passou; nas 1 e 5, compare os dois números. As contagens podem diferir legitimamente (filtros, linhas rejeitadas): confirme sempre a regra esperada no documento de mapeamento antes.</p>
 
         <h2>Ferramentas</h2>
         <ul>

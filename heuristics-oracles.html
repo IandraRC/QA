@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Test heuristics, oracles &amp; thinking like a tester</title>  <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
   <meta name="description" content="Test techniques tell you how to derive cases; heuristics and oracles tell you what to try and how to recognise a problem. This page collects the mental…">
-  <meta name="theme-color" content="#5b3d99">
+  <meta name="theme-color" content="#2b0826">
   <link rel="canonical" href="https://iandrarc.github.io/QA/heuristics-oracles.html">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -68,7 +68,7 @@
 <table>
 <tr><th>Element</th><th>Test idea</th><th>Oracle</th></tr>
 <tr><td>Function</td><td>Upload a valid JPG and PNG; replace; remove</td><td>Claims</td></tr>
-<tr><td>Data</td><td>Exactly 5 MB, 5 MB + 1 byte, 0 bytes, huge file</td><td>Claims, Goldilocks</td></tr>
+<tr><td>Data</td><td>Exactly 5 MB, 5 MB + 1 byte, 0 bytes, huge file</td><td>Claims</td></tr>
 <tr><td>Data</td><td>Wrong extension (a .exe renamed .jpg), double extension, uppercase .JPG, no extension</td><td>Purpose, Statutes (security)</td></tr>
 <tr><td>Data</td><td>File name with accents, spaces, emoji, 255+ characters</td><td>World, Familiar problems</td></tr>
 <tr><td>Data</td><td>Image with rotation metadata, transparency, animated GIF, CMYK, very wide image</td><td>User expectations</td></tr>
@@ -121,7 +121,7 @@
 <p>FEW HICCUPPS é um mnemônico, em inglês, para um conjunto de oráculos de consistência. O produto deve ser consistente com:</p>
 <table>
 <tr><th>Letra</th><th>Oráculo</th><th>Exemplo</th></tr>
-<tr><td>F</td><td>Problemas familiares (Familiar problems)</td><td>Parece um tipo de bug que você já viu (um clássico erro de um a mais, um envio duplo).</td></tr>
+<tr><td>F</td><td>Problemas familiares (Familiar problems)</td><td>Parece um tipo de bug que você já viu (um clássico erro off-by-one, um envio duplo).</td></tr>
 <tr><td>E</td><td>Explicabilidade (Explainability)</td><td>Você consegue explicar o comportamento a um colega; se não consegue, algo pode estar errado.</td></tr>
 <tr><td>W</td><td>Mundo (World)</td><td>Combina com o funcionamento do mundo real: datas, unidades, moedas, calendários.</td></tr>
 <tr><td>H</td><td>Histórico (History)</td><td>Comporta-se como as versões anteriores, a menos que a mudança seja intencional.</td></tr>
@@ -163,7 +163,7 @@
 <table>
 <tr><th>Elemento</th><th>Ideia de teste</th><th>Oráculo</th></tr>
 <tr><td>Função</td><td>Enviar um JPG e um PNG válidos; substituir; remover</td><td>Alegações</td></tr>
-<tr><td>Dados</td><td>Exatamente 5 MB, 5 MB + 1 byte, 0 byte, arquivo enorme</td><td>Alegações, Goldilocks</td></tr>
+<tr><td>Dados</td><td>Exatamente 5 MB, 5 MB + 1 byte, 0 byte, arquivo enorme</td><td>Alegações</td></tr>
 <tr><td>Dados</td><td>Extensão errada (um .exe renomeado para .jpg), extensão dupla, .JPG em maiúsculas, sem extensão</td><td>Propósito, Normas (segurança)</td></tr>
 <tr><td>Dados</td><td>Nome de arquivo com acentos, espaços, emoji, mais de 255 caracteres</td><td>Mundo, Problemas familiares</td></tr>
 <tr><td>Dados</td><td>Imagem com metadados de rotação, transparência, GIF animado, CMYK, imagem muito larga</td><td>Expectativas do usuário</td></tr>

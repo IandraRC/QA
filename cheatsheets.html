@@ -6,7 +6,7 @@
   <title>QA cheat sheets</title>
     <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
   <meta name="description" content="Quick-reference tables and snippets in one page. Bookmark it and use Ctrl+F (Cmd+F on Mac) to find what you need. For explanations, follow the links to…">
-  <meta name="theme-color" content="#5b3d99">
+  <meta name="theme-color" content="#2b0826">
   <link rel="canonical" href="https://iandrarc.github.io/QA/cheatsheets.html">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -211,7 +211,7 @@ WebDriverWait(driver, 10).until(EC.visibility_of_element_located((By.ID, "toast"
 <pre><code>pm.test("Status is 200", () =&gt; pm.response.to.have.status(200));
 pm.test("Fast enough", () =&gt; pm.expect(pm.response.responseTime).to.be.below(800));
 pm.test("Has JSON content type", () =&gt;
-  pm.response.to.have.header("Content-Type", /json/));
+  pm.expect(pm.response.headers.get("Content-Type")).to.include("json"));
 const body = pm.response.json();
 pm.test("Name is correct", () =&gt; pm.expect(body.name).to.eql("Ana"));
 pm.environment.set("userId", body.id);
@@ -254,7 +254,7 @@ pm.collectionVariables.get("baseUrl");</code></pre>
           <tr><td>A09</td><td>Security Logging and Monitoring Failures</td><td>Attacks go unnoticed.</td></tr>
           <tr><td>A10</td><td>Server-Side Request Forgery</td><td>Server fetches attacker-chosen URLs.</td></tr>
         </table>
-        <p>More in <a href="security.html">security testing</a>.</p>
+        <p>A newer edition, OWASP Top 10:2025, has been published (for example, SSRF was merged into A01, and Software Supply Chain Failures and Mishandling of Exceptional Conditions are new categories); check <a href="https://owasp.org/Top10/" target="_blank" rel="noopener">owasp.org/Top10</a> for the current list. More in <a href="security.html">security testing</a>.</p>
 
         <h2>Chrome DevTools shortcuts</h2>
         <table>
@@ -481,7 +481,7 @@ WebDriverWait(driver, 10).until(EC.visibility_of_element_located((By.ID, "toast"
 <pre><code>pm.test("Status is 200", () =&gt; pm.response.to.have.status(200));
 pm.test("Fast enough", () =&gt; pm.expect(pm.response.responseTime).to.be.below(800));
 pm.test("Has JSON content type", () =&gt;
-  pm.response.to.have.header("Content-Type", /json/));
+  pm.expect(pm.response.headers.get("Content-Type")).to.include("json"));
 const body = pm.response.json();
 pm.test("Name is correct", () =&gt; pm.expect(body.name).to.eql("Ana"));
 pm.environment.set("userId", body.id);
@@ -524,7 +524,7 @@ pm.collectionVariables.get("baseUrl");</code></pre>
           <tr><td>A09</td><td>Security Logging and Monitoring Failures</td><td>Ataques passam despercebidos.</td></tr>
           <tr><td>A10</td><td>Server-Side Request Forgery</td><td>O servidor busca URLs escolhidas pelo atacante.</td></tr>
         </table>
-        <p>Mais em <a href="security.html">teste de segurança</a>.</p>
+        <p>Existe uma edição mais nova, o OWASP Top 10:2025 (por exemplo, o SSRF foi incorporado ao A01, e Software Supply Chain Failures e Mishandling of Exceptional Conditions são categorias novas); consulte <a href="https://owasp.org/Top10/" target="_blank" rel="noopener">owasp.org/Top10</a> para a lista atual. Mais em <a href="security.html">teste de segurança</a>.</p>
 
         <h2>Atalhos do Chrome DevTools</h2>
         <table>

@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Unit testing and TDD for QAs</title>  <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
   <meta name="description" content="Unit tests are written by developers, so why should a QA care? Because they are the cheapest, fastest safety net in the test pyramid (see test levels and…">
-  <meta name="theme-color" content="#5b3d99">
+  <meta name="theme-color" content="#2b0826">
   <link rel="canonical" href="https://iandrarc.github.io/QA/unit-testing.html">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -49,7 +49,7 @@ export function applyDiscount(price, percent) {
   if (typeof price !== "number" || Number.isNaN(price) || price &lt; 0) {
     throw new RangeError("invalid price");
   }
-  if (typeof percent !== "number" || percent &lt; 0 || percent &gt; 100) {
+  if (typeof percent !== "number" || Number.isNaN(percent) || percent &lt; 0 || percent &gt; 100) {
     throw new RangeError("invalid percent");
   }
   return Math.round(price * (100 - percent)) / 100;
@@ -188,7 +188,7 @@ export function applyDiscount(price, percent) {
   if (typeof price !== "number" || Number.isNaN(price) || price &lt; 0) {
     throw new RangeError("invalid price");
   }
-  if (typeof percent !== "number" || percent &lt; 0 || percent &gt; 100) {
+  if (typeof percent !== "number" || Number.isNaN(percent) || percent &lt; 0 || percent &gt; 100) {
     throw new RangeError("invalid percent");
   }
   return Math.round(price * (100 - percent)) / 100;

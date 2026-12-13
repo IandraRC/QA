@@ -6,7 +6,7 @@
   <title>Static testing &amp; reviews</title>
     <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
   <meta name="description" content="Static testing examines work products without executing the software: requirements, user stories, designs, test cases and code. Dynamic testing runs the…">
-  <meta name="theme-color" content="#5b3d99">
+  <meta name="theme-color" content="#2b0826">
   <link rel="canonical" href="https://iandrarc.github.io/QA/static-testing.html">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -169,7 +169,7 @@ npx tsc --noEmit</code></pre>
 
         <h2>Análise estática</h2>
         <p>Ferramentas analisam o código sem executá-lo: linters (ESLint para JavaScript, Pylint ou Ruff para Python), verificadores de tipo (TypeScript, mypy), scanners de segurança (SAST) e plataformas de qualidade como o SonarQube. Pegam problemas de estilo, bugs prováveis e padrões vulneráveis conhecidos, e rodam automaticamente no <a href="ci-cd.html">pipeline de CI</a>. Espere alguns falsos positivos: ajuste as regras em vez de ignorar a ferramenta.</p>
-<pre><code># Example commands
+<pre><code># Comandos de exemplo
 npx eslint src/
 ruff check .
 npx tsc --noEmit</code></pre>

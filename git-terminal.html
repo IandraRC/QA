@@ -6,7 +6,7 @@
   <title>Git &amp; terminal for QA</title>
     <script>(function(){var l=localStorage.getItem("qa-lang")||(/^pt/i.test(navigator.language)?"pt":"en"),d=document.documentElement;d.dataset.lang=l;d.lang=l==="pt"?"pt-BR":"en"})()</script>
   <meta name="description" content="Almost every modern team keeps its code, and its automated tests, in Git, and runs tools from a terminal. A QA who is comfortable with both can check out…">
-  <meta name="theme-color" content="#5b3d99">
+  <meta name="theme-color" content="#2b0826">
   <link rel="canonical" href="https://iandrarc.github.io/QA/git-terminal.html">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -104,7 +104,7 @@ const MAX_ITEMS = 20;
 &gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/bigger-cart</code></pre>
         <p>Decide what the final line should be, delete the three marker lines, then:</p>
         <pre><code>git add src/cart.js
-git commit            # finishes the merge (or: git rebase --continue)</code></pre>
+git commit            # finishes the merge (during a rebase, use git rebase --continue instead)</code></pre>
         <p>If it is not obvious which value is right, ask the authors; never guess in code you do not own.</p>
 
         <h2>.gitignore and commit messages</h2>
@@ -231,7 +231,7 @@ const MAX_ITEMS = 20;
 &gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/bigger-cart</code></pre>
         <p>Decida como a linha final deve ficar, apague as três linhas de marcação e então:</p>
         <pre><code>git add src/cart.js
-git commit            # conclui o merge (ou: git rebase --continue)</code></pre>
+git commit            # conclui o merge (durante um rebase, use git rebase --continue no lugar)</code></pre>
         <p>Se não estiver claro qual valor é o certo, pergunte aos autores; nunca chute em código que não é seu.</p>
 
         <h2>.gitignore e mensagens de commit</h2>
