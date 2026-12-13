@@ -71,9 +71,9 @@ jobs:
       matrix:
         shard: [1, 2, 3]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -90,12 +90,12 @@ jobs:
 
       - name: Upload report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report-${{ matrix.shard }}
           path: playwright-report/
           retention-days: 14</code></pre>
-        <p>Notes: <code>npm ci</code> installs exactly what the lockfile says (reproducible). <code>if: ${{ !cancelled() }}</code> uploads the report even when tests fail, which is exactly when you need it. Each shard needs a unique artifact name with <code>upload-artifact@v4</code>. Action versions change over time; check the official documentation at <a href="https://docs.github.com/actions">docs.github.com</a> and <a href="https://playwright.dev">playwright.dev</a> for the current ones.</p>
+        <p>Notes: <code>npm ci</code> installs exactly what the lockfile says (reproducible). <code>if: ${{ !cancelled() }}</code> uploads the report even when tests fail, which is exactly when you need it. Each shard needs a unique artifact name with <code>upload-artifact@v7</code>. Action versions change over time; check the official documentation at <a href="https://docs.github.com/actions">docs.github.com</a> and <a href="https://playwright.dev">playwright.dev</a> for the current ones.</p>
 
         <h2>Reading pipeline logs</h2>
         <ol>
@@ -194,9 +194,9 @@ jobs:
       matrix:
         shard: [1, 2, 3]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -213,12 +213,12 @@ jobs:
 
       - name: Upload report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report-${{ matrix.shard }}
           path: playwright-report/
           retention-days: 14</code></pre>
-        <p>Notas: <code>npm ci</code> instala exatamente o que está no lockfile (reproduzível). <code>if: ${{ !cancelled() }}</code> envia o relatório mesmo quando os testes falham, que é justamente quando você precisa dele. Cada shard precisa de um nome de artefato único com <code>upload-artifact@v4</code>. As versões das actions mudam com o tempo; confira a documentação oficial em <a href="https://docs.github.com/actions">docs.github.com</a> e <a href="https://playwright.dev">playwright.dev</a> para as atuais.</p>
+        <p>Notas: <code>npm ci</code> instala exatamente o que está no lockfile (reproduzível). <code>if: ${{ !cancelled() }}</code> envia o relatório mesmo quando os testes falham, que é justamente quando você precisa dele. Cada shard precisa de um nome de artefato único com <code>upload-artifact@v7</code>. As versões das actions mudam com o tempo; confira a documentação oficial em <a href="https://docs.github.com/actions">docs.github.com</a> e <a href="https://playwright.dev">playwright.dev</a> para as atuais.</p>
 
         <h2>Lendo os logs do pipeline</h2>
         <ol>

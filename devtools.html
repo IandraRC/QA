@@ -51,10 +51,10 @@
         <h2>Console: the first place to look</h2>
         <p>Red entries are errors: an uncaught exception or a failed resource. A page that "does nothing" often has one. You can also run code:</p>
         <pre><code>// how many items are in the cart badge?
-document.querySelector('.cart-count').textContent
+document.querySelector('.cart-count').textContent;
 
 // what is stored for this site?
-localStorage.getItem('token')
+localStorage.getItem('token');
 
 // all images missing alt text
 [...document.images].filter(i =&gt; !i.alt).map(i =&gt; i.src)</code></pre>
@@ -155,10 +155,10 @@ localStorage.getItem('token')
         <h2>Console: o primeiro lugar para olhar</h2>
         <p>Entradas em vermelho são erros: uma exceção não tratada ou um recurso que falhou. Uma página que "não faz nada" muitas vezes tem uma delas. Você também pode executar código:</p>
         <pre><code>// quantos itens aparecem no ícone do carrinho?
-document.querySelector('.cart-count').textContent
+document.querySelector('.cart-count').textContent;
 
 // o que está salvo para este site?
-localStorage.getItem('token')
+localStorage.getItem('token');
 
 // todas as imagens sem texto alternativo
 [...document.images].filter(i =&gt; !i.alt).map(i =&gt; i.src)</code></pre>

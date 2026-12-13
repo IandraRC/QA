@@ -26,17 +26,17 @@
 <p>FEW HICCUPPS is a mnemonic for a set of consistency oracles. The product should be consistent with:</p>
 <table>
 <tr><th>Letter</th><th>Oracle</th><th>Example</th></tr>
-<tr><td>F</td><td>Familiar problems</td><td>It looks like a bug type you have seen before (a classic off-by-one, a double submit).</td></tr>
+<tr><td>F</td><td>Familiarity (familiar problems)</td><td>It looks like a bug type you have seen before (a classic off-by-one, a double submit).</td></tr>
 <tr><td>E</td><td>Explainability</td><td>You can explain its behaviour to a colleague; if you cannot, something may be wrong.</td></tr>
 <tr><td>W</td><td>World</td><td>It matches how the real world works: dates, units, currencies, calendars.</td></tr>
 <tr><td>H</td><td>History</td><td>It behaves as earlier versions did, unless the change is intended.</td></tr>
 <tr><td>I</td><td>Image</td><td>It fits the image the company wants to project (professional wording, brand).</td></tr>
 <tr><td>C</td><td>Comparable products</td><td>Similar products behave similarly (a competitor's search, a standard widget).</td></tr>
 <tr><td>C</td><td>Claims</td><td>It does what documentation, help, marketing and tickets say.</td></tr>
-<tr><td>U</td><td>User expectations</td><td>It does what a reasonable user would expect.</td></tr>
+<tr><td>U</td><td>User desires</td><td>It does what a reasonable user would want or expect.</td></tr>
 <tr><td>P</td><td>Product</td><td>It is consistent with itself: the same action behaves the same elsewhere in the product.</td></tr>
 <tr><td>P</td><td>Purpose</td><td>It supports the purposes it was built for.</td></tr>
-<tr><td>S</td><td>Statutes</td><td>It obeys laws and regulations (see <a href="domains-compliance.html">domains and compliance</a>).</td></tr>
+<tr><td>S</td><td>Statutes and standards</td><td>It obeys laws, standards and regulations (see <a href="domains-compliance.html">domains and compliance</a>).</td></tr>
 </table>
 <p>In plain words: look for inconsistency with the specification, other versions, other products, the user's intent, the law and the product itself.</p>
 
@@ -70,8 +70,8 @@
 <tr><td>Function</td><td>Upload a valid JPG and PNG; replace; remove</td><td>Claims</td></tr>
 <tr><td>Data</td><td>Exactly 5 MB, 5 MB + 1 byte, 0 bytes, huge file</td><td>Claims</td></tr>
 <tr><td>Data</td><td>Wrong extension (a .exe renamed .jpg), double extension, uppercase .JPG, no extension</td><td>Purpose, Statutes (security)</td></tr>
-<tr><td>Data</td><td>File name with accents, spaces, emoji, 255+ characters</td><td>World, Familiar problems</td></tr>
-<tr><td>Data</td><td>Image with rotation metadata, transparency, animated GIF, CMYK, very wide image</td><td>User expectations</td></tr>
+<tr><td>Data</td><td>File name with accents, spaces, emoji, 255+ characters</td><td>World, Familiarity</td></tr>
+<tr><td>Data</td><td>Image with rotation metadata, transparency, animated GIF, CMYK, very wide image</td><td>User desires</td></tr>
 <tr><td>Interfaces</td><td>Drag and drop, file chooser, paste, cancel the dialog, upload via API</td><td>Comparable products</td></tr>
 <tr><td>Platform</td><td>Mobile camera, gallery, slow network, different browsers</td><td>World</td></tr>
 <tr><td>Operations</td><td>Cancel mid-upload, lose connection, upload twice, two tabs at once</td><td>Explainability</td></tr>
@@ -99,7 +99,7 @@
 <h2>Key takeaways</h2>
 <ul>
 <li>An oracle is how you recognise a problem; all oracles are fallible, so use several.</li>
-<li>FEW HICCUPPS lists consistency oracles: familiar problems, explainability, world, history, image, comparable products, claims, user expectations, product, purpose, statutes.</li>
+<li>FEW HICCUPPS lists consistency oracles: familiarity (familiar problems), explainability, world, history, image, comparable products, claims, user desires, product, purpose, statutes and standards.</li>
 <li>Heuristics such as SFDIPOT, CRUD, Goldilocks, Zero-One-Many and RCRCRC generate ideas; none is a guarantee.</li>
 <li>Know your biases and counter them on purpose.</li>
 <li>Testing is more than running checks: it is learning and judging.</li>
@@ -121,17 +121,17 @@
 <p>FEW HICCUPPS é um mnemônico, em inglês, para um conjunto de oráculos de consistência. O produto deve ser consistente com:</p>
 <table>
 <tr><th>Letra</th><th>Oráculo</th><th>Exemplo</th></tr>
-<tr><td>F</td><td>Problemas familiares (Familiar problems)</td><td>Parece um tipo de bug que você já viu (um clássico erro off-by-one, um envio duplo).</td></tr>
+<tr><td>F</td><td>Familiaridade (Familiarity: problemas familiares)</td><td>Parece um tipo de bug que você já viu (um clássico erro off-by-one, um envio duplo).</td></tr>
 <tr><td>E</td><td>Explicabilidade (Explainability)</td><td>Você consegue explicar o comportamento a um colega; se não consegue, algo pode estar errado.</td></tr>
 <tr><td>W</td><td>Mundo (World)</td><td>Combina com o funcionamento do mundo real: datas, unidades, moedas, calendários.</td></tr>
 <tr><td>H</td><td>Histórico (History)</td><td>Comporta-se como as versões anteriores, a menos que a mudança seja intencional.</td></tr>
 <tr><td>I</td><td>Imagem (Image)</td><td>Combina com a imagem que a empresa quer passar (texto profissional, marca).</td></tr>
 <tr><td>C</td><td>Produtos comparáveis (Comparable products)</td><td>Produtos parecidos se comportam de modo parecido (a busca de um concorrente, um componente padrão).</td></tr>
 <tr><td>C</td><td>Alegações (Claims)</td><td>Faz o que a documentação, a ajuda, o marketing e os tickets dizem.</td></tr>
-<tr><td>U</td><td>Expectativas do usuário (User expectations)</td><td>Faz o que um usuário razoável esperaria.</td></tr>
+<tr><td>U</td><td>Desejos do usuário (User desires)</td><td>Faz o que um usuário razoável desejaria ou esperaria.</td></tr>
 <tr><td>P</td><td>Produto (Product)</td><td>É consistente consigo mesmo: a mesma ação se comporta igual em outras partes do produto.</td></tr>
 <tr><td>P</td><td>Propósito (Purpose)</td><td>Apoia os propósitos para os quais foi construído.</td></tr>
-<tr><td>S</td><td>Normas legais (Statutes)</td><td>Obedece a leis e regulamentos (veja <a href="domains-compliance.html">domínios e conformidade</a>).</td></tr>
+<tr><td>S</td><td>Normas legais e padrões (Statutes and standards)</td><td>Obedece a leis, padrões e regulamentos (veja <a href="domains-compliance.html">domínios e conformidade</a>).</td></tr>
 </table>
 <p>Em palavras simples: procure inconsistência com a especificação, com outras versões, com outros produtos, com a intenção do usuário, com a lei e com o próprio produto.</p>
 
@@ -165,8 +165,8 @@
 <tr><td>Função</td><td>Enviar um JPG e um PNG válidos; substituir; remover</td><td>Alegações</td></tr>
 <tr><td>Dados</td><td>Exatamente 5 MB, 5 MB + 1 byte, 0 byte, arquivo enorme</td><td>Alegações</td></tr>
 <tr><td>Dados</td><td>Extensão errada (um .exe renomeado para .jpg), extensão dupla, .JPG em maiúsculas, sem extensão</td><td>Propósito, Normas (segurança)</td></tr>
-<tr><td>Dados</td><td>Nome de arquivo com acentos, espaços, emoji, mais de 255 caracteres</td><td>Mundo, Problemas familiares</td></tr>
-<tr><td>Dados</td><td>Imagem com metadados de rotação, transparência, GIF animado, CMYK, imagem muito larga</td><td>Expectativas do usuário</td></tr>
+<tr><td>Dados</td><td>Nome de arquivo com acentos, espaços, emoji, mais de 255 caracteres</td><td>Mundo, Familiaridade</td></tr>
+<tr><td>Dados</td><td>Imagem com metadados de rotação, transparência, GIF animado, CMYK, imagem muito larga</td><td>Desejos do usuário</td></tr>
 <tr><td>Interfaces</td><td>Arrastar e soltar, seletor de arquivo, colar, cancelar a janela, enviar via API</td><td>Produtos comparáveis</td></tr>
 <tr><td>Plataforma</td><td>Câmera do celular, galeria, rede lenta, navegadores diferentes</td><td>Mundo</td></tr>
 <tr><td>Operações</td><td>Cancelar no meio do envio, perder a conexão, enviar duas vezes, duas abas ao mesmo tempo</td><td>Explicabilidade</td></tr>
@@ -194,7 +194,7 @@
 <h2>Pontos-chave</h2>
 <ul>
 <li>Um oráculo é como você reconhece um problema; todos são falíveis, então use vários.</li>
-<li>FEW HICCUPPS lista oráculos de consistência: problemas familiares, explicabilidade, mundo, histórico, imagem, produtos comparáveis, alegações, expectativas do usuário, produto, propósito, normas legais.</li>
+<li>FEW HICCUPPS lista oráculos de consistência: familiaridade (problemas familiares), explicabilidade, mundo, histórico, imagem, produtos comparáveis, alegações, desejos do usuário, produto, propósito, normas legais e padrões.</li>
 <li>Heurísticas como SFDIPOT, CRUD, Goldilocks, Zero-Um-Muitos e RCRCRC geram ideias; nenhuma é garantia.</li>
 <li>Conheça seus vieses e combata-os de propósito.</li>
 <li>Testar é mais do que executar checagens: é aprender e julgar.</li>

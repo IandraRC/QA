@@ -80,7 +80,7 @@ test('gets a product by id', async () =&gt; {
         <h3>JSON Schema validation in API tests</h3>
         <p>A cheap, powerful first step: assert the structure of the response, not just a few fields.</p>
         <pre><code>// JavaScript with Ajv
-const Ajv = require('ajv');
+import Ajv from 'ajv';
 const ajv = new Ajv();
 
 const productSchema = {
@@ -201,7 +201,7 @@ test('gets a product by id', async () =&gt; {
         <h3>Validação de JSON Schema em testes de API</h3>
         <p>Um primeiro passo barato e poderoso: verificar a estrutura da resposta, não só alguns campos.</p>
         <pre><code>// JavaScript com Ajv
-const Ajv = require('ajv');
+import Ajv from 'ajv';
 const ajv = new Ajv();
 
 const productSchema = {
