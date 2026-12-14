@@ -113,3 +113,4 @@ header { background: var(--bar); border-bottom: 3px solid var(--purple); box-sha
   .conteudo h3 { font-size: 1.2rem; }
 }
 .justificado { text-align: justify; }
+.video { display: block; width: 100%; max-width: 960px; height: auto; aspect-ratio: 16 / 9; margin: 1rem 0 1.4rem; border-radius: 12px; background: #1d0619; }
